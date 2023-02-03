@@ -40,7 +40,7 @@ public final class IAPManager: NSObject {
     ///   - showHandle: 弹出Superwall后的回调block，相关参数：paywall: 展示的Superwall页面
     ///   - dismissHandle: Superwall消失后的回调block
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
-    func popUpRegular(viewController: UIViewController,
+    public func popUpRegular(viewController: UIViewController,
                       triger: String,
                       fromPage: String,
                       userProperty: [String: Any],
@@ -85,7 +85,7 @@ public final class IAPManager: NSObject {
     ///   - showHandle: 弹出Superwall后的回调block，相关参数：paywall: 展示的Superwall页面
     ///   - dismissHandle: Superwall消失后的回调block
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
-    func popUpByEvent<T: FIREventSendable>(name: T,
+    public func popUpByEvent<T: FIREventSendable>(name: T,
                                            params: [T.Parameter: Any],
                                            userProperty: [String: Any],
                                            buyHandle: PurchasingCompletion? = nil,
@@ -141,7 +141,7 @@ extension SuperWall.Interface {
     ///   - showHandle: 展示页面后的回调block
     ///   - dismissHandle: 页面消失后的回调block
     ///   - errorHandle: 弹出页面出错时的回调block
-    func commonHandle (buyHandle: PurchasingCompletion? = nil,
+    public func commonHandle (buyHandle: PurchasingCompletion? = nil,
                        restoreHandle: PurchasingCompletion? = nil,
                        showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
                        dismissHandle: (()->())? = nil,

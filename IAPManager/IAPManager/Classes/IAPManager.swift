@@ -39,10 +39,24 @@ public final class IAPManager: NSObject {
         return RCManager.shared.isTrialConvert
     }
 
+    public enum AccessKeys: String {
+        case superWallkey
+        case revenueCatIdentify
+        case revenueCatPublicKey
+    }
+
     /// 优先级最高的基础配置，初始化时必须优先调用
     /// - Parameter block: 各自的配置信息，必须实现
-    public func config(_ block: ((_ acInfo: inout RCManager.AccessInfo) -> Void)) {
-        RCManager.shared.buildConfig(block)
+    public func config(_ block: ((_ acInfo: inout [AccessKeys: String]) -> Void)) {
+        var info = [AccessKeys: String]()
+        block(&info)
+
+        SuperWall.configAPI(key: info[.superWallkey] ?? "")
+
+        RCManager.shared.buildConfig { acInfo in
+            acInfo.identify = info[.revenueCatIdentify] ?? ""
+            acInfo.publicKey = info[.revenueCatPublicKey] ?? ""
+        }
     }
 
     /// 常规方式触发弹出SuperWall

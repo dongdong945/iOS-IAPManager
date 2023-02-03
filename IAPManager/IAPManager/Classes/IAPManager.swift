@@ -19,6 +19,32 @@ public final class IAPManager: NSObject {
 
     public static let shared = IAPManager()
 
+    //是否自动续订
+    public var isRenew: Bool {
+        return RCManager.shared.isRenew
+    }
+
+    //是否处于订阅试用期
+    public var isTrial: Bool {
+        return RCManager.shared.isTrial
+    }
+
+    //是否处于订阅有效期
+    public var isActive: Bool {
+        return RCManager.shared.isActive
+    }
+
+    //是否从试用期转化为正式会员
+    public var isTrialConvert: Bool {
+        return RCManager.shared.isTrialConvert
+    }
+
+    /// 优先级最高的基础配置，初始化时必须优先调用
+    /// - Parameter block: 各自的配置信息，必须实现
+    public func config(_ block: ((_ acInfo: inout RCManager.AccessInfo) -> Void)) {
+        RCManager.shared.buildConfig(block)
+    }
+
     /// 常规方式触发弹出SuperWall
     /// - Parameters:
     ///   - viewController: 弹出Superwall的viewController

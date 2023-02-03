@@ -5,6 +5,8 @@ use_frameworks!
 
 platform :ios, '13.0'
 
+ENV['IAPManager_LocalPath'] = 'true'
+
 target 'IAPManager_Example' do
   pod 'IAPManager', :path => '../'
 

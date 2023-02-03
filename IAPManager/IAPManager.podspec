@@ -30,8 +30,13 @@ TODO: A IapManager component for internal use.
 
   s.ios.deployment_target = '13.0'
 
-  s.source_files = 'IAPManager/IAPManager/Classes/**/*', 'IAPManager/IAPManager/*.swift'
-    s.static_framework = true
+  if ENV['IAPManager_LocalPath'] == 'true'
+  s.source_files = 'IAPManager/Classes/**/*'
+  else
+    s.source_files = 'IAPManager/IAPManager/Classes/**/*'
+  end
+
+  s.static_framework = true
   s.dependency 'RC', '~> 10.0.1'
   s.dependency 'SuperWall', '~> 8.0.4'
   s.dependency 'FIREvents', '6.0.1'

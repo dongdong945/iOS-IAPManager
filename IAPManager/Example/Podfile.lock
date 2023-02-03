@@ -77,7 +77,7 @@ PODS:
     - GoogleUtilities/Logger
   - GoogleUtilities/UserDefaults (7.11.0):
     - GoogleUtilities/Logger
-  - IAPManager (0.1.0):
+  - IAPManager (11.0.1):
     - FIREvents (= 6.0.1)
     - RC (~> 10.0.1)
     - SuperWall (~> 8.0.4)
@@ -131,7 +131,7 @@ SPEC CHECKSUMS:
   FIREvents: 55a26bd0b8896206d322c7d3f5a6ac8e87ae8e2a
   GoogleAppMeasurement: 173fa22ce7d62c29332568e853b39b2525a0e584
   GoogleUtilities: c2bdc4cf2ce786c4d2e6b3bcfd599a25ca78f06f
-  IAPManager: 067141066ec205c1cdf29159e3e8a9ee6efa2ea6
+  IAPManager: 15eb73703a5a316e82fd7d282195730fd1509f98
   nanopb: b552cce312b6c8484180ef47159bc0f65a1f0431
   Paywall: 8d85fc8fef11e21530087fcae0421b70b16f0086
   PromisesObjC: ab77feca74fa2823e7af4249b8326368e61014cb
@@ -139,6 +139,6 @@ SPEC CHECKSUMS:
   RevenueCat: 3411bc79fc724c5c130035c92959a802c6d6f5b2
   SuperWall: 39ca8dd64b6951cc511b11e3a14040f4d4c68df7
 
-PODFILE CHECKSUM: da4f09ca9677fe2c3745afc1d022d269798fccc0
+PODFILE CHECKSUM: 2cd22aaaa8328660da92dc12f51cc20dd347d078
 
 COCOAPODS: 1.11.2

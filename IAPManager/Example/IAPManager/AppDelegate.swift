@@ -7,6 +7,7 @@
 //
 
 import UIKit
+import IAPManager
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -16,6 +17,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+        IAPManager.shared.config { acInfo in
+            acInfo[.superWallkey] = "pk_28293ad824752ae139da413102e28054045b289a29439c69"
+            acInfo[.revenueCatIdentify] = "premium_access"
+            acInfo[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
+        }
         return true
     }
 

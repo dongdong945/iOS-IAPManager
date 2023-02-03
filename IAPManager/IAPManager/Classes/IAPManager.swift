@@ -98,7 +98,7 @@ public final class IAPManager: NSObject {
                       dismissHandle: (()->())? = nil,
                       errorHandle: ((_ err: Error?) -> Void)? = nil) {
 
-        guard debugCloseIap else { return }
+        guard debugCloseIap == false else { return }
 
         guard SuperWall.canTrigger() else { return }
 
@@ -149,7 +149,7 @@ public final class IAPManager: NSObject {
                                            showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
                                            dismissHandle: (()->())? = nil,
                                            errorHandle: ((_ err: Error?) -> Void)? = nil) {
-        guard debugCloseIap else { return }
+        guard debugCloseIap == false else { return }
 
         guard SuperWall.canTrigger() else { return }
 

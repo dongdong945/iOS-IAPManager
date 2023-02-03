@@ -8,11 +8,42 @@
 
 import UIKit
 
+import IAPManager
+
 class ViewController: UIViewController {
+
+    private lazy var testBtn: UIButton = {
+        let button: UIButton = UIButton(type: UIButton.ButtonType.custom)
+        button.setTitle("Test", for: UIControl.State.normal)
+        button.setTitleColor(.white, for: UIControl.State.normal)
+        button.bounds = CGRectMake(0, 0, 100, 50)
+        button.backgroundColor = .green
+        button.center = CGPoint(x: UIScreen.main.bounds.size.width/2, y: UIScreen.main.bounds.size.height/2)
+        button.isExclusiveTouch = true
+        button.addTarget(self, action: #selector(clickTest), for: UIControl.Event.touchUpInside)
+        return button
+    }()
+
+    @objc func clickTest() {
+        IAPManager.shared.popUpRegular(viewController: self, triger: "standard.paywall", fromPage: "settings", userProperty: [:]) { isBuySucess, isActive, error, userCancel, firstDate in
+            //
+        } restoreHandle: { isBuySucess, isActive, error, userCancel, firstDate in
+            //
+        } showHandle: { paywall in
+            //
+        } dismissHandle: {
+            //
+        } errorHandle: { err in
+            //
+        }
+
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         // Do any additional setup after loading the view, typically from a nib.
+
+        self.view.addSubview(testBtn)
     }
 
     override func didReceiveMemoryWarning() {

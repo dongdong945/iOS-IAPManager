@@ -1,0 +1,16 @@
+source “https://github.com/retro-labs/specs-ios-swift.git”
+source ‘https://github.com/CocoaPods/Specs.git’
+
+use_frameworks!
+
+platform :ios, '13.0'
+
+target 'IAPManager_Example' do
+  pod 'IAPManager', :path => '../'
+
+  target 'IAPManager_Tests' do
+    inherit! :search_paths
+
+    
+  end
+end

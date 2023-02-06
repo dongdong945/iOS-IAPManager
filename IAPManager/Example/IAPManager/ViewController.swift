@@ -25,9 +25,9 @@ class ViewController: UIViewController {
     }()
 
     @objc func clickTest() {
-        IAPManager.shared.popUpRegular(viewController: self, triger: "standard.paywall", fromPage: "settings", userProperty: [:]) { isBuySucess, isActive, error, userCancel, firstDate in
+        IAPManager.shared.popUpRegular(viewController: self, triger: "standard.paywall", fromPage: "settings", userProperty: [:]) { result in
             //
-        } restoreHandle: { isBuySucess, isActive, error, userCancel, firstDate in
+        } restoreHandle: { result in
             //
         } showHandle: { paywall in
             //

@@ -77,35 +77,17 @@ public final class IAPManager: NSObject {
     ///   - triger: 触发弹出的条件，通常在superwall控制台配置
     ///   - fromPage: 触发弹出的统计事件名称
     ///   - userProperty: 用户自定义收集传递的参数字典
-    ///   - buyHandle: 点击SuperWall进行购买操作的回调block，相关参数：
-    ///   isBuySucess: 购买操作是否执行成功；
-    ///   isActive: 是否处于订阅有效期；
-    ///   error: 购买过程中出现的错误；
-    ///   userCancel: 是否是用户手动取消购买操作；
-    ///   firstDate: 用户第一次使用RevenueCat的日期
-    ///   - restoreHandle: 点击SuperWall进行恢复购买操作的回调block，相关参数：
-    ///   isBuySucess: 购买操作是否执行成功；
-    ///   isActive: 是否处于订阅有效期；
-    ///   error: 购买过程中出现的错误；
-    ///   userCancel: 是否是用户手动取消购买操作；
-    ///   firstDate: 用户第一次使用RevenueCat的日期
-    ///   - showHandle: 弹出Superwall后的回调block，相关参数：paywall: 展示的Superwall页面
-    ///   - dismissHandle: Superwall消失后的回调block
+    ///   - buyHandle: 点击SuperWall进行购买操作的callback
+    ///   - restoreHandle: 点击SuperWall进行恢复购买操作的callback
+    ///   - showHandle: 弹出Superwall后的callback，相关参数：paywall: 展示的Superwall页面
+    ///   - dismissHandle: Superwall消失后的callback
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
     public func popUpRegular(viewController: UIViewController,
                       triger: String,
                       fromPage: String,
                       userProperty: [String: Any] = [:],
-                      buyHandle: ((_ isBuySucess: Bool,
-                                   _ isActive:Bool,
-                                   _ error: NSError?,
-                                   _ userCancel:Bool,
-                                   _ firstDate:Date?) -> ())? = nil,
-                      restoreHandle: ((_ isBuySucess: Bool,
-                                       _ isActive:Bool,
-                                       _ error: NSError?,
-                                       _ userCancel:Bool,
-                                       _ firstDate:Date?) -> ())? = nil,
+                      buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
+                      restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
                       showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
                       dismissHandle: (()->())? = nil,
                       errorHandle: ((_ err: Error?) -> Void)? = nil) {
@@ -128,34 +110,16 @@ public final class IAPManager: NSObject {
     ///   - name: Events名称
     ///   - params: Events参数
     ///   - userProperty: 用户自定义收集传递的参数字典
-    ///   - buyHandle: 点击SuperWall进行购买操作的回调block，相关参数：
-    ///   isBuySucess: 购买操作是否执行成功；
-    ///   isActive: 是否处于订阅有效期；
-    ///   error: 购买过程中出现的错误；
-    ///   userCancel: 是否是用户手动取消购买操作；
-    ///   firstDate: 用户第一次使用RevenueCat的日期
-    ///   - restoreHandle: 点击SuperWall进行恢复购买操作的回调block，相关参数：
-    ///   isBuySucess: 购买操作是否执行成功；
-    ///   isActive: 是否处于订阅有效期；
-    ///   error: 购买过程中出现的错误；
-    ///   userCancel: 是否是用户手动取消购买操作；
-    ///   firstDate: 用户第一次使用RevenueCat的日期
-    ///   - showHandle: 弹出Superwall后的回调block，相关参数：paywall: 展示的Superwall页面
-    ///   - dismissHandle: Superwall消失后的回调block
+    ///   - buyHandle: 点击SuperWall进行购买操作的callback
+    ///   - restoreHandle: 点击SuperWall进行恢复购买操作的callback
+    ///   - showHandle: 弹出Superwall后的callback，相关参数：paywall: 展示的Superwall页面
+    ///   - dismissHandle: Superwall消失后的callback
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
     public func popUpByEvent<T: FIREventSendable>(name: T,
                                            params: [T.Parameter: Any],
                                            userProperty: [String: Any] = [:],
-                                           buyHandle: ((_ isBuySucess: Bool,
-                                                        _ isActive:Bool,
-                                                        _ error: NSError?,
-                                                        _ userCancel:Bool,
-                                                        _ firstDate:Date?) -> ())? = nil,
-                                           restoreHandle: ((_ isBuySucess: Bool,
-                                                            _ isActive:Bool,
-                                                            _ error: NSError?,
-                                                            _ userCancel:Bool,
-                                                            _ firstDate:Date?) -> ())? = nil,
+                                           buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
+                                           restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
                                            showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
                                            dismissHandle: (()->())? = nil,
                                            errorHandle: ((_ err: Error?) -> Void)? = nil) {
@@ -292,18 +256,9 @@ extension IAPManager {
 
     ///  执行购买
     /// - Parameter buyHandle: 点击paywall进行购买操作的callback
-    ///   - isBuySucess: 购买操作是否执行成功；
-    ///   - isActive: 是否处于订阅有效期；
-    ///   - error: 购买过程中出现的错误；
-    ///   - userCancel: 是否是用户手动取消购买操作；
-    ///   - firstDate: 用户第一次使用RevenueCat的日期
     /// - Returns: IAPManager实例
     @discardableResult
-    public func purchase(buyHandle: ((_ isBuySucess: Bool,
-                                          _ isActive:Bool,
-                                          _ error: NSError?,
-                                          _ userCancel:Bool,
-                                          _ firstDate:Date?) -> ())? = nil) -> Self {
+    public func purchase(buyHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self {
         guard isInitialized else {
             assert(false, "IAPManager not initialized.")
             return self
@@ -314,22 +269,22 @@ extension IAPManager {
         superWall?.buyProduct({ paywall, product, complete in
 
             if let buyProduct = product {
-                RCManager.shared.purchases(product: buyProduct) { isBuySucess, isActive, error, userCancel, firstDate in
+                RCManager.shared.purchases(product: buyProduct) { result in
                     DispatchQueue.main.async {
                         defer {
-                            buyHandle?(isBuySucess, isActive, error, userCancel, firstDate)
+                            buyHandle?(result)
                         }
 
-                        if userCancel{
+                        if result.userCancel{
                             complete?(false)
                             return
                         }
 
-                        if let resultError = error, resultError.localizedDescription.count > 0 {
+                        if let resultError = result.error, resultError.localizedDescription.count > 0 {
                             //TODO: - show Network/Result ErrorAlert
                             complete?(false)
                         } else {
-                            if isBuySucess || isActive {
+                            if result.isBuySucess || result.isActive {
                                 complete?(true)
                             } else {
                                 complete?(false)
@@ -338,7 +293,8 @@ extension IAPManager {
                     }
                 }
             }else {
-                buyHandle?(false, false, PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), false, nil)
+                let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+                buyHandle?(result)
                 complete?(false)
             }
 
@@ -349,18 +305,9 @@ extension IAPManager {
 
     ///  执行恢复购买
     /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
-    ///   - isBuySucess: 购买操作是否执行成功；
-    ///   - isActive: 是否处于订阅有效期；
-    ///   - error: 购买过程中出现的错误；
-    ///   - userCancel: 是否是用户手动取消购买操作；
-    ///   - firstDate: 用户第一次使用RevenueCat的日期
     /// - Returns: IAPManager实例
     @discardableResult
-    public func restore(restoreHandle: ((_ isBuySucess: Bool,
-                                          _ isActive:Bool,
-                                          _ error: NSError?,
-                                          _ userCancel:Bool,
-                                          _ firstDate:Date?) -> ())? = nil) -> Self {
+    public func restore(restoreHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self {
         guard isInitialized else {
             assert(false, "IAPManager not initialized.")
             return self
@@ -369,9 +316,9 @@ extension IAPManager {
         assert(superWall != nil, "paywall not setUp.")
 
         superWall?.restored{ paywall, complete in
-            RCManager.shared.restore { isBuySucess, isActive, error, userCancel, firstDate in
-                complete?(isActive)
-                restoreHandle?(isBuySucess, isActive, error, userCancel, firstDate)
+            RCManager.shared.restore { result in
+                complete?(result.isActive)
+                restoreHandle?(result)
             }
         }
         return self

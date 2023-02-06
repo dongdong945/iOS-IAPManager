@@ -45,6 +45,8 @@ public final class IAPManager: NSObject {
         case revenueCatPublicKey
     }
 
+    private var superWall: SuperWall.Interface?
+
     /// 优先级最高的基础配置，初始化时必须优先调用
     /// - Parameter block: 各自的配置信息，必须实现
     public func config(_ block: ((_ acInfo: inout [AccessKeys: String]) -> Void)) {
@@ -59,7 +61,7 @@ public final class IAPManager: NSObject {
         }
     }
 
-    /// 常规方式触发弹出SuperWall
+    ///  常规方式触发弹出SuperWall
     /// - Parameters:
     ///   - viewController: 弹出Superwall的viewController
     ///   - triger: 触发弹出的条件，通常在superwall控制台配置
@@ -83,7 +85,7 @@ public final class IAPManager: NSObject {
     public func popUpRegular(viewController: UIViewController,
                       triger: String,
                       fromPage: String,
-                      userProperty: [String: Any],
+                      userProperty: [String: Any] = [:],
                       buyHandle: ((_ isBuySucess: Bool,
                                    _ isActive:Bool,
                                    _ error: NSError?,
@@ -98,19 +100,17 @@ public final class IAPManager: NSObject {
                       dismissHandle: (()->())? = nil,
                       errorHandle: ((_ err: Error?) -> Void)? = nil) {
 
-        guard debugCloseIap == false else { return }
-
-        guard SuperWall.canTrigger() else { return }
-
-        SuperWall.triger(triger,
-                         source: fromPage,
-                         in: viewController,
-                         userProperty: userProperty
-        ).commonHandle(buyHandle: buyHandle,
-                       restoreHandle: restoreHandle,
-                       showHandle: showHandle,
-                       dismissHandle: dismissHandle,
-                       errorHandle: errorHandle)
+        setUpPaywall(viewController: viewController,
+                    triger: triger,
+                    fromPage: fromPage,
+                    userProperty: userProperty)
+        .configPaywallUI()
+        .checkSubscriptionState()
+        .purchase(buyHandle: buyHandle)
+        .restore(restoreHandle: restoreHandle)
+        .show(showHandle: showHandle)
+        .dismiss(dismissHandle: dismissHandle)
+        .error(errorHandle: errorHandle)
     }
 
     ///  通过Events方式触发弹出SuperWall
@@ -135,7 +135,7 @@ public final class IAPManager: NSObject {
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
     public func popUpByEvent<T: FIREventSendable>(name: T,
                                            params: [T.Parameter: Any],
-                                           userProperty: [String: Any],
+                                           userProperty: [String: Any] = [:],
                                            buyHandle: ((_ isBuySucess: Bool,
                                                         _ isActive:Bool,
                                                         _ error: NSError?,
@@ -149,27 +149,16 @@ public final class IAPManager: NSObject {
                                            showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
                                            dismissHandle: (()->())? = nil,
                                            errorHandle: ((_ err: Error?) -> Void)? = nil) {
-        guard debugCloseIap == false else { return }
-
-        guard SuperWall.canTrigger() else { return }
-
-        guard let vc = IAPManager.topViewController() else { return }
-
-        var dict: [String: Any] = [:]
-        params.forEach { (k, v) in
-            dict[k.rawValue] = v
-        }
-
-        SuperWall.triger(
-            name.rawValue,
-            params: dict,
-            in: vc,
-            userProperty: userProperty
-        ).commonHandle(buyHandle: buyHandle,
-                       restoreHandle: restoreHandle,
-                       showHandle: showHandle,
-                       dismissHandle: dismissHandle,
-                       errorHandle: errorHandle)
+        setUpEventsPaywall(name: name,
+                          params: params,
+                          userProperty: userProperty)
+        .configPaywallUI()
+        .checkSubscriptionState()
+        .purchase(buyHandle: buyHandle)
+        .restore(restoreHandle: restoreHandle)
+        .show(showHandle: showHandle)
+        .dismiss(dismissHandle: dismissHandle)
+        .error(errorHandle: errorHandle)
     }
 
     private static func topViewController(controller: UIViewController? = UIApplication.shared.delegate?.window??.rootViewController) -> UIViewController? {
@@ -188,35 +177,95 @@ public final class IAPManager: NSObject {
     }
 }
 
-extension SuperWall.Interface {
+extension IAPManager {
 
-    /// Superwall通用方法，针对交易行为统一调用
+    ///  常规方式触发弹出SuperWall
     /// - Parameters:
-    ///   - buyHandle: 购买操作的回调block
-    ///   - restoreHandle: 恢复购买操作的回调block
-    ///   - showHandle: 展示页面后的回调block
-    ///   - dismissHandle: 页面消失后的回调block
-    ///   - errorHandle: 弹出页面出错时的回调block
-    public func commonHandle (buyHandle: ((_ isBuySucess: Bool,
-                                           _ isActive:Bool,
-                                           _ error: NSError?,
-                                           _ userCancel:Bool,
-                                           _ firstDate:Date?) -> ())? = nil,
-                       restoreHandle: ((_ isBuySucess: Bool,
-                                        _ isActive:Bool,
-                                        _ error: NSError?,
-                                        _ userCancel:Bool,
-                                        _ firstDate:Date?) -> ())? = nil,
-                       showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
-                       dismissHandle: (()->())? = nil,
-                       errorHandle: ((_ err: Error?) -> Void)? = nil) {
+    ///   - viewController: 弹出Superwall的viewController
+    ///   - triger: 触发弹出的条件，通常在superwall控制台配置
+    ///   - fromPage: 触发弹出的统计事件名称
+    ///   - userProperty: 用户自定义收集传递的参数字典
+    public func setUpPaywall(viewController: UIViewController,
+                             triger: String,
+                             fromPage: String,
+                             userProperty: [String: Any]) -> Self {
+        guard debugCloseIap == false else { return self }
 
-        self.isSubscription{
+        guard SuperWall.canTrigger() else { return self }
+
+        superWall = SuperWall.triger(triger,
+                         source: fromPage,
+                         in: viewController,
+                         userProperty: userProperty)
+        return self
+    }
+
+    ///  通过Events方式触发弹出SuperWall
+    /// - Parameters:
+    ///   - name: Events名称
+    ///   - params: Events参数
+    ///   - userProperty: 用户自定义收集传递的参数字典
+    public func setUpEventsPaywall<T: FIREventSendable>(name: T,
+                                                       params: [T.Parameter: Any],
+                                                       userProperty: [String: Any]) -> Self {
+        guard debugCloseIap == false else { return self }
+
+        guard SuperWall.canTrigger() else { return self }
+
+        guard let vc = IAPManager.topViewController() else { return self }
+
+        var dict: [String: Any] = [:]
+        params.forEach { (k, v) in
+            dict[k.rawValue] = v
+        }
+
+        superWall = SuperWall.triger(
+            name.rawValue,
+            params: dict,
+            in: vc,
+            userProperty: userProperty
+        )
+
+        return self
+    }
+
+    ///  弹出paywall的背景色设置
+    /// - Parameters:
+    ///   - bgColor: 弹出paywall的背景色
+    ///   - loadingColor: 弹出paywall的loading图层背景色
+    /// - Returns: IAPManager实例
+    public func configPaywallUI(_ bgColor: UIColor = UIColor(white: 0, alpha: 0.5),
+                                _ loadingColor: UIColor = UIColor(hexStr: "#612C8A", alpha: 1)) -> Self {
+        superWall?.loadingConfig{ cfg in
+            cfg.bgColor = bgColor
+            cfg.loadingColor = loadingColor
+        }
+        return self
+    }
+
+    /// 检查当前的订阅状态
+    /// - Returns: IAPManager实例
+    public func checkSubscriptionState() -> Self {
+        superWall?.isSubscription{
             return RCManager.shared.isActive
-        }.loadingConfig{ cfg in
-            cfg.bgColor = UIColor(white: 0, alpha: 0.5)
-            cfg.loadingColor = UIColor(hexStr: "#612C8A", alpha: 1)
-        }.buyProduct { paywall, product, complete in
+        }
+        return self
+    }
+
+    ///  执行购买
+    /// - Parameter buyHandle: 点击paywall进行购买操作的callback
+    ///   - isBuySucess: 购买操作是否执行成功；
+    ///   - isActive: 是否处于订阅有效期；
+    ///   - error: 购买过程中出现的错误；
+    ///   - userCancel: 是否是用户手动取消购买操作；
+    ///   - firstDate: 用户第一次使用RevenueCat的日期
+    /// - Returns: IAPManager实例
+    public func purchase(buyHandle: ((_ isBuySucess: Bool,
+                                          _ isActive:Bool,
+                                          _ error: NSError?,
+                                          _ userCancel:Bool,
+                                          _ firstDate:Date?) -> ())? = nil) -> Self {
+        superWall?.buyProduct({ paywall, product, complete in
 
             if let buyProduct = product {
                 RCManager.shared.purchases(product: buyProduct) { isBuySucess, isActive, error, userCancel, firstDate in
@@ -244,19 +293,65 @@ extension SuperWall.Interface {
                 }
             }
 
-        }.restored{ paywall, complete in
+        })
+
+        return self
+    }
+
+    ///  执行恢复购买
+    /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
+    ///   - isBuySucess: 购买操作是否执行成功；
+    ///   - isActive: 是否处于订阅有效期；
+    ///   - error: 购买过程中出现的错误；
+    ///   - userCancel: 是否是用户手动取消购买操作；
+    ///   - firstDate: 用户第一次使用RevenueCat的日期
+    /// - Returns: IAPManager实例
+    public func restore(restoreHandle: ((_ isBuySucess: Bool,
+                                          _ isActive:Bool,
+                                          _ error: NSError?,
+                                          _ userCancel:Bool,
+                                          _ firstDate:Date?) -> ())? = nil) -> Self {
+        superWall?.restored{ paywall, complete in
             RCManager.shared.restore { isBuySucess, isActive, error, userCancel, firstDate in
                 complete?(isActive)
                 restoreHandle?(isBuySucess, isActive, error, userCancel, firstDate)
             }
-        }.show{ paywall in
+        }
+        return self
+    }
+
+    ///  弹出paywall后的设置
+    /// - Parameter showHandle: 弹出paywall后的callback
+    ///  - paywall：当前弹出的paywall
+    /// - Returns: IAPManager实例
+    public func show(showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil) -> Self {
+        superWall?.show { paywall in
             showHandle?(paywall)
-        }.hide{ paywall, force in
+        }
+        return self
+    }
+
+    ///  paywall消失后的设置
+    /// - Parameter dismissHandle: paywall消失后的callback
+    /// - Returns: IAPManager实例
+    public func dismiss(dismissHandle: (()->())? = nil) -> Self {
+        superWall?.hide{ [weak self] paywall, force in
             dismissHandle?()
-        }.error { err in
+            self?.superWall = nil
+        }
+        return self
+    }
+
+    ///  弹出paywall过程中的错误处理
+    /// - Parameter errorHandle: 弹出paywall过程中出错的callback
+    ///  - err：弹出时的错误信息
+    /// - Returns: IAPManager实例
+    public func error(errorHandle: ((_ err: Error?) -> Void)? = nil) -> Self {
+        superWall?.error { err in
             //TODO: - showErrorAlert
             errorHandle?(err)
-        }.dispose()
+        }
+        return self
     }
 }
 

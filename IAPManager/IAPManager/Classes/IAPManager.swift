@@ -11,6 +11,7 @@ import StoreKit
 import SuperWall
 import FIREvents
 import RC
+import RevenueCat
 
 public final class IAPManager: NSObject {
 
@@ -45,6 +46,8 @@ public final class IAPManager: NSObject {
         case revenueCatPublicKey
     }
 
+    private var isInitialized = false
+
     private var superWall: SuperWall.Interface?
 
     /// 优先级最高的基础配置，初始化时必须优先调用
@@ -53,12 +56,19 @@ public final class IAPManager: NSObject {
         var info = [AccessKeys: String]()
         block(&info)
 
+        assert(info.keys.count > 0, "IAPManager not config.")
+        info.keys.forEach { key in
+            assert(info[key]?.isEmpty == false, "\(key.rawValue) not config.")
+        }
+
         SuperWall.configAPI(key: info[.superWallkey] ?? "")
 
         RCManager.shared.buildConfig { acInfo in
             acInfo.identify = info[.revenueCatIdentify] ?? ""
             acInfo.publicKey = info[.revenueCatPublicKey] ?? ""
         }
+
+        isInitialized = true
     }
 
     ///  常规方式触发弹出SuperWall
@@ -185,10 +195,16 @@ extension IAPManager {
     ///   - triger: 触发弹出的条件，通常在superwall控制台配置
     ///   - fromPage: 触发弹出的统计事件名称
     ///   - userProperty: 用户自定义收集传递的参数字典
+    @discardableResult
     public func setUpPaywall(viewController: UIViewController,
                              triger: String,
                              fromPage: String,
                              userProperty: [String: Any]) -> Self {
+        guard isInitialized else {
+            assert(false, "IAPManager not initialized.")
+            return self
+        }
+
         guard debugCloseIap == false else { return self }
 
         guard SuperWall.canTrigger() else { return self }
@@ -205,9 +221,15 @@ extension IAPManager {
     ///   - name: Events名称
     ///   - params: Events参数
     ///   - userProperty: 用户自定义收集传递的参数字典
+    @discardableResult
     public func setUpEventsPaywall<T: FIREventSendable>(name: T,
                                                        params: [T.Parameter: Any],
                                                        userProperty: [String: Any]) -> Self {
+        guard isInitialized else {
+            assert(false, "IAPManager not initialized.")
+            return self
+        }
+
         guard debugCloseIap == false else { return self }
 
         guard SuperWall.canTrigger() else { return self }
@@ -234,8 +256,16 @@ extension IAPManager {
     ///   - bgColor: 弹出paywall的背景色
     ///   - loadingColor: 弹出paywall的loading图层背景色
     /// - Returns: IAPManager实例
+    @discardableResult
     public func configPaywallUI(_ bgColor: UIColor = UIColor(white: 0, alpha: 0.5),
                                 _ loadingColor: UIColor = UIColor(hexStr: "#612C8A", alpha: 1)) -> Self {
+        guard isInitialized else {
+            assert(false, "IAPManager not initialized.")
+            return self
+        }
+
+        assert(superWall != nil, "paywall not setUp.")
+
         superWall?.loadingConfig{ cfg in
             cfg.bgColor = bgColor
             cfg.loadingColor = loadingColor
@@ -245,7 +275,15 @@ extension IAPManager {
 
     /// 检查当前的订阅状态
     /// - Returns: IAPManager实例
+    @discardableResult
     public func checkSubscriptionState() -> Self {
+        guard isInitialized else {
+            assert(false, "IAPManager not initialized.")
+            return self
+        }
+
+        assert(superWall != nil, "paywall not setUp.")
+
         superWall?.isSubscription{
             return RCManager.shared.isActive
         }
@@ -260,11 +298,19 @@ extension IAPManager {
     ///   - userCancel: 是否是用户手动取消购买操作；
     ///   - firstDate: 用户第一次使用RevenueCat的日期
     /// - Returns: IAPManager实例
+    @discardableResult
     public func purchase(buyHandle: ((_ isBuySucess: Bool,
                                           _ isActive:Bool,
                                           _ error: NSError?,
                                           _ userCancel:Bool,
                                           _ firstDate:Date?) -> ())? = nil) -> Self {
+        guard isInitialized else {
+            assert(false, "IAPManager not initialized.")
+            return self
+        }
+
+        assert(superWall != nil, "paywall not setUp.")
+
         superWall?.buyProduct({ paywall, product, complete in
 
             if let buyProduct = product {
@@ -291,6 +337,9 @@ extension IAPManager {
                         }
                     }
                 }
+            }else {
+                buyHandle?(false, false, PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), false, nil)
+                complete?(false)
             }
 
         })
@@ -306,11 +355,19 @@ extension IAPManager {
     ///   - userCancel: 是否是用户手动取消购买操作；
     ///   - firstDate: 用户第一次使用RevenueCat的日期
     /// - Returns: IAPManager实例
+    @discardableResult
     public func restore(restoreHandle: ((_ isBuySucess: Bool,
                                           _ isActive:Bool,
                                           _ error: NSError?,
                                           _ userCancel:Bool,
                                           _ firstDate:Date?) -> ())? = nil) -> Self {
+        guard isInitialized else {
+            assert(false, "IAPManager not initialized.")
+            return self
+        }
+
+        assert(superWall != nil, "paywall not setUp.")
+
         superWall?.restored{ paywall, complete in
             RCManager.shared.restore { isBuySucess, isActive, error, userCancel, firstDate in
                 complete?(isActive)
@@ -324,7 +381,15 @@ extension IAPManager {
     /// - Parameter showHandle: 弹出paywall后的callback
     ///  - paywall：当前弹出的paywall
     /// - Returns: IAPManager实例
+    @discardableResult
     public func show(showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil) -> Self {
+        guard isInitialized else {
+            assert(false, "IAPManager not initialized.")
+            return self
+        }
+
+        assert(superWall != nil, "paywall not setUp.")
+
         superWall?.show { paywall in
             showHandle?(paywall)
         }
@@ -334,7 +399,15 @@ extension IAPManager {
     ///  paywall消失后的设置
     /// - Parameter dismissHandle: paywall消失后的callback
     /// - Returns: IAPManager实例
+    @discardableResult
     public func dismiss(dismissHandle: (()->())? = nil) -> Self {
+        guard isInitialized else {
+            assert(false, "IAPManager not initialized.")
+            return self
+        }
+
+        assert(superWall != nil, "paywall not setUp.")
+
         superWall?.hide{ [weak self] paywall, force in
             dismissHandle?()
             self?.superWall = nil
@@ -346,7 +419,15 @@ extension IAPManager {
     /// - Parameter errorHandle: 弹出paywall过程中出错的callback
     ///  - err：弹出时的错误信息
     /// - Returns: IAPManager实例
+    @discardableResult
     public func error(errorHandle: ((_ err: Error?) -> Void)? = nil) -> Self {
+        guard isInitialized else {
+            assert(false, "IAPManager not initialized.")
+            return self
+        }
+
+        assert(superWall != nil, "paywall not setUp.")
+
         superWall?.error { err in
             //TODO: - showErrorAlert
             errorHandle?(err)

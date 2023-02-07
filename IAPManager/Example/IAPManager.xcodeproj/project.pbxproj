@@ -30,7 +30,7 @@
 /* Begin PBXFileReference section */
 		0468FE931F1192B43786F608 /* Pods-IAPManager_Example.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-IAPManager_Example.debug.xcconfig"; path = "Target Support Files/Pods-IAPManager_Example/Pods-IAPManager_Example.debug.xcconfig"; sourceTree = "<group>"; };
 		0933D000A841C07643B18EBC /* Pods_IAPManager_Tests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_IAPManager_Tests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		5109C33F43789D72280C2C9B /* IAPManager.podspec */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; name = IAPManager.podspec; path = ../IAPManager.podspec; sourceTree = "<group>"; };
+		5109C33F43789D72280C2C9B /* IAPManager.podspec */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text; name = IAPManager.podspec; path = ../IAPManager.podspec; sourceTree = "<group>"; xcLanguageSpecificationIdentifier = xcode.lang.ruby; };
 		607FACD01AFB9204008FA782 /* IAPManager_Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IAPManager_Example.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		607FACD41AFB9204008FA782 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		607FACD51AFB9204008FA782 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };

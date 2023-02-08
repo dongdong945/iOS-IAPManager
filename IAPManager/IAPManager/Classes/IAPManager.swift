@@ -95,6 +95,7 @@ public final class IAPManager: NSObject {
     ///   - showHandle: 弹出Superwall后的callback，相关参数：paywall: 展示的Superwall页面
     ///   - dismissHandle: Superwall消失后的callback
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
+    ///   - defaultHandle: 提供给外部的接口，当无法弹出superwall时的自定义处理
     public func popUpRegular(viewController: UIViewController,
                       triger: String,
                       fromPage: String,
@@ -103,7 +104,8 @@ public final class IAPManager: NSObject {
                       restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
                       showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
                       dismissHandle: (()->())? = nil,
-                      errorHandle: ((_ err: Error?) -> Void)? = nil) {
+                      errorHandle: ((_ err: Error?) -> Void)? = nil,
+                      defaultHandle: (() -> Void)? = nil) {
 
         setUpPaywall(viewController: viewController,
                     triger: triger,
@@ -116,6 +118,7 @@ public final class IAPManager: NSObject {
         .show(showHandle: showHandle)
         .dismiss(dismissHandle: dismissHandle)
         .error(errorHandle: errorHandle)
+        .preProcessing(defaultHandle: defaultHandle)
     }
 
     ///  通过Events方式触发弹出SuperWall
@@ -128,6 +131,7 @@ public final class IAPManager: NSObject {
     ///   - showHandle: 弹出Superwall后的callback，相关参数：paywall: 展示的Superwall页面
     ///   - dismissHandle: Superwall消失后的callback
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
+    ///   - defaultHandle: 提供给外部的接口，当无法弹出superwall时的自定义处理
     public func popUpByEvent<T: FIREventSendable>(name: T,
                                            params: [T.Parameter: Any],
                                            userProperty: [String: Any] = [:],
@@ -135,7 +139,8 @@ public final class IAPManager: NSObject {
                                            restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
                                            showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
                                            dismissHandle: (()->())? = nil,
-                                           errorHandle: ((_ err: Error?) -> Void)? = nil) {
+                                           errorHandle: ((_ err: Error?) -> Void)? = nil,
+                                           defaultHandle: (() -> Void)? = nil) {
         setUpEventsPaywall(name: name,
                           params: params,
                           userProperty: userProperty)
@@ -146,6 +151,7 @@ public final class IAPManager: NSObject {
         .show(showHandle: showHandle)
         .dismiss(dismissHandle: dismissHandle)
         .error(errorHandle: errorHandle)
+        .preProcessing(defaultHandle: defaultHandle)
     }
 
     private static func topViewController(controller: UIViewController? = UIApplication.shared.delegate?.window??.rootViewController) -> UIViewController? {

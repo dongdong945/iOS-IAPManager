@@ -40,14 +40,27 @@ public final class IAPManager: NSObject {
         return RCManager.shared.isTrialConvert
     }
 
+
+    /// 初始化需要的配置
     public enum AccessKeys: String {
+        /// superwall控制台配置的key
         case superWallkey
+        ///RevenueCat控制台配置的identify
         case revenueCatIdentify
+        /// RevenueCat控制台配置的publicKey
         case revenueCatPublicKey
     }
 
+    /// 是否已经初始化配置
     private var isInitialized = false
 
+    /// 提供给外部的接口，当无法弹出superwall时的预置处理（比如各项目弹出内置paywall单独使用RevenueCat接口完成支付）
+    private var defaultHandle: (() -> Void)?
+
+    /// 无法弹出superwall时，是否已经调用过预置处理接口
+    private var isHandlePreProcessing = false
+
+    /// 初始化的superwall临时缓存
     private var superWall: SuperWall.Interface?
 
     /// 优先级最高的基础配置，初始化时必须优先调用
@@ -164,14 +177,17 @@ extension IAPManager {
                              triger: String,
                              fromPage: String,
                              userProperty: [String: Any]) -> Self {
-        guard isInitialized else {
-            assert(false, "IAPManager not initialized.")
-            return self
-        }
-
         guard debugCloseIap == false else { return self }
 
-        guard SuperWall.canTrigger() else { return self }
+        guard checkInitial() else { return self }
+
+        guard SuperWall.canTrigger() else {
+            if isHandlePreProcessing == false {
+                defaultHandle?()
+                isHandlePreProcessing = true
+            }
+            return self
+        }
 
         superWall = SuperWall.triger(triger,
                          source: fromPage,
@@ -189,14 +205,17 @@ extension IAPManager {
     public func setUpEventsPaywall<T: FIREventSendable>(name: T,
                                                        params: [T.Parameter: Any],
                                                        userProperty: [String: Any]) -> Self {
-        guard isInitialized else {
-            assert(false, "IAPManager not initialized.")
-            return self
-        }
-
         guard debugCloseIap == false else { return self }
 
-        guard SuperWall.canTrigger() else { return self }
+        guard checkInitial() else { return self }
+
+        guard SuperWall.canTrigger() else {
+            if isHandlePreProcessing == false {
+                defaultHandle?()
+                isHandlePreProcessing = true
+            }
+            return self
+        }
 
         guard let vc = IAPManager.topViewController() else { return self }
 
@@ -223,12 +242,7 @@ extension IAPManager {
     @discardableResult
     public func configPaywallUI(_ bgColor: UIColor = UIColor(white: 0, alpha: 0.5),
                                 _ loadingColor: UIColor = UIColor(hexStr: "#612C8A", alpha: 1)) -> Self {
-        guard isInitialized else {
-            assert(false, "IAPManager not initialized.")
-            return self
-        }
-
-        assert(superWall != nil, "paywall not setUp.")
+        guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.loadingConfig{ cfg in
             cfg.bgColor = bgColor
@@ -241,12 +255,7 @@ extension IAPManager {
     /// - Returns: IAPManager实例
     @discardableResult
     public func checkSubscriptionState() -> Self {
-        guard isInitialized else {
-            assert(false, "IAPManager not initialized.")
-            return self
-        }
-
-        assert(superWall != nil, "paywall not setUp.")
+        guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.isSubscription{
             return RCManager.shared.isActive
@@ -259,12 +268,7 @@ extension IAPManager {
     /// - Returns: IAPManager实例
     @discardableResult
     public func purchase(buyHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self {
-        guard isInitialized else {
-            assert(false, "IAPManager not initialized.")
-            return self
-        }
-
-        assert(superWall != nil, "paywall not setUp.")
+        guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.buyProduct({ paywall, product, complete in
 
@@ -308,12 +312,7 @@ extension IAPManager {
     /// - Returns: IAPManager实例
     @discardableResult
     public func restore(restoreHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self {
-        guard isInitialized else {
-            assert(false, "IAPManager not initialized.")
-            return self
-        }
-
-        assert(superWall != nil, "paywall not setUp.")
+        guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.restored{ paywall, complete in
             RCManager.shared.restore { result in
@@ -330,12 +329,7 @@ extension IAPManager {
     /// - Returns: IAPManager实例
     @discardableResult
     public func show(showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil) -> Self {
-        guard isInitialized else {
-            assert(false, "IAPManager not initialized.")
-            return self
-        }
-
-        assert(superWall != nil, "paywall not setUp.")
+        guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.show { paywall in
             showHandle?(paywall)
@@ -348,12 +342,7 @@ extension IAPManager {
     /// - Returns: IAPManager实例
     @discardableResult
     public func dismiss(dismissHandle: (()->())? = nil) -> Self {
-        guard isInitialized else {
-            assert(false, "IAPManager not initialized.")
-            return self
-        }
-
-        assert(superWall != nil, "paywall not setUp.")
+        guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.hide{ [weak self] paywall, force in
             dismissHandle?()
@@ -368,10 +357,7 @@ extension IAPManager {
     /// - Returns: IAPManager实例
     @discardableResult
     public func error(errorHandle: ((_ err: Error?) -> Void)? = nil) -> Self {
-        guard isInitialized else {
-            assert(false, "IAPManager not initialized.")
-            return self
-        }
+        guard checkInitial(andSuperWall: true) else { return self }
 
         assert(superWall != nil, "paywall not setUp.")
 
@@ -380,6 +366,37 @@ extension IAPManager {
             errorHandle?(err)
         }
         return self
+    }
+
+    @discardableResult
+    public func preProcessing(defaultHandle: (() -> Void)? = nil) -> Self {
+        self.defaultHandle = defaultHandle
+        return self
+    }
+
+    func checkInitial(andSuperWall checkSuperWall: Bool = false) -> Bool {
+        guard isInitialized else {
+            assert(false, "IAPManager not initialized.")
+            if isHandlePreProcessing == false {
+                defaultHandle?()
+                isHandlePreProcessing = true
+            }
+            return false
+        }
+
+        if checkSuperWall {
+            guard superWall != nil else {
+                assert(false, "paywall not ready.")
+                if isHandlePreProcessing == false {
+                    defaultHandle?()
+                    isHandlePreProcessing = true
+                }
+
+                return false
+            }
+        }
+
+        return true
     }
 }
 

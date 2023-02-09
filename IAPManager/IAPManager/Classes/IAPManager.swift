@@ -15,8 +15,11 @@ import RevenueCat
 
 public final class IAPManager: NSObject {
 
-    //开发调试时是否直接设置为会员
+    //开发时是否直接设置为会员，默认非会员
     public var debugCloseIap = false
+
+    //开发时是否关闭断言， 默认不关闭
+    public var debugCloseAssert = false
 
     public static let shared = IAPManager()
 
@@ -69,9 +72,11 @@ public final class IAPManager: NSObject {
         var info = [AccessKeys: String]()
         block(&info)
 
-        assert(info.keys.count > 0, "IAPManager not config.")
-        info.keys.forEach { key in
-            assert(info[key]?.isEmpty == false, "\(key.rawValue) not config.")
+        if debugCloseAssert == false {
+            assert(info.keys.count > 0, "IAPManager not config.")
+            info.keys.forEach { key in
+                assert(info[key]?.isEmpty == false, "\(key.rawValue) not config.")
+            }
         }
 
         SuperWall.configAPI(key: info[.superWallkey] ?? "")
@@ -321,11 +326,11 @@ extension IAPManager {
     public func restore(restoreHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self {
         guard checkInitial(andSuperWall: true) else { return self }
 
-        superWall?.restored{ paywall, complete in
-            RCManager.shared.restore { result in
+        superWall?.restored{ [weak self] paywall, complete in
+            self?.doRestore(handle: { result in
                 complete?(result.isActive)
                 restoreHandle?(result)
-            }
+            })
         }
         return self
     }
@@ -366,7 +371,9 @@ extension IAPManager {
     public func error(errorHandle: ((_ err: Error?) -> Void)? = nil) -> Self {
         guard checkInitial(andSuperWall: true) else { return self }
 
-        assert(superWall != nil, "paywall not setUp.")
+        if debugCloseAssert == false {
+            assert(superWall != nil, "paywall not setUp.")
+        }
 
         superWall?.error { err in
             //TODO: - showErrorAlert
@@ -383,7 +390,10 @@ extension IAPManager {
 
     func checkInitial(andSuperWall checkSuperWall: Bool = false) -> Bool {
         guard isInitialized else {
-            assert(false, "IAPManager not initialized.")
+            if debugCloseAssert == false {
+                assert(false, "IAPManager not initialized.")
+            }
+
             if isHandlePreProcessing == false {
                 defaultHandle?()
                 isHandlePreProcessing = true
@@ -393,7 +403,10 @@ extension IAPManager {
 
         if checkSuperWall {
             guard superWall != nil else {
-                assert(false, "paywall not ready.")
+                if debugCloseAssert == false {
+                    assert(false, "paywall not ready.")
+                }
+
                 if isHandlePreProcessing == false {
                     defaultHandle?()
                     isHandlePreProcessing = true
@@ -421,7 +434,7 @@ extension IAPManager {
     /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func restore(handle: ((_ result: PurchaseResult) -> ())? = nil) {
+    public func doRestore(handle: ((_ result: PurchaseResult) -> ())? = nil) {
         RCManager.shared.restore { result in
             handle?(result)
         }

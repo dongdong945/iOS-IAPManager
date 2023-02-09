@@ -21,6 +21,9 @@ public final class IAPManager: NSObject {
     //开发时是否关闭断言， 默认不关闭
     public var debugCloseAssert = false
 
+    //不管是否已经订阅，是否每次调用接口都尝试弹出paywall，默认已订阅就不再弹出
+    public var forcePopUp = false
+
     public static let shared = IAPManager()
 
     //是否自动续订
@@ -67,8 +70,11 @@ public final class IAPManager: NSObject {
     private var superWall: SuperWall.Interface?
 
     /// 优先级最高的基础配置，初始化时必须优先调用
-    /// - Parameter block: 各自的配置信息，必须实现
-    public func config(_ block: ((_ acInfo: inout [AccessKeys: String]) -> Void)) {
+    /// - Parameters:
+    ///   - block: 各自的配置信息，必须实现
+    ///   - completion: 配置时可能出现的RevenueCat出错信息
+    public func config(block: ((_ acInfo: inout [AccessKeys: String]) -> Void),
+                       completion: ((PublicError?) -> Void)? = nil) {
         var info = [AccessKeys: String]()
         block(&info)
 
@@ -84,6 +90,8 @@ public final class IAPManager: NSObject {
         RCManager.shared.buildConfig { acInfo in
             acInfo.identify = info[.revenueCatIdentify] ?? ""
             acInfo.publicKey = info[.revenueCatPublicKey] ?? ""
+        } completion: { error in
+            completion?(error)
         }
 
         isInitialized = true
@@ -269,7 +277,9 @@ extension IAPManager {
     public func checkSubscriptionState() -> Self {
         guard checkInitial(andSuperWall: true) else { return self }
 
-        superWall?.isSubscription{
+        superWall?.isSubscription{ [weak self] in
+            guard let self = self, self.forcePopUp else { return false }
+
             return RCManager.shared.isActive
         }
         return self

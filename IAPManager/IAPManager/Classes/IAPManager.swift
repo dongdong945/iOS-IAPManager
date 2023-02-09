@@ -170,6 +170,7 @@ public final class IAPManager: NSObject {
     }
 }
 
+//MARK: - SuperWall + RevenueCat
 extension IAPManager {
 
     ///  常规方式触发弹出SuperWall
@@ -403,6 +404,48 @@ extension IAPManager {
         }
 
         return true
+    }
+}
+
+//MARK: - Only RevenueCat
+extension IAPManager {
+    /// 执行购买
+    /// - Parameters:
+    ///   - productID: 购买所需Product ID
+    ///   - buyHandle: 点击paywall进行购买操作的callback
+    public func purchase(productID: String, buyHandle: ((_ result: PurchaseResult) -> ())? = nil) {
+        RCManager.shared.purchases(productID: productID, completion: buyHandle)
+    }
+
+    ///  执行恢复购买
+    /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
+    /// - Returns: IAPManager实例
+    @discardableResult
+    public func restore(handle: ((_ result: PurchaseResult) -> ())? = nil) {
+        RCManager.shared.restore { result in
+            handle?(result)
+        }
+    }
+}
+
+//MARK: - Events 相关
+extension IAPManager {
+
+    ///  获取年平均价格
+    /// - Parameters:
+    ///   - productID: 购买的产品ID
+    ///   - per: 1年对应的目标数。目标是周，就是52周； 目标是月，就是12个月
+    /// - Returns: 年平均价格字符串
+    public func getYearPerPrice(productID: String, per: Float) -> String {
+        return RCManager.shared.getYearPerPrice(pruductID: productID, per: per)
+    }
+
+
+    /// 获取订阅价格
+    /// - Parameter productID: 购买的产品ID
+    /// - Returns: 产品价格信息，类型是Double和String构成的元祖，即既包含价格的纯数字，也包含字符串
+    public func getSubscriptionPrice(productID: String) -> (num: Double, str: String) {
+        return RCManager.shared.getSubscriptionPrice(productId: productID)
     }
 }
 

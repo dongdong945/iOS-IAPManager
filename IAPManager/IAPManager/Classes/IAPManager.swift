@@ -57,10 +57,18 @@ public final class IAPManager: NSObject {
         case revenueCatPublicKey
     }
 
+    /// 初始化需要的UI配置
+    public enum UIConfigKeys: String {
+        /// superwall背景颜色的key
+        case superWallBgColorKey
+        ///RevenueCat加载蒙层颜色的key
+        case superWallLodingColorKey
+    }
+
     /// 是否已经初始化配置
     private var isInitialized = false
 
-    /// 提供给外部的接口，当无法弹出superwall时的预置处理（比如各项目弹出内置paywall单独使用RevenueCat接口完成支付）
+    /// 外部传入的接口，当无法弹出superwall时的预置处理（比如各项目弹出内置paywall单独使用RevenueCat接口完成支付）
     private var defaultHandle: (() -> Void)?
 
     /// 无法弹出superwall时，是否已经调用过预置处理接口
@@ -69,29 +77,39 @@ public final class IAPManager: NSObject {
     /// 初始化的superwall临时缓存
     private var superWall: SuperWall.Interface?
 
+    /// 初始化的superwall UI配置
+    private var uiConfig: [UIConfigKeys: Any] = [:]
+
     /// 优先级最高的基础配置，初始化时必须优先调用
     /// - Parameters:
     ///   - block: 各自的配置信息，必须实现
     ///   - completion: 配置时可能出现的RevenueCat出错信息
-    public func config(block: ((_ acInfo: inout [AccessKeys: String]) -> Void),
+    public func config(block: ((_ accessConfigDict: inout [AccessKeys: String],
+                                _ uiConfigDict: inout [UIConfigKeys: Any]) -> Void),
                        completion: ((PublicError?) -> Void)? = nil) {
-        var info = [AccessKeys: String]()
-        block(&info)
+        var accessConfig = [AccessKeys: String]()
+        var uiConfig = [UIConfigKeys: Any]()
+
+        block(&accessConfig, &uiConfig)
 
         if debugCloseAssert == false {
-            assert(info.keys.count > 0, "IAPManager not config.")
-            info.keys.forEach { key in
-                assert(info[key]?.isEmpty == false, "\(key.rawValue) not config.")
+            assert(accessConfig.keys.count > 0, "IAPManager not config.")
+            accessConfig.keys.forEach { key in
+                assert(accessConfig[key]?.isEmpty == false, "\(key.rawValue) not config.")
             }
         }
 
-        SuperWall.configAPI(key: info[.superWallkey] ?? "")
+        SuperWall.configAPI(key: accessConfig[.superWallkey] ?? "")
 
         RCManager.shared.buildConfig { acInfo in
-            acInfo.identify = info[.revenueCatIdentify] ?? ""
-            acInfo.publicKey = info[.revenueCatPublicKey] ?? ""
+            acInfo.identify = accessConfig[.revenueCatIdentify] ?? ""
+            acInfo.publicKey = accessConfig[.revenueCatPublicKey] ?? ""
         } completion: { error in
             completion?(error)
+        }
+
+        uiConfig.forEach { dict in
+            self.uiConfig[dict.key] = dict.value
         }
 
         isInitialized = true
@@ -260,13 +278,18 @@ extension IAPManager {
     ///   - loadingColor: 弹出paywall的loading图层背景色
     /// - Returns: IAPManager实例
     @discardableResult
-    public func configPaywallUI(_ bgColor: UIColor = UIColor(white: 0, alpha: 0.5),
-                                _ loadingColor: UIColor = UIColor(hexStr: "#612C8A", alpha: 1)) -> Self {
+    public func configPaywallUI() -> Self {
         guard checkInitial(andSuperWall: true) else { return self }
 
-        superWall?.loadingConfig{ cfg in
-            cfg.bgColor = bgColor
-            cfg.loadingColor = loadingColor
+        superWall?.loadingConfig{ [weak self] cfg in
+            guard let self = self else { return }
+            if let bgColor = self.uiConfig[.superWallBgColorKey] as? UIColor {
+                cfg.bgColor = bgColor //bgColor: UIColor = UIColor(white: 0, alpha: 0.5)
+            }
+
+            if let loadingColor = self.uiConfig[.superWallLodingColorKey] as? UIColor {
+                cfg.loadingColor = loadingColor //UIColor(hexStr: "#612C8A", alpha: 1)
+            }
         }
         return self
     }

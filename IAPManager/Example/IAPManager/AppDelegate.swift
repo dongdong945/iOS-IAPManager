@@ -17,10 +17,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
-        IAPManager.shared.config { acInfo in
-            acInfo[.superWallkey] = "pk_28293ad824752ae139da413102e28054045b289a29439c69"
-            acInfo[.revenueCatIdentify] = "premium_access"
-            acInfo[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
+        IAPManager.shared.config { accessConfigDict, uiConfigDict in
+            accessConfigDict[.superWallkey] = "pk_28293ad824752ae139da413102e28054045b289a29439c69"
+            accessConfigDict[.revenueCatIdentify] = "premium_access"
+            accessConfigDict[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
+
+            uiConfigDict[.superWallBgColorKey] = UIColor(white: 0, alpha: 0.5)
+            uiConfigDict[.superWallLodingColorKey] = UIColor(hexStr: "#612C8A", alpha: 1)
+        } completion: { err in
+            //
         }
         return true
     }

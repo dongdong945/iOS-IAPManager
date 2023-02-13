@@ -80,6 +80,22 @@ public final class IAPManager: NSObject {
     /// 初始化的superwall UI配置
     private var uiConfig: [UIConfigKeys: Any] = [:]
 
+
+    /// 是否已经发送TrialStarted通知
+    private var isTrialStarted = false
+    /// events paywallSource 参数缓存
+    private var paywallSource: PaywallSource?
+    /// events userProperty 参数缓存
+    private var userProperty: [String: Any] = [:]
+
+    public override init() {
+        super.init()
+
+        NotificationCenter.add(self, #selector(sendTrialStartedEvent), .trialStarted, nil)
+        NotificationCenter.add(self, #selector(sendSubscriptionRenewedEvent), .subscriptionRenewed, nil)
+        NotificationCenter.add(self, #selector(sendSubscriptionConvertedEvent), .subscriptionConverted, nil)
+    }
+
     /// 优先级最高的基础配置，初始化时必须优先调用
     /// - Parameters:
     ///   - block: 各自的配置信息，必须实现
@@ -119,7 +135,7 @@ public final class IAPManager: NSObject {
     /// - Parameters:
     ///   - viewController: 弹出Superwall的viewController
     ///   - triger: 触发弹出的条件，通常在superwall控制台配置
-    ///   - fromPage: 触发弹出的统计事件名称
+    ///   - paywallSource: 触发弹出的页面类型
     ///   - userProperty: 用户自定义收集传递的参数字典
     ///   - buyHandle: 点击SuperWall进行购买操作的callback
     ///   - restoreHandle: 点击SuperWall进行恢复购买操作的callback
@@ -129,7 +145,7 @@ public final class IAPManager: NSObject {
     ///   - defaultHandle: 提供给外部的接口，当无法弹出superwall时的自定义处理
     public func popUpRegular(viewController: UIViewController,
                       triger: String,
-                      fromPage: String,
+                      paywallSource: PaywallSource,
                       userProperty: [String: Any] = [:],
                       buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
                       restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
@@ -140,7 +156,7 @@ public final class IAPManager: NSObject {
 
         setUpPaywall(viewController: viewController,
                     triger: triger,
-                    fromPage: fromPage,
+                    paywallSource: paywallSource,
                     userProperty: userProperty)
         .configPaywallUI()
         .checkSubscriptionState()
@@ -163,15 +179,15 @@ public final class IAPManager: NSObject {
     ///   - dismissHandle: Superwall消失后的callback
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
     ///   - defaultHandle: 提供给外部的接口，当无法弹出superwall时的自定义处理
-    public func popUpByEvent<T: FIREventSendable>(name: T,
-                                           params: [T.Parameter: Any],
-                                           userProperty: [String: Any] = [:],
-                                           buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
-                                           restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
-                                           showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
-                                           dismissHandle: (()->())? = nil,
-                                           errorHandle: ((_ err: Error?) -> Void)? = nil,
-                                           defaultHandle: (() -> Void)? = nil) {
+    public func popUpByEvent(name: FIREvents.IAPManager_Revenue,
+                             params: [FIREvents.IAPManager_Revenue.Parameter: Any],
+                             userProperty: [String: Any] = [:],
+                             buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
+                             restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
+                             showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
+                             dismissHandle: (()->())? = nil,
+                             errorHandle: ((_ err: Error?) -> Void)? = nil,
+                             defaultHandle: (() -> Void)? = nil) {
         setUpEventsPaywall(name: name,
                           params: params,
                           userProperty: userProperty)
@@ -208,12 +224,12 @@ extension IAPManager {
     /// - Parameters:
     ///   - viewController: 弹出Superwall的viewController
     ///   - triger: 触发弹出的条件，通常在superwall控制台配置
-    ///   - fromPage: 触发弹出的统计事件名称
+    ///   - paywallSource: 触发弹出的页面类型
     ///   - userProperty: 用户自定义收集传递的参数字典
     @discardableResult
     public func setUpPaywall(viewController: UIViewController,
                              triger: String,
-                             fromPage: String,
+                             paywallSource: PaywallSource,
                              userProperty: [String: Any]) -> Self {
         guard debugCloseIap == false else { return self }
 
@@ -228,9 +244,12 @@ extension IAPManager {
         }
 
         superWall = SuperWall.triger(triger,
-                         source: fromPage,
-                         in: viewController,
-                         userProperty: userProperty)
+                                     source: paywallSource.rawValue,
+                                     in: viewController,
+                                     userProperty: userProperty)
+        self.paywallSource = paywallSource
+        self.userProperty = userProperty
+
         return self
     }
 
@@ -269,6 +288,8 @@ extension IAPManager {
             userProperty: userProperty
         )
 
+        self.userProperty = userProperty
+
         return self
     }
 
@@ -288,7 +309,7 @@ extension IAPManager {
             }
 
             if let loadingColor = self.uiConfig[.superWallLodingColorKey] as? UIColor {
-                cfg.loadingColor = loadingColor //UIColor(hexStr: "#612C8A", alpha: 1)
+                cfg.loadingColor = loadingColor
             }
         }
         return self
@@ -318,7 +339,9 @@ extension IAPManager {
         superWall?.buyProduct({ paywall, product, complete in
 
             if let buyProduct = product {
-                RCManager.shared.purchases(product: buyProduct) { result in
+                RCManager.shared.purchases(product: buyProduct) { [weak self] result in
+                    guard let self = self else { return }
+
                     DispatchQueue.main.async {
                         defer {
                             buyHandle?(result)
@@ -334,6 +357,21 @@ extension IAPManager {
                             complete?(false)
                         } else {
                             if result.isBuySucess || result.isActive {
+
+                                if let superWall = paywall {
+                                    let eventModel = EventRevenueModel(paywallSource: self.paywallSource,
+                                                                       paywallType: self.paywallSource?.paywallType ?? "",
+                                                                       productID: buyProduct.productIdentifier,
+                                                                       designId: superWall.name)
+                                    var params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
+                                    FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
+
+                                    if self.isTrialStarted {
+                                        params[.product_price] = self.getSubscriptionPrice(productID: buyProduct.productIdentifier).str
+                                        FIREvents.sendRevenueEvents(event: .trial_started, param: params)
+                                    }
+                                }
+
                                 complete?(true)
                             } else {
                                 complete?(false)
@@ -376,7 +414,18 @@ extension IAPManager {
     public func show(showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil) -> Self {
         guard checkInitial(andSuperWall: true) else { return self }
 
-        superWall?.show { paywall in
+        superWall?.show { [weak self] paywall in
+            guard let self = self else { return }
+
+            if let superWall = paywall {
+                let eventModel = EventRevenueModel(paywallSource: self.paywallSource,
+                                                   paywallType: self.paywallSource?.paywallType ?? "",
+                                                   productID: superWall.products.joined(separator: ","),
+                                                   designId: superWall.name)
+                let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
+                FIREvents.sendRevenueEvents(event: .paywall_viewed, param: params)
+            }
+
             showHandle?(paywall)
         }
         return self
@@ -390,8 +439,19 @@ extension IAPManager {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.hide{ [weak self] paywall, force in
+            guard let self = self else { return }
+
+            if let superWall = paywall {
+                let eventModel = EventRevenueModel(paywallSource: self.paywallSource,
+                                                   paywallType: self.paywallSource?.paywallType ?? "",
+                                                   productID: superWall.products.joined(separator: ","),
+                                                   designId: superWall.name)
+                let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
+                FIREvents.sendRevenueEvents(event: .paywall_closed, param: params)
+            }
+
             dismissHandle?()
-            self?.superWall = nil
+            self.superWall = nil
         }
         return self
     }
@@ -459,8 +519,20 @@ extension IAPManager {
     /// - Parameters:
     ///   - productID: 购买所需Product ID
     ///   - buyHandle: 点击paywall进行购买操作的callback
-    public func purchase(productID: String, buyHandle: ((_ result: PurchaseResult) -> ())? = nil) {
-        RCManager.shared.purchases(productID: productID, completion: buyHandle)
+    public func purchase(designId: String,
+                         paywallSource: PaywallSource,
+                         productID: String,
+                         buyHandle: ((_ result: PurchaseResult) -> ())? = nil) {
+        RCManager.shared.purchases(productID: productID) { result in
+            buyHandle?(result)
+
+            let eventModel = EventRevenueModel(paywallSource: paywallSource,
+                                               paywallType: paywallSource.paywallType,
+                                               productID: productID,
+                                               designId: designId)
+            let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
+            FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
+        }
     }
 
     ///  执行恢复购买
@@ -477,6 +549,62 @@ extension IAPManager {
 //MARK: - Events 相关
 extension IAPManager {
 
+    /// 弹出Superwall的页面类型
+    public enum PaywallSource: String {
+        case onboarding = "onboarding"
+        case settings = "settings"
+        case lockedWorkout = "locked workout"
+        case lockedMusic = "locked music"
+        case customWorkoutLimit = "custom workout limit"
+        case promo = "promo"
+        case onloading = "onloading"
+        case dedicate = "dedicate"
+        case lockedProgram = "locked program"
+
+        var paywallType: String {
+            switch self {
+            case .onboarding: return "onboarding"
+            case .dedicate: return "dedicated"
+            default: return "standard"
+            }
+        }
+    }
+
+
+    ///  获取events的参数
+    /// - Parameters:
+    ///   - params: 默认已添加的参数类型
+    ///   - addParams: 待添加的参数类型
+    ///   - model: 传入的参数数据模型，包含所有events参数
+    /// - Returns: events参数字典
+    static func getRevenueEvent(params: [FIREvents.IAPManager_Revenue.Parameter] = [.paywall_source,
+                                                                         .paywall_type,
+                                                                         .product_id,
+                                                                         .design_id],
+                                addParams: [FIREvents.IAPManager_Revenue.Parameter] = [],
+                                model: EventRevenueModel) -> [String: Any] {
+        var dict: [String: Any] = [:]
+        for param in params {
+            switch param {
+            case .paywall_source: dict[param.rawValue] = model.paywallSource?.rawValue ?? ""
+            case .paywall_type: dict[param.rawValue] = model.paywallType
+            case .product_id: dict[param.rawValue] = model.productID
+            case .design_id: dict[param.rawValue] = model.designId
+            default: break
+            }
+        }
+
+        for addParam in addParams {
+            switch addParam {
+            case .product_price: dict[addParam.rawValue] = IAPManager.shared.getSubscriptionPrice(productID: model.productID).num
+            case .launch_type: dict[addParam.rawValue] = "launch_type"
+            default: break
+            }
+        }
+
+        return dict
+    }
+
     ///  获取年平均价格
     /// - Parameters:
     ///   - productID: 购买的产品ID
@@ -486,7 +614,6 @@ extension IAPManager {
         return RCManager.shared.getYearPerPrice(pruductID: productID, per: per)
     }
 
-
     /// 获取订阅价格
     /// - Parameter productID: 购买的产品ID
     /// - Returns: 产品价格信息，类型是Double和String构成的元祖，即既包含价格的纯数字，也包含字符串
@@ -495,67 +622,117 @@ extension IAPManager {
     }
 }
 
-public extension UIColor {
-    convenience init(hexNum: Int, alpha: Float = 1.0) {
-        let hexString = String(format: "%06X", hexNum)
-        self.init(hexStr: hexString, alpha: alpha)
+//MARK: -- Parameters
+extension FIREvents {
+    public enum IAPManager_Revenue: String, FIREventSendable {
+        /// A user has activated a free trial subscription
+        case trial_started = "trial_started"
+        /// When a user left the paywall without further payment actions
+        case paywall_closed = "paywall_closed"
+        /// When a user see the paywalls
+        case paywall_viewed = "paywall_viewed"
+        /// When a free-trial subscription is converted to a paid subscription
+        case subscription_converted = "subscription_converted"
+        /// When user renewed purchase
+        case subscription_renewed = "subscription_renewed"
+        /// When user purchase completed
+        case purchase_completed = "purchase_completed"
+
+        public var category: String {
+            return "Revenue"
+        }
+
+        public enum Parameter: String, FIRParameterDataType, CaseIterable {
+            case paywall_source = "paywall_source"
+            case paywall_type = "paywall_type"
+            case product_id = "product_id"
+            case design_id = "design_id"
+            case product_price = "product_price"
+            case launch_type = "launch_type"
+
+            public static let properties: [Self] = Self.allCases
+
+            public static let propertieTypes: [Self: Any.Type] = [
+                .paywall_source: String.self,
+                .design_id: String.self,
+                .paywall_type: String.self,
+                .product_id: String.self,
+                .product_price: Double.self,
+                .launch_type: String.self
+            ]
+        }
     }
 
-    convenience init(hexStr: String, alpha: Float = 1.0) {
-        var red: CGFloat = 0
-        var green: CGFloat = 0
-        var blue: CGFloat = 0
-        var mAlpha: CGFloat = CGFloat(alpha)
-        var minusLength = 0
+    /// 发送paywall事件
+    public static func sendRevenueEvents(event: FIREvents.IAPManager_Revenue,
+                                         param: [FIREvents.IAPManager_Revenue.Parameter: Any]? = nil) {
+        FIREvents.sendEvents(event: event, param: param)
+//        if event == .paywall_viewed {
+//            UserPropertyManager.shared.onlyAddCount(.total_viewed_paywalls)
+//        }
+    }
+}
 
-        let scanner = Scanner(string: hexStr)
+extension Dictionary where Key == String {
+    var revenueEventParams: [FIREvents.IAPManager_Revenue.Parameter: Any] {
+        var res = [FIREvents.IAPManager_Revenue.Parameter: Any]()
+        self.forEach { (k, v) in
+            if let key = FIREvents.IAPManager_Revenue.Parameter(rawValue: k) {
+                res[key] = v
+            }
+        }
+        return res
+    }
+}
 
-        if hexStr.hasPrefix("#") {
-            if #available(iOS 13.0, *) {
-                scanner.currentIndex = scanner.string.index(scanner.string.startIndex, offsetBy: "#".count)
-            }
-            minusLength = 1
-        }
-        if hexStr.hasPrefix("0x") {
-            if #available(iOS 13.0, *) {
-                scanner.currentIndex = scanner.string.index(scanner.string.startIndex, offsetBy: "0x".count)
-            }
-            minusLength = 2
-        }
-        var hexValue: UInt64 = 0
-        scanner.scanHexInt64(&hexValue)
-        switch hexStr.count - minusLength {
-        case 3:
-            red = CGFloat((hexValue & 0xF00) >> 8) / 15.0
-            green = CGFloat((hexValue & 0x0F0) >> 4) / 15.0
-            blue = CGFloat(hexValue & 0x00F) / 15.0
-        case 4:
-            red = CGFloat((hexValue & 0xF000) >> 12) / 15.0
-            green = CGFloat((hexValue & 0x0F00) >> 8) / 15.0
-            blue = CGFloat((hexValue & 0x00F0) >> 4) / 15.0
-            mAlpha = CGFloat(hexValue & 0x000F) / 15.0
-        case 6:
-            red = CGFloat((hexValue & 0xFF0000) >> 16) / 255.0
-            green = CGFloat((hexValue & 0x00FF00) >> 8) / 255.0
-            blue = CGFloat(hexValue & 0x0000FF) / 255.0
-        case 8:
-            red = CGFloat((hexValue & 0xFF000000) >> 24) / 255.0
-            green = CGFloat((hexValue & 0x00FF0000) >> 16) / 255.0
-            blue = CGFloat((hexValue & 0x0000FF00) >> 8) / 255.0
-            mAlpha = CGFloat(hexValue & 0x000000FF) / 255.0
-        default:
-            break
-        }
-        self.init(red: red, green: green, blue: blue, alpha: mAlpha)
+//MARK: -- EventModel
+class EventRevenueModel {
+    var paywallSource: IAPManager.PaywallSource?
+    var paywallType = ""
+    var productID = ""
+    var designId = ""
+
+    init(paywallSource: IAPManager.PaywallSource?, paywallType: String, productID: String, designId: String) {
+        self.paywallSource = paywallSource
+        self.paywallType = paywallType
+        self.productID = productID
+        self.designId = designId
     }
 
-    //获取各个颜色组件值
-    func colorElements() -> (red: CGFloat, green: CGFloat, blue: CGFloat, alpha: CGFloat) {
-        var red: CGFloat = 0
-        var green: CGFloat = 0
-        var blue: CGFloat = 0
-        var alpha: CGFloat = 0
-        self.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-        return (red, green, blue, alpha)
+    init() { }
+}
+
+//MARK: -- Noti methods
+extension IAPManager {
+    @objc func sendTrialStartedEvent(_ notification: NSNotification) {
+        if let dict = notification.userInfo as NSDictionary? {
+            if let productID = dict["product_id"] as? String {
+                isTrialStarted = true
+            }
+        }
+    }
+
+    @objc func sendSubscriptionRenewedEvent(_ notification: NSNotification) {
+        if let dict = notification.userInfo as NSDictionary? {
+            if let productID = dict["product_id"] as? String {
+                let price = getSubscriptionPrice(productID: productID).str
+                var params = [FIREvents.IAPManager_Revenue.Parameter: String]()
+                params[.product_id] = productID
+                params[.product_price] = price
+                FIREvents.sendRevenueEvents(event: .subscription_renewed, param: params)
+            }
+        }
+    }
+
+    @objc func sendSubscriptionConvertedEvent(_ notification: NSNotification) {
+        if let dict = notification.userInfo as NSDictionary? {
+            if let productID = dict["product_id"] as? String {
+                let price = getSubscriptionPrice(productID: productID).str
+                var params = [FIREvents.IAPManager_Revenue.Parameter: String]()
+                params[.product_id] = productID
+                params[.product_price] = price
+                FIREvents.sendRevenueEvents(event: .subscription_converted, param: params)
+            }
+        }
     }
 }

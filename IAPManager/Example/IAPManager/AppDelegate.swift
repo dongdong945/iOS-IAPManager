@@ -23,7 +23,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             accessConfigDict[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
 
             uiConfigDict[.superWallBgColorKey] = UIColor(white: 0, alpha: 0.5)
-            uiConfigDict[.superWallLodingColorKey] = UIColor(hexStr: "#612C8A", alpha: 1)
+            uiConfigDict[.superWallLodingColorKey] = UIColor.lightGray
         } completion: { err in
             //
         }

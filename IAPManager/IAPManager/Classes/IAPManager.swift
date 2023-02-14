@@ -367,7 +367,7 @@ extension IAPManager {
                                     FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
 
                                     if self.isTrialStarted {
-                                        params[.product_price] = self.getSubscriptionPrice(productID: buyProduct.productIdentifier).str
+                                        params[.product_price] = self.getSubscriptionPrice(productID: buyProduct.productIdentifier).num
                                         FIREvents.sendRevenueEvents(event: .trial_started, param: params)
                                     }
                                 }
@@ -533,7 +533,7 @@ extension IAPManager {
             var params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
             FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
             if self.isTrialStarted {
-                params[.product_price] = self.getSubscriptionPrice(productID: productID).str
+                params[.product_price] = self.getSubscriptionPrice(productID: productID).num
                 FIREvents.sendRevenueEvents(event: .trial_started, param: params)
             }
         }
@@ -568,7 +568,7 @@ extension IAPManager {
         ///外部传入
         case other(name: String)
         
-        var sourceName: String {
+        public var sourceName: String {
             switch self {
             case .onboarding: return "onboarding"
             case .settings: return "settings"
@@ -583,7 +583,7 @@ extension IAPManager {
             }
         }
         
-        var paywallType: String {
+        public var paywallType: String {
             switch self {
             case .onboarding: return "onboarding"
             case .dedicate: return "dedicated"
@@ -599,7 +599,7 @@ extension IAPManager {
     ///   - addParams: 待添加的参数类型
     ///   - model: 传入的参数数据模型，包含所有events参数
     /// - Returns: events参数字典
-    static func getRevenueEvent(params: [FIREvents.IAPManager_Revenue.Parameter] = [.paywall_source,
+    public static func getRevenueEvent(params: [FIREvents.IAPManager_Revenue.Parameter] = [.paywall_source,
                                                                          .paywall_type,
                                                                          .product_id,
                                                                          .design_id],
@@ -739,8 +739,8 @@ extension IAPManager {
     @objc func sendSubscriptionRenewedEvent(_ notification: NSNotification) {
         if let dict = notification.userInfo as NSDictionary? {
             if let productID = dict["product_id"] as? String {
-                let price = getSubscriptionPrice(productID: productID).str
-                var params = [FIREvents.IAPManager_Revenue.Parameter: String]()
+                let price = getSubscriptionPrice(productID: productID).num
+                var params = [FIREvents.IAPManager_Revenue.Parameter: Any]()
                 params[.product_id] = productID
                 params[.product_price] = price
                 FIREvents.sendRevenueEvents(event: .subscription_renewed, param: params)
@@ -751,8 +751,8 @@ extension IAPManager {
     @objc func sendSubscriptionConvertedEvent(_ notification: NSNotification) {
         if let dict = notification.userInfo as NSDictionary? {
             if let productID = dict["product_id"] as? String {
-                let price = getSubscriptionPrice(productID: productID).str
-                var params = [FIREvents.IAPManager_Revenue.Parameter: String]()
+                let price = getSubscriptionPrice(productID: productID).num
+                var params = [FIREvents.IAPManager_Revenue.Parameter: Any]()
                 params[.product_id] = productID
                 params[.product_price] = price
                 FIREvents.sendRevenueEvents(event: .subscription_converted, param: params)

@@ -530,8 +530,12 @@ extension IAPManager {
                                                paywallType: paywallSource.paywallType,
                                                productID: productID,
                                                designId: designId)
-            let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
+            var params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
             FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
+            if self.isTrialStarted {
+                params[.product_price] = self.getSubscriptionPrice(productID: productID).str
+                FIREvents.sendRevenueEvents(event: .trial_started, param: params)
+            }
         }
     }
 

@@ -708,20 +708,22 @@ extension Dictionary where Key == String {
 }
 
 //MARK: -- EventModel
-class EventRevenueModel {
-    var paywallSource: IAPManager.PaywallSource?
-    var paywallType = ""
-    var productID = ""
-    var designId = ""
+extension IAPManager {
+    public class EventRevenueModel {
+        var paywallSource: IAPManager.PaywallSource?
+        var paywallType = ""
+        var productID = ""
+        var designId = ""
 
-    init(paywallSource: IAPManager.PaywallSource?, paywallType: String, productID: String, designId: String) {
-        self.paywallSource = paywallSource
-        self.paywallType = paywallType
-        self.productID = productID
-        self.designId = designId
+        public init(paywallSource: IAPManager.PaywallSource?, paywallType: String, productID: String, designId: String) {
+            self.paywallSource = paywallSource
+            self.paywallType = paywallType
+            self.productID = productID
+            self.designId = designId
+        }
+
+        init() { }
     }
-
-    init() { }
 }
 
 //MARK: -- Noti methods

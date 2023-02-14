@@ -244,7 +244,7 @@ extension IAPManager {
         }
 
         superWall = SuperWall.triger(triger,
-                                     source: paywallSource.rawValue,
+                                     source: paywallSource.sourceName,
                                      in: viewController,
                                      userProperty: userProperty)
         self.paywallSource = paywallSource
@@ -550,17 +550,35 @@ extension IAPManager {
 extension IAPManager {
 
     /// 弹出Superwall的页面类型
-    public enum PaywallSource: String {
-        case onboarding = "onboarding"
-        case settings = "settings"
-        case lockedWorkout = "locked workout"
-        case lockedMusic = "locked music"
-        case customWorkoutLimit = "custom workout limit"
-        case promo = "promo"
-        case onloading = "onloading"
-        case dedicate = "dedicate"
-        case lockedProgram = "locked program"
-
+    public enum PaywallSource {
+        case onboarding
+        case settings
+        case lockedWorkout
+        case lockedMusic
+        case customWorkoutLimit
+        case promo
+        case onloading
+        case dedicate
+        case lockedProgram
+        
+        ///外部传入
+        case other(name: String)
+        
+        var sourceName: String {
+            switch self {
+            case .onboarding: return "onboarding"
+            case .settings: return "settings"
+            case .lockedWorkout: return "locked workout"
+            case .lockedMusic: return "locked music"
+            case .customWorkoutLimit: return "custom workout limit"
+            case .promo: return "promo"
+            case .onloading: return "onloading"
+            case .dedicate: return "dedicate"
+            case .lockedProgram: return "locked program"
+            case .other(let name): return name
+            }
+        }
+        
         var paywallType: String {
             switch self {
             case .onboarding: return "onboarding"
@@ -586,7 +604,7 @@ extension IAPManager {
         var dict: [String: Any] = [:]
         for param in params {
             switch param {
-            case .paywall_source: dict[param.rawValue] = model.paywallSource?.rawValue ?? ""
+            case .paywall_source: dict[param.rawValue] = model.paywallSource?.sourceName ?? ""
             case .paywall_type: dict[param.rawValue] = model.paywallType
             case .product_id: dict[param.rawValue] = model.productID
             case .design_id: dict[param.rawValue] = model.designId

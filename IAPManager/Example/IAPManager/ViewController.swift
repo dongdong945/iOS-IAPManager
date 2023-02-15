@@ -25,30 +25,27 @@ class ViewController: UIViewController {
     }()
 
     @objc func clickTest() {
-        IAPManager.shared.popUpRegular(viewController: self, triger: "standard.paywall", paywallSource: .onboarding, userProperty: [:]) { result in
+        IAPManager.shared.popUpRegular(viewController: self, triger: "standard.paywall", paywallSource: .onboarding, userProperty: [:]) { err in
+            //
+        } buyHandle: { result in
             //
         } restoreHandle: { result in
             //
         } showHandle: { paywall in
             //
         } dismissHandle: {
-            //
-        } errorHandle: { err in
             //
         }
 
-
-        IAPManager.shared.popUpByEvent(name: .paywall_viewed, params: [.product_id:""], userProperty: [:]) { result in
+        IAPManager.shared.popUpByEvent(name: .paywall_viewed, params: [.product_id:""], userProperty: [:]) { err in
+            //
+        } buyHandle: { result in
             //
         } restoreHandle: { result in
             //
         } showHandle: { paywall in
             //
         } dismissHandle: {
-            //
-        } errorHandle: { err in
-            //
-        } defaultHandle: {
             //
         }
 

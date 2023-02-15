@@ -69,10 +69,7 @@ public final class IAPManager: NSObject {
     private var isInitialized = false
 
     /// 外部传入的接口，当无法弹出superwall时的预置处理（比如各项目弹出内置paywall单独使用RevenueCat接口完成支付）
-    private var defaultHandle: (() -> Void)?
-
-    /// 无法弹出superwall时，是否已经调用过预置处理接口
-    private var isHandlePreProcessing = false
+    private var errorHandle: ((_ err: Error?) -> Void)?
 
     /// 初始化的superwall临时缓存
     private var superWall: SuperWall.Interface?
@@ -142,30 +139,29 @@ public final class IAPManager: NSObject {
     ///   - showHandle: 弹出Superwall后的callback，相关参数：paywall: 展示的Superwall页面
     ///   - dismissHandle: Superwall消失后的callback
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
-    ///   - defaultHandle: 提供给外部的接口，当无法弹出superwall时的自定义处理
     public func popUpRegular(viewController: UIViewController,
                       triger: String,
                       paywallSource: PaywallSource,
                       userProperty: [String: Any] = [:],
+                      errorHandle: @escaping ((_ err: Error?) -> Void),
                       buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
                       restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
                       showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
-                      dismissHandle: (()->())? = nil,
-                      errorHandle: ((_ err: Error?) -> Void)? = nil,
-                      defaultHandle: (() -> Void)? = nil) {
+                      dismissHandle: (()->())? = nil) {
+
+        self.errorHandle = errorHandle
 
         setUpPaywall(viewController: viewController,
                     triger: triger,
                     paywallSource: paywallSource,
-                    userProperty: userProperty)
-        .configPaywallUI()
-        .checkSubscriptionState()
-        .purchase(buyHandle: buyHandle)
-        .restore(restoreHandle: restoreHandle)
-        .show(showHandle: showHandle)
-        .dismiss(dismissHandle: dismissHandle)
+                    userProperty: userProperty)?
+        .configPaywallUI()?
+        .checkSubscriptionState()?
+        .purchase(buyHandle: buyHandle)?
+        .restore(restoreHandle: restoreHandle)?
+        .show(showHandle: showHandle)?
+        .dismiss(dismissHandle: dismissHandle)?
         .error(errorHandle: errorHandle)
-        .preProcessing(defaultHandle: defaultHandle)
     }
 
     ///  通过Events方式触发弹出SuperWall
@@ -178,27 +174,26 @@ public final class IAPManager: NSObject {
     ///   - showHandle: 弹出Superwall后的callback，相关参数：paywall: 展示的Superwall页面
     ///   - dismissHandle: Superwall消失后的callback
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
-    ///   - defaultHandle: 提供给外部的接口，当无法弹出superwall时的自定义处理
     public func popUpByEvent(name: FIREvents.IAPManager_Revenue,
                              params: [FIREvents.IAPManager_Revenue.Parameter: Any],
                              userProperty: [String: Any] = [:],
+                             errorHandle: @escaping ((_ err: Error?) -> Void),
                              buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
                              restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
                              showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
-                             dismissHandle: (()->())? = nil,
-                             errorHandle: ((_ err: Error?) -> Void)? = nil,
-                             defaultHandle: (() -> Void)? = nil) {
+                             dismissHandle: (()->())? = nil) {
+        self.errorHandle = errorHandle
+
         setUpEventsPaywall(name: name,
                           params: params,
-                          userProperty: userProperty)
-        .configPaywallUI()
-        .checkSubscriptionState()
-        .purchase(buyHandle: buyHandle)
-        .restore(restoreHandle: restoreHandle)
-        .show(showHandle: showHandle)
-        .dismiss(dismissHandle: dismissHandle)
+                          userProperty: userProperty)?
+        .configPaywallUI()?
+        .checkSubscriptionState()?
+        .purchase(buyHandle: buyHandle)?
+        .restore(restoreHandle: restoreHandle)?
+        .show(showHandle: showHandle)?
+        .dismiss(dismissHandle: dismissHandle)?
         .error(errorHandle: errorHandle)
-        .preProcessing(defaultHandle: defaultHandle)
     }
 
     private static func topViewController(controller: UIViewController? = UIApplication.shared.delegate?.window??.rootViewController) -> UIViewController? {
@@ -230,17 +225,16 @@ extension IAPManager {
     public func setUpPaywall(viewController: UIViewController,
                              triger: String,
                              paywallSource: PaywallSource,
-                             userProperty: [String: Any]) -> Self {
-        guard debugCloseIap == false else { return self }
+                             userProperty: [String: Any]) -> Self? {
+        guard debugCloseIap == false else { return nil }
 
-        guard checkInitial() else { return self }
+        guard checkInitial() else { return nil }
 
         guard SuperWall.canTrigger() else {
-            if isHandlePreProcessing == false {
-                defaultHandle?()
-                isHandlePreProcessing = true
+            DispatchQueue.main.async {
+                self.errorHandle?(nil)
             }
-            return self
+            return nil
         }
 
         superWall = SuperWall.triger(triger,
@@ -261,20 +255,19 @@ extension IAPManager {
     @discardableResult
     public func setUpEventsPaywall<T: FIREventSendable>(name: T,
                                                        params: [T.Parameter: Any],
-                                                       userProperty: [String: Any]) -> Self {
-        guard debugCloseIap == false else { return self }
+                                                       userProperty: [String: Any]) -> Self? {
+        guard debugCloseIap == false else { return nil }
 
-        guard checkInitial() else { return self }
+        guard checkInitial() else { return nil }
 
         guard SuperWall.canTrigger() else {
-            if isHandlePreProcessing == false {
-                defaultHandle?()
-                isHandlePreProcessing = true
+            DispatchQueue.main.async {
+                self.errorHandle?(nil)
             }
-            return self
+            return nil
         }
 
-        guard let vc = IAPManager.topViewController() else { return self }
+        guard let vc = IAPManager.topViewController() else { return nil }
 
         var dict: [String: Any] = [:]
         params.forEach { (k, v) in
@@ -299,7 +292,7 @@ extension IAPManager {
     ///   - loadingColor: 弹出paywall的loading图层背景色
     /// - Returns: IAPManager实例
     @discardableResult
-    public func configPaywallUI() -> Self {
+    public func configPaywallUI() -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.loadingConfig{ [weak self] cfg in
@@ -318,7 +311,7 @@ extension IAPManager {
     /// 检查当前的订阅状态
     /// - Returns: IAPManager实例
     @discardableResult
-    public func checkSubscriptionState() -> Self {
+    public func checkSubscriptionState() -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.isSubscription{ [weak self] in
@@ -333,7 +326,7 @@ extension IAPManager {
     /// - Parameter buyHandle: 点击paywall进行购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func purchase(buyHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self {
+    public func purchase(buyHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.buyProduct({ paywall, product, complete in
@@ -394,7 +387,7 @@ extension IAPManager {
     /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func restore(restoreHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self {
+    public func restore(restoreHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.restored{ [weak self] paywall, complete in
@@ -411,7 +404,7 @@ extension IAPManager {
     ///  - paywall：当前弹出的paywall
     /// - Returns: IAPManager实例
     @discardableResult
-    public func show(showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil) -> Self {
+    public func show(showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.show { [weak self] paywall in
@@ -435,7 +428,7 @@ extension IAPManager {
     /// - Parameter dismissHandle: paywall消失后的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func dismiss(dismissHandle: (()->())? = nil) -> Self {
+    public func dismiss(dismissHandle: (()->())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.hide{ [weak self] paywall, force in
@@ -461,23 +454,17 @@ extension IAPManager {
     ///  - err：弹出时的错误信息
     /// - Returns: IAPManager实例
     @discardableResult
-    public func error(errorHandle: ((_ err: Error?) -> Void)? = nil) -> Self {
+    public func error(errorHandle: ((_ err: Error?) -> Void)? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         if debugCloseAssert == false {
             assert(superWall != nil, "paywall not setUp.")
         }
 
-        superWall?.error { err in
+        superWall?.error { [weak self] err in
             //TODO: - showErrorAlert
-            errorHandle?(err)
+            self?.errorHandle?(err)
         }
-        return self
-    }
-
-    @discardableResult
-    public func preProcessing(defaultHandle: (() -> Void)? = nil) -> Self {
-        self.defaultHandle = defaultHandle
         return self
     }
 
@@ -487,9 +474,8 @@ extension IAPManager {
                 assert(false, "IAPManager not initialized.")
             }
 
-            if isHandlePreProcessing == false {
-                defaultHandle?()
-                isHandlePreProcessing = true
+            DispatchQueue.main.async {
+                self.errorHandle?(nil)
             }
             return false
         }
@@ -500,9 +486,8 @@ extension IAPManager {
                     assert(false, "paywall not ready.")
                 }
 
-                if isHandlePreProcessing == false {
-                    defaultHandle?()
-                    isHandlePreProcessing = true
+                DispatchQueue.main.async {
+                    self.errorHandle?(nil)
                 }
 
                 return false

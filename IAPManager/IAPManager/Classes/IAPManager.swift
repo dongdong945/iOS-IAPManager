@@ -99,7 +99,8 @@ public final class IAPManager: NSObject {
     ///   - completion: 配置时可能出现的RevenueCat出错信息
     public func config(block: ((_ accessConfigDict: inout [AccessKeys: String],
                                 _ uiConfigDict: inout [UIConfigKeys: Any]) -> Void),
-                       completion: ((PublicError?) -> Void)? = nil) {
+                       completion: ((PublicError?) -> Void)? = nil,
+                       isSandboxEnv: Bool = false) {
         var accessConfig = [AccessKeys: String]()
         var uiConfig = [UIConfigKeys: Any]()
 
@@ -114,6 +115,7 @@ public final class IAPManager: NSObject {
 
         SuperWall.configAPI(key: accessConfig[.superWallkey] ?? "")
 
+        RCManager.shared.isSandbox = isSandboxEnv
         RCManager.shared.buildConfig { acInfo in
             acInfo.identify = accessConfig[.revenueCatIdentify] ?? ""
             acInfo.publicKey = accessConfig[.revenueCatPublicKey] ?? ""

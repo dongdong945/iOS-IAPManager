@@ -38,7 +38,7 @@ public final class IAPManager: NSObject {
 
     //是否处于订阅有效期
     public var isActive: Bool {
-        return RCManager.shared.isActive
+        return debugCloseIap ? true : RCManager.shared.isActive
     }
 
     //是否从试用期转化为正式会员

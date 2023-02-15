@@ -500,6 +500,15 @@ extension IAPManager {
 
 //MARK: - Only RevenueCat
 extension IAPManager {
+
+    ///  获取产品信息
+    /// - Parameters:
+    ///   - offeringID: 外界传递的offeringID
+    ///   - completion: 获取的Products callback
+    public func getProducts(offeringID: String, completion: (([StoreProduct]) -> Void)?) {
+        RCManager.shared.getProducts(withOfferingID: offeringID, completion: completion)
+    }
+
     /// 执行购买
     /// - Parameters:
     ///   - productID: 购买所需Product ID

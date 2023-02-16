@@ -735,10 +735,8 @@ extension IAPManager {
     @objc func sendSubscriptionRenewedEvent(_ notification: NSNotification) {
         if let dict = notification.userInfo as NSDictionary? {
             if let productID = dict["product_id"] as? String {
-                let price = getSubscriptionPrice(productID: productID).num
                 var params = [FIREvents.IAPManager_Revenue.Parameter: Any]()
                 params[.product_id] = productID
-                params[.product_price] = price
                 FIREvents.sendRevenueEvents(event: .subscription_renewed, param: params)
             }
         }
@@ -747,10 +745,8 @@ extension IAPManager {
     @objc func sendSubscriptionConvertedEvent(_ notification: NSNotification) {
         if let dict = notification.userInfo as NSDictionary? {
             if let productID = dict["product_id"] as? String {
-                let price = getSubscriptionPrice(productID: productID).num
                 var params = [FIREvents.IAPManager_Revenue.Parameter: Any]()
                 params[.product_id] = productID
-                params[.product_price] = price
                 FIREvents.sendRevenueEvents(event: .subscription_converted, param: params)
             }
         }

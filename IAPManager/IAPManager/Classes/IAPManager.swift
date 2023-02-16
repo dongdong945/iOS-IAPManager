@@ -521,14 +521,16 @@ extension IAPManager {
         RCManager.shared.purchases(productID: productID) { result in
             buyHandle?(result)
 
-            let eventModel = EventRevenueModel(paywallSource: paywallSource,
-                                               paywallType: paywallSource.paywallType,
-                                               productID: productID,
-                                               designId: designId)
-            var params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
-            FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
-            if self.isTrialStarted {
-                FIREvents.sendRevenueEvents(event: .trial_started, param: params)
+            if result.isBuySucess || result.isActive {
+                let eventModel = EventRevenueModel(paywallSource: paywallSource,
+                                                   paywallType: paywallSource.paywallType,
+                                                   productID: productID,
+                                                   designId: designId)
+                var params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
+                FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
+                if self.isTrialStarted {
+                    FIREvents.sendRevenueEvents(event: .trial_started, param: params)
+                }
             }
         }
     }

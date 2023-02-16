@@ -354,15 +354,17 @@ extension IAPManager {
                             if result.isBuySucess || result.isActive {
 
                                 if let superWall = paywall {
-                                    let eventModel = EventRevenueModel(paywallSource: self.paywallSource,
-                                                                       paywallType: self.paywallSource?.paywallType ?? "",
-                                                                       productID: buyProduct.productIdentifier,
-                                                                       designId: superWall.name)
-                                    var params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
-                                    FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
+                                    if let productIdsSuffix = buyProduct.productIdentifier.components(separatedBy: ".").last {
+                                        let eventModel = EventRevenueModel(paywallSource: self.paywallSource,
+                                                                           paywallType: self.paywallSource?.paywallType ?? "",
+                                                                           productID: productIdsSuffix,
+                                                                           designId: superWall.name)
+                                        var params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
+                                        FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
 
-                                    if self.isTrialStarted {
-                                        FIREvents.sendRevenueEvents(event: .trial_started, param: params)
+                                        if self.isTrialStarted {
+                                            FIREvents.sendRevenueEvents(event: .trial_started, param: params)
+                                        }
                                     }
                                 }
 
@@ -414,7 +416,7 @@ extension IAPManager {
             if let superWall = paywall {
                 let eventModel = EventRevenueModel(paywallSource: self.paywallSource,
                                                    paywallType: self.paywallSource?.paywallType ?? "",
-                                                   productID: superWall.products.joined(separator: ","),
+                                                   productID: superWall.products.compactMap{ $0.components(separatedBy: ".").last }.joined(separator: ","),
                                                    designId: superWall.name)
                 let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
                 FIREvents.sendRevenueEvents(event: .paywall_viewed, param: params)
@@ -438,7 +440,7 @@ extension IAPManager {
             if let superWall = paywall {
                 let eventModel = EventRevenueModel(paywallSource: self.paywallSource,
                                                    paywallType: self.paywallSource?.paywallType ?? "",
-                                                   productID: superWall.products.joined(separator: ","),
+                                                   productID: superWall.products.compactMap{ $0.components(separatedBy: ".").last }.joined(separator: ","),
                                                    designId: superWall.name)
                 let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
                 FIREvents.sendRevenueEvents(event: .paywall_closed, param: params)
@@ -524,7 +526,7 @@ extension IAPManager {
             if result.isBuySucess || result.isActive {
                 let eventModel = EventRevenueModel(paywallSource: paywallSource,
                                                    paywallType: paywallSource.paywallType,
-                                                   productID: productID,
+                                                   productID: [productID].compactMap{ $0.components(separatedBy: ".").last }.joined(separator: ","),
                                                    designId: designId)
                 var params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
                 FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
@@ -606,7 +608,10 @@ extension IAPManager {
             switch param {
             case .paywall_source: dict[param.rawValue] = model.paywallSource?.sourceName ?? ""
             case .paywall_type: dict[param.rawValue] = model.paywallType
-            case .product_id: dict[param.rawValue] = model.productID
+            case .product_id:
+                if let productIdsSuffix = model.productID.components(separatedBy: ".").last {
+                    dict[param.rawValue] = productIdsSuffix
+                }
             case .design_id: dict[param.rawValue] = model.designId
             default: break
             }
@@ -736,8 +741,10 @@ extension IAPManager {
         if let dict = notification.userInfo as NSDictionary? {
             if let productID = dict["product_id"] as? String {
                 var params = [FIREvents.IAPManager_Revenue.Parameter: Any]()
-                params[.product_id] = productID
-                FIREvents.sendRevenueEvents(event: .subscription_renewed, param: params)
+                if let productIdsSuffix = productID.components(separatedBy: ".").last {
+                    params[.product_id] = productIdsSuffix
+                    FIREvents.sendRevenueEvents(event: .subscription_converted, param: params)
+                }
             }
         }
     }
@@ -746,8 +753,10 @@ extension IAPManager {
         if let dict = notification.userInfo as NSDictionary? {
             if let productID = dict["product_id"] as? String {
                 var params = [FIREvents.IAPManager_Revenue.Parameter: Any]()
-                params[.product_id] = productID
-                FIREvents.sendRevenueEvents(event: .subscription_converted, param: params)
+                if let productIdsSuffix = productID.components(separatedBy: ".").last {
+                    params[.product_id] = productIdsSuffix
+                    FIREvents.sendRevenueEvents(event: .subscription_converted, param: params)
+                }
             }
         }
     }

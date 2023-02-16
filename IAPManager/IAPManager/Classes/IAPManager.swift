@@ -362,7 +362,6 @@ extension IAPManager {
                                     FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
 
                                     if self.isTrialStarted {
-                                        params[.product_price] = self.getSubscriptionPrice(productID: buyProduct.productIdentifier).num
                                         FIREvents.sendRevenueEvents(event: .trial_started, param: params)
                                     }
                                 }

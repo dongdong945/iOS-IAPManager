@@ -77,9 +77,9 @@ PODS:
     - GoogleUtilities/Logger
   - GoogleUtilities/UserDefaults (7.11.0):
     - GoogleUtilities/Logger
-  - IAPManager (11.0.11):
+  - IAPManager (11.0.13):
     - FIREvents (= 6.0.1)
-    - RC (~> 10.0.6)
+    - RC (= 10.0.7)
     - SuperWall (~> 8.0.4)
   - nanopb (2.30909.0):
     - nanopb/decode (= 2.30909.0)
@@ -88,11 +88,11 @@ PODS:
   - nanopb/encode (2.30909.0)
   - Paywall (2.5.8):
     - ASN1Swift (~> 1.2.3)
-  - PromisesObjC (2.1.1)
-  - RC (10.0.6):
+  - PromisesObjC (2.2.0)
+  - RC (10.0.7):
     - RevenueCat
   - RevenueCat (4.17.6)
-  - SuperWall (8.0.4):
+  - SuperWall (8.0.5):
     - Paywall (< 3.0.0)
 
 DEPENDENCIES:
@@ -131,13 +131,13 @@ SPEC CHECKSUMS:
   FIREvents: 55a26bd0b8896206d322c7d3f5a6ac8e87ae8e2a
   GoogleAppMeasurement: 40c70a7d89013f0eca72006c4b9732163ea4cdae
   GoogleUtilities: c2bdc4cf2ce786c4d2e6b3bcfd599a25ca78f06f
-  IAPManager: f228cd3c0f465df32337e85686d88c32fe96a38b
+  IAPManager: 27e89cb7938f30352cf1f4ed835b780e40faa2bb
   nanopb: b552cce312b6c8484180ef47159bc0f65a1f0431
   Paywall: 8d85fc8fef11e21530087fcae0421b70b16f0086
-  PromisesObjC: ab77feca74fa2823e7af4249b8326368e61014cb
-  RC: 85b52430c3c6477f4cd93778521bddbbb327aee8
+  PromisesObjC: 09985d6d70fbe7878040aa746d78236e6946d2ef
+  RC: 0ea0597ada9823716e6c99dede10f3c4682c5137
   RevenueCat: 42769d9dcc26c1294ec8e2e0d58320ab69974f75
-  SuperWall: 39ca8dd64b6951cc511b11e3a14040f4d4c68df7
+  SuperWall: 77e3e51d0100d8ba7705da0962bd051996d868a2
 
 PODFILE CHECKSUM: 82f6e6e84365742aa987a3a7322d6f1205cfd6d3
 

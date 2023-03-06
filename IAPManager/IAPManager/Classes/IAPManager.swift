@@ -643,6 +643,13 @@ extension IAPManager {
     public func getSubscriptionPrice(productID: String) -> (num: Double, str: String) {
         return RCManager.shared.getSubscriptionPrice(productId: productID)
     }
+
+    /// 获取免费试用天数
+    /// - Parameter productId: 订阅类型的产品ID
+    /// - Returns: 免费试用天数
+    public func getFreeTrailDayCount(productId: String) -> Int {
+        return RCManager.shared.getFreeTrailDayCount(productId: productId)
+    }
 }
 
 //MARK: -- Parameters

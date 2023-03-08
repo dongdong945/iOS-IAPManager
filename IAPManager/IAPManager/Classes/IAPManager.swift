@@ -628,13 +628,13 @@ extension IAPManager {
         return dict
     }
 
-    ///  获取年平均价格
+    ///  获取平均价格
     /// - Parameters:
     ///   - productID: 购买的产品ID
-    ///   - per: 1年对应的目标数。目标是周，就是52周； 目标是月，就是12个月
-    /// - Returns: 年平均价格字符串
-    public func getYearPerPrice(productID: String, per: Float) -> String {
-        return RCManager.shared.getYearPerPrice(pruductID: productID, per: per)
+    ///   - per: 对应的平均数。以年平均价格为例，平均数对应周，就是52周。 平均数对应月，就是12月
+    /// - Returns: 平均价格字符串
+    public func getAveragePrice(productID: String, per: Float) -> String {
+        return RCManager.shared.getAveragePrice(pruductID: productID, per: per)
     }
 
     /// 获取订阅价格

@@ -76,3 +76,8 @@ class ViewController: UIViewController {
 
 }
 
+extension ViewController: SubscriptionViewEventsProtocol {
+    func test() {
+        sendPaywallTrigerEvent(designId: "", productIDs: [], paywallSource: .settings, eventsType: .paywall_closed)
+    }
+}

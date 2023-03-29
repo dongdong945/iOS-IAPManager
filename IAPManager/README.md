@@ -9,6 +9,11 @@
 
 To run the example project, clone the repo, and run `pod install` from the Example directory first.
 
+## Change Log
+11.0.16
+1. 整理events相关代码，统一改为SubscriptionViewEventsProtocol协议管理，外部兜底的paywall，遵循该协议后，调用相关方法即可发送统一的订阅相关的events，无需另外再自行书写，保证使用该库的events发送接口统一。
+⚠️注意：如果需要订阅完成后刷新页面，可在需要刷新UI的页面，添加RCManager.NotiType中的needUpdatePurchaseState通知，监听订阅交易是否完成。
+
 ## Requirements
 
 ## Installation

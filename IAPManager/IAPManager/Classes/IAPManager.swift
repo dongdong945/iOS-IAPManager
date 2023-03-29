@@ -13,7 +13,7 @@ import FIREvents
 import RC
 import RevenueCat
 
-public final class IAPManager: NSObject {
+public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
 
     //开发时是否直接设置为会员，默认非会员
     public var debugCloseIap = false
@@ -88,7 +88,7 @@ public final class IAPManager: NSObject {
     public override init() {
         super.init()
 
-        NotificationCenter.add(self, #selector(sendTrialStartedEvent), .trialStarted, nil)
+        NotificationCenter.add(self, #selector(TrialStarted), .trialStarted, nil)
         NotificationCenter.add(self, #selector(sendSubscriptionRenewedEvent), .subscriptionRenewed, nil)
         NotificationCenter.add(self, #selector(sendSubscriptionConvertedEvent), .subscriptionConverted, nil)
     }
@@ -355,15 +355,11 @@ extension IAPManager {
 
                                 if let superWall = paywall {
                                     if let productIdsSuffix = buyProduct.productIdentifier.components(separatedBy: ".").last {
-                                        let eventModel = EventRevenueModel(paywallSource: self.paywallSource,
-                                                                           paywallType: self.paywallSource?.paywallType ?? "",
-                                                                           productID: productIdsSuffix,
-                                                                           designId: superWall.name)
-                                        var params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
-                                        FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
-
                                         if self.isTrialStarted {
-                                            FIREvents.sendRevenueEvents(event: .trial_started, param: params)
+                                            self.sendPaywallTrigerEvent(designId: superWall.name,
+                                                                        productIDs: [buyProduct.productIdentifier],
+                                                                        paywallSource: self.paywallSource,
+                                                                        eventsType: .trial_started)
                                         }
                                     }
                                 }
@@ -414,12 +410,10 @@ extension IAPManager {
             guard let self = self else { return }
 
             if let superWall = paywall {
-                let eventModel = EventRevenueModel(paywallSource: self.paywallSource,
-                                                   paywallType: self.paywallSource?.paywallType ?? "",
-                                                   productID: superWall.products.compactMap{ $0.components(separatedBy: ".").last }.joined(separator: ","),
-                                                   designId: superWall.name)
-                let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
-                FIREvents.sendRevenueEvents(event: .paywall_viewed, param: params)
+                self.sendPaywallTrigerEvent(designId: superWall.name,
+                                       productIDs: superWall.products,
+                                       paywallSource: self.paywallSource,
+                                       eventsType: .paywall_viewed)
             }
 
             showHandle?(paywall)
@@ -438,12 +432,10 @@ extension IAPManager {
             guard let self = self else { return }
 
             if let superWall = paywall {
-                let eventModel = EventRevenueModel(paywallSource: self.paywallSource,
-                                                   paywallType: self.paywallSource?.paywallType ?? "",
-                                                   productID: superWall.products.compactMap{ $0.components(separatedBy: ".").last }.joined(separator: ","),
-                                                   designId: superWall.name)
-                let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
-                FIREvents.sendRevenueEvents(event: .paywall_closed, param: params)
+                self.sendPaywallTrigerEvent(designId: superWall.name,
+                                       productIDs: superWall.products,
+                                       paywallSource: self.paywallSource,
+                                       eventsType: .paywall_closed)
             }
 
             dismissHandle?()
@@ -520,18 +512,22 @@ extension IAPManager {
                          paywallSource: PaywallSource,
                          productID: String,
                          buyHandle: ((_ result: PurchaseResult) -> ())? = nil) {
-        RCManager.shared.purchases(productID: productID) { result in
+        RCManager.shared.purchases(productID: productID) { [weak self] result in
             buyHandle?(result)
 
             if result.isBuySucess || result.isActive {
-                let eventModel = EventRevenueModel(paywallSource: paywallSource,
-                                                   paywallType: paywallSource.paywallType,
-                                                   productID: [productID].compactMap{ $0.components(separatedBy: ".").last }.joined(separator: ","),
-                                                   designId: designId)
-                var params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
-                FIREvents.sendRevenueEvents(event: .purchase_completed, param: params)
+                guard let self = self else { return }
+
+                self.sendPaywallTrigerEvent(designId: designId,
+                                            productIDs: [productID],
+                                            paywallSource: paywallSource,
+                                            eventsType: .purchase_completed)
+
                 if self.isTrialStarted {
-                    FIREvents.sendRevenueEvents(event: .trial_started, param: params)
+                    self.sendPaywallTrigerEvent(designId: designId,
+                                                productIDs: [productID],
+                                                paywallSource: paywallSource,
+                                                eventsType: .trial_started)
                 }
             }
         }
@@ -736,7 +732,7 @@ extension IAPManager {
 
 //MARK: -- Noti methods
 extension IAPManager {
-    @objc func sendTrialStartedEvent(_ notification: NSNotification) {
+    @objc func TrialStarted(_ notification: NSNotification) {
         if let dict = notification.userInfo as NSDictionary? {
             if let productID = dict["product_id"] as? String {
                 isTrialStarted = true
@@ -747,11 +743,7 @@ extension IAPManager {
     @objc func sendSubscriptionRenewedEvent(_ notification: NSNotification) {
         if let dict = notification.userInfo as NSDictionary? {
             if let productID = dict["product_id"] as? String {
-                var params = [FIREvents.IAPManager_Revenue.Parameter: Any]()
-                if let productIdsSuffix = productID.components(separatedBy: ".").last {
-                    params[.product_id] = productIdsSuffix
-                    FIREvents.sendRevenueEvents(event: .subscription_converted, param: params)
-                }
+                sendSubscriptionEvent(productID: productID, eventsType: .subscription_renewed)
             }
         }
     }
@@ -759,11 +751,7 @@ extension IAPManager {
     @objc func sendSubscriptionConvertedEvent(_ notification: NSNotification) {
         if let dict = notification.userInfo as NSDictionary? {
             if let productID = dict["product_id"] as? String {
-                var params = [FIREvents.IAPManager_Revenue.Parameter: Any]()
-                if let productIdsSuffix = productID.components(separatedBy: ".").last {
-                    params[.product_id] = productIdsSuffix
-                    FIREvents.sendRevenueEvents(event: .subscription_converted, param: params)
-                }
+                sendSubscriptionEvent(productID: productID, eventsType: .subscription_converted)
             }
         }
     }

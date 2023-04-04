@@ -29,7 +29,7 @@ end
 target 'IAPManager_Example' do
   ignore_warning
   
-  pod 'IAPManager', :path => '../'
+  pod 'IAPManager/all', :path => '../'
 
   target 'IAPManager_Tests' do
     inherit! :search_paths

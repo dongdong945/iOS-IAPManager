@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
   s.name             = 'IAPManager'
-  s.version          = '11.0.16'
+  s.version          = '11.0.17'
   s.summary          = 'A short description of IAPManager.'
 
 # This description is used to generate tags and improve search results.
@@ -30,15 +30,27 @@ TODO: A IapManager component for internal use.
 
   s.ios.deployment_target = '13.0'
 
-  if ENV['IAPManager_LocalPath'] == 'true'
-  s.source_files = 'IAPManager/Classes/**/*'
-  else
-    s.source_files = 'IAPManager/IAPManager/Classes/**/*'
+
+
+  s.subspec 'rc' do |rc|
+    if ENV['IAPManager_LocalPath'] == 'true'
+      rc.source_files  = 'IAPManager/Classes/RC/**/*', 'IAPManager/Classes/IAPManager+Protocol.swift'
+    else
+      rc.source_files = 'IAPManager/IAPManager/Classes/RC/**/*', 'IAPManager/IAPManager/Classes/IAPManager+Protocol.swift'
+    end
+  end
+
+  s.subspec 'all' do | all |
+    if ENV['IAPManager_LocalPath'] == 'true'
+      all.source_files = 'IAPManager/Classes/*.swift'
+    else
+      all.source_files = 'IAPManager/IAPManager/Classes/*.swift'
+    end
+    all.dependency 'SuperWall', '~> 8.0.4'
   end
 
   s.static_framework = true
-  s.dependency 'RC', '10.0.9'
-  s.dependency 'SuperWall', '~> 8.0.4'
+  s.dependency 'RC', '10.0.10'
   s.dependency 'FIREvents', '6.0.1'
   
   # s.resource_bundles = {

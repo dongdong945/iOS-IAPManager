@@ -17,6 +17,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+
+        //使用all模块
         IAPManager.shared.config { accessConfigDict, uiConfigDict in
             accessConfigDict[.superWallkey] = "pk_28293ad824752ae139da413102e28054045b289a29439c69"
             accessConfigDict[.revenueCatIdentify] = "premium_access"
@@ -27,6 +29,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         } completion: { err in
             //
         }
+
+        //使用rc模块
+//        IAPManager.shared.config { accessConfigDict in
+//            accessConfigDict[.revenueCatIdentify] = "premium_access"
+//            accessConfigDict[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
+//        } completion: { err in
+//            //
+//        }
+
         return true
     }
 

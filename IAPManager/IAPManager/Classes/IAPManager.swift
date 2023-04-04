@@ -85,6 +85,9 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     /// events userProperty 参数缓存
     private var userProperty: [String: Any] = [:]
 
+    /// 老版本用户第一次配置revenue cat瞬间的订阅状态
+    private var lastActiveState = false
+
     public override init() {
         super.init()
 
@@ -100,7 +103,8 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     public func config(block: ((_ accessConfigDict: inout [AccessKeys: String],
                                 _ uiConfigDict: inout [UIConfigKeys: Any]) -> Void),
                        completion: ((PublicError?) -> Void)? = nil,
-                       isSandboxEnv: Bool = false) {
+                       isSandboxEnv: Bool = false,
+                       _ lastSubscribeState: Bool = false) {
         var accessConfig = [AccessKeys: String]()
         var uiConfig = [UIConfigKeys: Any]()
 
@@ -126,6 +130,8 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
         uiConfig.forEach { dict in
             self.uiConfig[dict.key] = dict.value
         }
+
+        lastActiveState = lastSubscribeState
 
         isInitialized = true
     }
@@ -500,7 +506,8 @@ extension IAPManager {
     /// - Parameters:
     ///   - offeringID: 外界传递的offeringID
     ///   - completion: 获取的Products callback
-    public func getProducts(offeringID: String, completion: (([StoreProduct]) -> Void)?) {
+    public func getProducts(offeringID: String,
+                            completion: ((_ products: [StoreProduct], _ error: PublicError?) -> Void)?) {
         RCManager.shared.getProducts(withOfferingID: offeringID, completion: completion)
     }
 
@@ -512,6 +519,12 @@ extension IAPManager {
                          paywallSource: PaywallSource,
                          productID: String,
                          buyHandle: ((_ result: PurchaseResult) -> ())? = nil) {
+        guard Purchases.isConfigured else {
+            let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+            buyHandle?(result)
+            return
+        }
+
         RCManager.shared.purchases(productID: productID) { [weak self] result in
             buyHandle?(result)
 
@@ -538,14 +551,66 @@ extension IAPManager {
     /// - Returns: IAPManager实例
     @discardableResult
     public func doRestore(handle: ((_ result: PurchaseResult) -> ())? = nil) {
-        RCManager.shared.restore { result in
+        guard Purchases.isConfigured else {
+            let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
             handle?(result)
+            return
+        }
+
+        if let receiptURL = Bundle.main.appStoreReceiptURL {
+            RCManager.shared.restore { result in
+                handle?(result)
+            }
+        }else {
+            let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 9) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+            handle?(result)
+
+            var params = [FIREvents.IAPManager_Custom.Parameter : Any]()
+            params[.subID] = Purchases.shared.appUserID.replacingOccurrences(of: "$RCAnonymousID:", with: "")
+            params[.device] = getDevice()
+            params[.space] = getSpace()
+            params[.isSubscribe] = lastActiveState
+            FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
         }
     }
 }
 
 //MARK: - Events 相关
 extension IAPManager {
+    func getDevice() -> String {
+        var systemInfo = utsname()
+        uname(&systemInfo)
+        let machineMirror = Mirror(reflecting: systemInfo.machine)
+        return machineMirror.children.reduce("") { identifier, element in
+            guard let value = element.value as? Int8, value != 0 else { return identifier }
+            return identifier + String(UnicodeScalar(UInt8(value)))
+        }
+    }
+
+    func getSpace() -> String {
+        func unitFormatter(_ bytes: Int64, _ showUnit: ByteCountFormatter.Units, _ showStyle: ByteCountFormatter.CountStyle, _ isShowUnit: Bool = false) -> String {
+            let formatter = ByteCountFormatter()
+            formatter.allowedUnits = showUnit //返回字符串的显示单位
+            formatter.countStyle = showStyle  //返回字符串的计算单位,1000进制（file或decimal）或者1024进制（binary）
+            formatter.includesUnit = isShowUnit
+            return formatter.string(fromByteCount: bytes) as String
+        }
+
+        var totalSpaceInBytes: Int64 = 0
+        if let space = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())[FileAttributeKey.systemSize] as? Int64 {
+            totalSpaceInBytes = space ?? 0
+        }
+
+        var freeSpaceInBytes: Int64 = 0
+        if let space = try? URL(fileURLWithPath: NSHomeDirectory() as String).resourceValues(forKeys: [URLResourceKey.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage {
+            freeSpaceInBytes = space ?? 0
+        }
+
+        let totalSpaceStr = unitFormatter(totalSpaceInBytes, .useMB, .decimal, true)
+        let freeSpaceStr = unitFormatter(freeSpaceInBytes, .useMB, .decimal, true)
+
+        return  "free \(freeSpaceStr)" + " / " + "total \(totalSpaceStr)"
+    }
 
     /// 弹出Superwall的页面类型
     public enum PaywallSource {
@@ -689,6 +754,30 @@ extension FIREvents {
         }
     }
 
+    public enum IAPManager_Custom: String, FIREventSendable {
+        case restoreReceiptKVO = "MissingReceiptFile"
+
+        public var category: String {
+            return "Revenue"
+        }
+
+        public enum Parameter: String, FIRParameterDataType, CaseIterable {
+            case subID = "subID"
+            case device = "device"
+            case space = "space"
+            case isSubscribe = "isSubscribe"
+
+            public static let properties: [Self] = Self.allCases
+
+            public static let propertieTypes: [Self: Any.Type] = [
+                .subID: String.self,
+                .device: String.self,
+                .space: String.self,
+                .isSubscribe: String.self,
+            ]
+        }
+    }
+
     /// 发送paywall事件
     public static func sendRevenueEvents(event: FIREvents.IAPManager_Revenue,
                                          param: [FIREvents.IAPManager_Revenue.Parameter: Any]? = nil) {
@@ -696,6 +785,11 @@ extension FIREvents {
 //        if event == .paywall_viewed {
 //            UserPropertyManager.shared.onlyAddCount(.total_viewed_paywalls)
 //        }
+    }
+
+    public static func sendCustomEvents(event: FIREvents.IAPManager_Custom,
+                                         param: [FIREvents.IAPManager_Custom.Parameter: Any]? = nil) {
+        FIREvents.sendEvents(event: event, param: param)
     }
 }
 

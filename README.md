@@ -1,0 +1,10 @@
+## Change Log
+11.0.16
+1. 整理events相关代码，统一改为SubscriptionViewEventsProtocol协议管理，外部兜底的paywall，遵循该协议后，调用相关方法即可发送统一的订阅相关的events，无需另外再自行书写，保证使用该库的events发送接口统一。
+⚠️注意：如果需要订阅完成后刷新页面，可在需要刷新UI的页面，添加RCManager.NotiType中的needUpdatePurchaseState通知，监听订阅交易是否完成。
+
+11.0.17
+1. 拆分superwall和revenue cat字库。默认引入全部子库，对不需要集成superwall的项目，只需引入'IAPManager/rc'子库即可.
+
+11.0.18
+1. 更新自定义检测events，用于监测restore失败的用户本地收据状况.

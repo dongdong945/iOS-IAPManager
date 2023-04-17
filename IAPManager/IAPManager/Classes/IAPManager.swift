@@ -557,20 +557,19 @@ extension IAPManager {
             return
         }
 
-        if let receiptURL = Bundle.main.appStoreReceiptURL {
-            RCManager.shared.restore { result in
-                handle?(result)
-            }
-        }else {
-            let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 9) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+        RCManager.shared.restore { [weak self] result in
             handle?(result)
 
-            var params = [FIREvents.IAPManager_Custom.Parameter : Any]()
-            params[.subID] = Purchases.shared.appUserID.replacingOccurrences(of: "$RCAnonymousID:", with: "")
-            params[.device] = getDevice()
-            params[.space] = getSpace()
-            params[.isSubscribe] = lastActiveState
-            FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
+            guard let self = self else { return }
+            if let error = result.error {
+                var params = [FIREvents.IAPManager_Custom.Parameter : Any]()
+                params[.subID] = Purchases.shared.appUserID.replacingOccurrences(of: "$RCAnonymousID:", with: "")
+                params[.device] = self.getDevice()
+                params[.space] = self.getSpace()
+                params[.isSubscribe] = self.lastActiveState
+                params[.error] = [error.code: error.localizedDescription]
+                FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
+            }
         }
     }
 }
@@ -766,6 +765,7 @@ extension FIREvents {
             case device = "device"
             case space = "space"
             case isSubscribe = "isSubscribe"
+            case error = "error"
 
             public static let properties: [Self] = Self.allCases
 
@@ -774,6 +774,7 @@ extension FIREvents {
                 .device: String.self,
                 .space: String.self,
                 .isSubscribe: String.self,
+                .error: [Int: String].self
             ]
         }
     }

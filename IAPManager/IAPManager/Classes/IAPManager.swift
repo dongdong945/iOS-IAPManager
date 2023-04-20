@@ -773,7 +773,7 @@ extension FIREvents {
                 .subID: String.self,
                 .device: String.self,
                 .space: String.self,
-                .isSubscribe: String.self,
+                .isSubscribe: Bool.self,
                 .error: [Int: String].self
             ]
         }

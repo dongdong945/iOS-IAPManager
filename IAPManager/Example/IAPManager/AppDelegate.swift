@@ -21,6 +21,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         //使用all模块
         IAPManager.shared.config { accessConfigDict, uiConfigDict in
             accessConfigDict[.superWallkey] = "pk_28293ad824752ae139da413102e28054045b289a29439c69"
+            accessConfigDict[.superWallDataCollectionEnable] = "false"
+            
             accessConfigDict[.revenueCatIdentify] = "premium_access"
             accessConfigDict[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
 

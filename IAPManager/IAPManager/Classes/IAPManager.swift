@@ -51,6 +51,8 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     public enum AccessKeys: String {
         /// superwall控制台配置的key
         case superWallkey
+        /// superwall数据收集是否开启，开发测试环境最好禁用
+        case superWallDataCollectionEnable
         ///RevenueCat控制台配置的identify
         case revenueCatIdentify
         /// RevenueCat控制台配置的publicKey
@@ -117,7 +119,16 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
             }
         }
 
-        SuperWall.configAPI(key: accessConfig[.superWallkey] ?? "")
+        let collectionEnable: Bool
+        if let b = accessConfig[.superWallDataCollectionEnable], b == "false" {
+            collectionEnable = false
+        } else {
+            collectionEnable = true
+        }
+        SuperWall.configAPI(
+            key: accessConfig[.superWallkey] ?? "",
+            dataCollectionEnabled: collectionEnable
+        )
 
         RCManager.shared.isSandbox = isSandboxEnv
         RCManager.shared.buildConfig { acInfo in

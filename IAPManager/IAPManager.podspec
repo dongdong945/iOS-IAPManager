@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
   s.name             = 'IAPManager'
-  s.version          = '11.0.21'
+  s.version          = '11.0.22'
   s.summary          = 'A short description of IAPManager.'
 
 # This description is used to generate tags and improve search results.
@@ -46,7 +46,7 @@ TODO: A IapManager component for internal use.
     else
       all.source_files = 'IAPManager/IAPManager/Classes/*.swift'
     end
-    all.dependency 'SuperWall', '8.0.7'
+    all.dependency 'SuperWall', '~> 8.0.8'
   end
 
   s.default_subspec = 'all'

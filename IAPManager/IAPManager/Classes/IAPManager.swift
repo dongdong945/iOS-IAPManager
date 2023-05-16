@@ -72,6 +72,9 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
 
     /// 外部传入的接口，当无法弹出superwall时的预置处理（比如各项目弹出内置paywall单独使用RevenueCat接口完成支付）
     private var errorHandle: ((_ err: Error?) -> Void)?
+    
+    /// 外部传入的接口，当与弹出的superwall交互时的自定义事件处理
+    private var customHandle: ((_ eventsName: String?) -> Void)?
 
     /// 初始化的superwall临时缓存
     private var superWall: SuperWall.Interface?
@@ -163,12 +166,14 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
                       paywallSource: PaywallSource,
                       userProperty: [String: Any] = [:],
                       errorHandle: @escaping ((_ err: Error?) -> Void),
+                      customHandle: ((_ eventsName: String?) -> Void)? = nil,
                       buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
                       restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
                       showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
                       dismissHandle: (()->())? = nil) {
 
         self.errorHandle = errorHandle
+        self.customHandle = customHandle
 
         setUpPaywall(viewController: viewController,
                     triger: triger,
@@ -180,7 +185,8 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
         .restore(restoreHandle: restoreHandle)?
         .show(showHandle: showHandle)?
         .dismiss(dismissHandle: dismissHandle)?
-        .error(errorHandle: errorHandle)
+        .error(errorHandle: errorHandle)?
+        .custom()
     }
 
     ///  通过Events方式触发弹出SuperWall
@@ -480,6 +486,16 @@ extension IAPManager {
         return self
     }
 
+    @discardableResult
+    public func custom() -> Self? {
+        guard checkInitial(andSuperWall: true) else { return self }
+        superWall?.handleCustom{ [weak self] name in
+            self?.customHandle?(name)
+        }
+        
+        return self
+    }
+    
     func checkInitial(andSuperWall checkSuperWall: Bool = false) -> Bool {
         guard isInitialized else {
             if debugCloseAssert == false {

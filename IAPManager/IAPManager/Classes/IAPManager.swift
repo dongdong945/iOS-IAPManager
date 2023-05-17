@@ -594,7 +594,8 @@ extension IAPManager {
                 params[.device] = self.getDevice()
                 params[.space] = self.getSpace()
                 params[.isSubscribe] = self.lastActiveState
-                params[.error] = [error.code: error.localizedDescription]
+                params[.error] = error.localizedDescription
+                params[.code] = error.code
                 FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
             }
         }
@@ -793,7 +794,7 @@ extension FIREvents {
             case space = "space"
             case isSubscribe = "isSubscribe"
             case error = "error"
-
+            case code = "code"
             public static let properties: [Self] = Self.allCases
 
             public static let propertieTypes: [Self: Any.Type] = [
@@ -801,7 +802,8 @@ extension FIREvents {
                 .device: String.self,
                 .space: String.self,
                 .isSubscribe: Bool.self,
-                .error: [Int: String].self
+                .error: String.self,
+                .code: Int.self
             ]
         }
     }

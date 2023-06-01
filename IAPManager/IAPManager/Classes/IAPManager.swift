@@ -378,6 +378,10 @@ extension IAPManager {
 
                                 if let superWall = paywall {
                                     if let productIdsSuffix = buyProduct.productIdentifier.components(separatedBy: ".").last {
+                                        self.sendPaywallTrigerEvent(designId: superWall.name,
+                                                                    productIDs: [buyProduct.productIdentifier],
+                                                                    paywallSource: self.paywallSource,
+                                                                    eventsType: .purchase_completed)
                                         if self.isTrialStarted {
                                             self.sendPaywallTrigerEvent(designId: superWall.name,
                                                                         productIDs: [buyProduct.productIdentifier],

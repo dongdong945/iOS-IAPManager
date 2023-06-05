@@ -40,6 +40,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 //            //
 //        }
 
+        IAPManager.shared.enablePassivePaywall { result in
+            
+        } restoreHandler: { result in
+            
+        }
+
         return true
     }
 

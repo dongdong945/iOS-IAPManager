@@ -12,6 +12,7 @@ import SuperWall
 import FIREvents
 import RC
 import RevenueCat
+import Paywall
 
 public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
 
@@ -234,6 +235,82 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
             return topViewController(controller: presented)
         }
         return controller
+    }
+}
+//MARK: - 非主动触发的SuperWall处理
+extension IAPManager {
+    public func enablePassivePaywall(
+        buyHandler: @escaping (_ result: PurchaseResult) -> Void,
+        restoreHandler: @escaping (_ result: PurchaseResult) -> Void
+    ) {
+        SuperWall.configPassivePaywall { product, complete in
+            guard let buyProduct = product else {
+                let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+                complete?(false)
+                buyHandler(result)
+                return
+            }
+            RCManager.shared.purchases(product: buyProduct) { [weak self] result in
+                guard let self = self else { return }
+                
+                DispatchQueue.main.async {
+                    if result.userCancel{
+                        complete?(false)
+                        buyHandler(result)
+                        return
+                    }
+                    if let resultError = result.error, resultError.localizedDescription.count > 0 {
+                        //TODO: - show Network/Result ErrorAlert
+                        complete?(false)
+                        buyHandler(result)
+                        return
+                    }
+                    guard result.isBuySucess || result.isActive else {
+                        complete?(false)
+                        buyHandler(result)
+                        return
+                    }
+                    complete?(true)
+                    buyHandler(result)
+                    guard let productIdsSuffix = buyProduct.productIdentifier.components(separatedBy: ".").last else {
+                        return
+                    }
+                    let superWallName: String = Paywall.latestPaywallInfo?.name ?? ""
+                    self.sendPaywallTrigerEvent(
+                        designId: superWallName,
+                        productIDs: [buyProduct.productIdentifier],
+                        paywallSource: nil,
+                        eventsType: .purchase_completed
+                    )
+                    if self.isTrialStarted {
+                        self.sendPaywallTrigerEvent(
+                            designId: superWallName,
+                            productIDs: [buyProduct.productIdentifier],
+                            paywallSource: nil,
+                            eventsType: .trial_started
+                        )
+                    }
+                }
+            }
+        } restore: { complete in
+            RCManager.shared.restore { [weak self] result in
+                DispatchQueue.main.async {
+                    complete?(result.isActive)
+                    restoreHandler(result)
+                }
+                guard let self = self else { return }
+                if let error = result.error {
+                    var params = [FIREvents.IAPManager_Custom.Parameter : Any]()
+                    params[.subID] = Purchases.shared.appUserID.replacingOccurrences(of: "$RCAnonymousID:", with: "")
+                    params[.device] = self.getDevice()
+                    params[.space] = self.getSpace()
+                    params[.isSubscribe] = self.lastActiveState
+                    params[.error] = error.localizedDescription
+                    params[.code] = error.code
+                    FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
+                }
+            }
+        }
     }
 }
 

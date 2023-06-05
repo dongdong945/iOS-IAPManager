@@ -1,14 +1,14 @@
 PODS:
   - ASN1Swift (1.2.3)
-  - Firebase (10.9.0):
-    - Firebase/Core (= 10.9.0)
-  - Firebase/Core (10.9.0):
+  - Firebase (10.10.0):
+    - Firebase/Core (= 10.10.0)
+  - Firebase/Core (10.10.0):
     - Firebase/CoreOnly
-    - FirebaseAnalytics (~> 10.9.0)
-  - Firebase/CoreOnly (10.9.0):
-    - FirebaseCore (= 10.9.0)
-  - FirebaseAnalytics (10.9.0):
-    - FirebaseAnalytics/AdIdSupport (= 10.9.0)
+    - FirebaseAnalytics (~> 10.10.0)
+  - Firebase/CoreOnly (10.10.0):
+    - FirebaseCore (= 10.10.0)
+  - FirebaseAnalytics (10.10.0):
+    - FirebaseAnalytics/AdIdSupport (= 10.10.0)
     - FirebaseCore (~> 10.0)
     - FirebaseInstallations (~> 10.0)
     - GoogleUtilities/AppDelegateSwizzler (~> 7.11)
@@ -16,43 +16,43 @@ PODS:
     - GoogleUtilities/Network (~> 7.11)
     - "GoogleUtilities/NSData+zlib (~> 7.11)"
     - nanopb (< 2.30910.0, >= 2.30908.0)
-  - FirebaseAnalytics/AdIdSupport (10.9.0):
+  - FirebaseAnalytics/AdIdSupport (10.10.0):
     - FirebaseCore (~> 10.0)
     - FirebaseInstallations (~> 10.0)
-    - GoogleAppMeasurement (= 10.9.0)
+    - GoogleAppMeasurement (= 10.10.0)
     - GoogleUtilities/AppDelegateSwizzler (~> 7.11)
     - GoogleUtilities/MethodSwizzler (~> 7.11)
     - GoogleUtilities/Network (~> 7.11)
     - "GoogleUtilities/NSData+zlib (~> 7.11)"
     - nanopb (< 2.30910.0, >= 2.30908.0)
-  - FirebaseCore (10.9.0):
+  - FirebaseCore (10.10.0):
     - FirebaseCoreInternal (~> 10.0)
     - GoogleUtilities/Environment (~> 7.8)
     - GoogleUtilities/Logger (~> 7.8)
-  - FirebaseCoreInternal (10.9.0):
+  - FirebaseCoreInternal (10.10.0):
     - "GoogleUtilities/NSData+zlib (~> 7.8)"
-  - FirebaseInstallations (10.9.0):
+  - FirebaseInstallations (10.10.0):
     - FirebaseCore (~> 10.0)
     - GoogleUtilities/Environment (~> 7.8)
     - GoogleUtilities/UserDefaults (~> 7.8)
     - PromisesObjC (~> 2.1)
-  - FIREvents (6.0.2):
+  - FIREvents (6.0.3):
     - Firebase (>= 8.11.0)
-  - GoogleAppMeasurement (10.9.0):
-    - GoogleAppMeasurement/AdIdSupport (= 10.9.0)
+  - GoogleAppMeasurement (10.10.0):
+    - GoogleAppMeasurement/AdIdSupport (= 10.10.0)
     - GoogleUtilities/AppDelegateSwizzler (~> 7.11)
     - GoogleUtilities/MethodSwizzler (~> 7.11)
     - GoogleUtilities/Network (~> 7.11)
     - "GoogleUtilities/NSData+zlib (~> 7.11)"
     - nanopb (< 2.30910.0, >= 2.30908.0)
-  - GoogleAppMeasurement/AdIdSupport (10.9.0):
-    - GoogleAppMeasurement/WithoutAdIdSupport (= 10.9.0)
+  - GoogleAppMeasurement/AdIdSupport (10.10.0):
+    - GoogleAppMeasurement/WithoutAdIdSupport (= 10.10.0)
     - GoogleUtilities/AppDelegateSwizzler (~> 7.11)
     - GoogleUtilities/MethodSwizzler (~> 7.11)
     - GoogleUtilities/Network (~> 7.11)
     - "GoogleUtilities/NSData+zlib (~> 7.11)"
     - nanopb (< 2.30910.0, >= 2.30908.0)
-  - GoogleAppMeasurement/WithoutAdIdSupport (10.9.0):
+  - GoogleAppMeasurement/WithoutAdIdSupport (10.10.0):
     - GoogleUtilities/AppDelegateSwizzler (~> 7.11)
     - GoogleUtilities/MethodSwizzler (~> 7.11)
     - GoogleUtilities/Network (~> 7.11)
@@ -77,10 +77,10 @@ PODS:
     - GoogleUtilities/Logger
   - GoogleUtilities/UserDefaults (7.11.1):
     - GoogleUtilities/Logger
-  - IAPManager/all (11.0.22):
+  - IAPManager/all (11.0.24):
     - FIREvents (~> 6.0.1)
-    - RC (= 10.0.10)
-    - SuperWall (~> 8.0.7)
+    - RC (= 10.0.11)
+    - SuperWall (~> 8.0.8)
   - nanopb (2.30909.0):
     - nanopb/decode (= 2.30909.0)
     - nanopb/encode (= 2.30909.0)
@@ -89,10 +89,10 @@ PODS:
   - Paywall (2.5.8):
     - ASN1Swift (~> 1.2.3)
   - PromisesObjC (2.2.0)
-  - RC (10.0.10):
+  - RC (10.0.11):
     - RevenueCat
-  - RevenueCat (4.18.0)
-  - SuperWall (8.0.8):
+  - RevenueCat (4.21.0)
+  - SuperWall (8.0.11):
     - Paywall (= 2.5.8)
 
 DEPENDENCIES:
@@ -123,22 +123,22 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   ASN1Swift: 73ba94f1d97c1c1d059d180708ad42845aeac4f9
-  Firebase: bd152f0f3d278c4060c5c71359db08ebcfd5a3e2
-  FirebaseAnalytics: 5ea0db4893825e7b0149d575352cd838236313dc
-  FirebaseCore: b68d3616526ec02e4d155166bbafb8eca64af557
-  FirebaseCoreInternal: d2b4acb827908e72eca47a9fd896767c3053921e
-  FirebaseInstallations: c58489c9caacdbf27d1da60891a87318e20218e0
-  FIREvents: 4eada29f9374af4d1d00dc53e433a44cb0d97add
-  GoogleAppMeasurement: 373bcbead1bb6a85be7a64d5d8f96284b762ea9c
+  Firebase: facd334e557a979bd03a0b58d90fd56b52b8aba0
+  FirebaseAnalytics: 7bc7de519111dae802f5bc0c9c083918f8b8870d
+  FirebaseCore: d027ff503d37edb78db98429b11f580a24a7df2a
+  FirebaseCoreInternal: 971029061d326000d65bfdc21f5502c75c8b0893
+  FirebaseInstallations: 52153982b057d3afcb4e1fbb3eb0b6d00611e681
+  FIREvents: 06f7605e1f15c96e0f2b23e2cd7928fe39500fba
+  GoogleAppMeasurement: bbbfd4bcb2b40ae9b772c3b0823a58c1e3d618f9
   GoogleUtilities: 9aa0ad5a7bc171f8bae016300bfcfa3fb8425749
-  IAPManager: 47f7225753429b18d64ae74de96969b347b934df
+  IAPManager: afa6232e752525e8f46ffaa3c68e97c4d6c730b8
   nanopb: b552cce312b6c8484180ef47159bc0f65a1f0431
   Paywall: 8d85fc8fef11e21530087fcae0421b70b16f0086
   PromisesObjC: 09985d6d70fbe7878040aa746d78236e6946d2ef
-  RC: edf46b11d57b0822c13c54f2193a6a6a227feff6
-  RevenueCat: d8f5b1477c4eb78b658e86a97fd64ed4d6b3fbfd
-  SuperWall: 912860f629d5c8d40f7aa153b1d3f0135f1dfe33
+  RC: 3afdd05355f1015ec4cb6cc4a7c326bb18f4e154
+  RevenueCat: 465a9dc1fff60b09f29792082e5d5d5aeed01122
+  SuperWall: 2930a6007679ff49371dc5da07665fed9ac7d765
 
 PODFILE CHECKSUM: 847050d2982bedb8fabe4ef9bd51451f677a5858
 
-COCOAPODS: 1.11.3
+COCOAPODS: 1.12.1

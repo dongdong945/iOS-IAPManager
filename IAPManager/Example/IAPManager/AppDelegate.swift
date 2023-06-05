@@ -20,7 +20,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         //使用all模块
         IAPManager.shared.config { accessConfigDict, uiConfigDict in
-            accessConfigDict[.superWallkey] = "pk_28293ad824752ae139da413102e28054045b289a29439c69"
+            accessConfigDict[.superWallkey] = "pk_5366e1df4fc4c433af6f715ac2b014826689ce9dc58f5410"
             accessConfigDict[.superWallDataCollectionEnable] = "false"
             
             accessConfigDict[.revenueCatIdentify] = "premium_access"
@@ -44,6 +44,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             
         } restoreHandler: { result in
             
+        } isSubscribedHandler: {
+            return true
         }
 
         return true

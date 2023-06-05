@@ -239,9 +239,16 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
 }
 //MARK: - 非主动触发的SuperWall处理
 extension IAPManager {
+    
+    /// 非主动触发的SuperWall处理
+    /// - Parameters:
+    ///   - buyHandler: 购买处理
+    ///   - restoreHandler: 恢复处理
+    ///   - isSubscribedHandler: 是否订阅（便于后台控制订阅用户不展示paywall）
     public func enablePassivePaywall(
         buyHandler: @escaping (_ result: PurchaseResult) -> Void,
-        restoreHandler: @escaping (_ result: PurchaseResult) -> Void
+        restoreHandler: @escaping (_ result: PurchaseResult) -> Void,
+        isSubscribedHandler: @escaping () -> Bool
     ) {
         SuperWall.configPassivePaywall { product, complete in
             guard let buyProduct = product else {
@@ -310,6 +317,8 @@ extension IAPManager {
                     FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
                 }
             }
+        } isSubscribed: {
+            return isSubscribedHandler()
         }
     }
 }

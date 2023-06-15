@@ -10,6 +10,10 @@
 To run the example project, clone the repo, and run `pod install` from the Example directory first.
 
 ## Change Log
+2023/6/15
+11.0.26
+更新RC库版本10.0.12.
+
 11.0.16
 1. 整理events相关代码，统一改为SubscriptionViewEventsProtocol协议管理，外部兜底的paywall，遵循该协议后，调用相关方法即可发送统一的订阅相关的events，无需另外再自行书写，保证使用该库的events发送接口统一。
     通常情况下，外部兜底的paywall，只有paywall_viewed和paywall_closed这两种情况才会调用sendPaywallTrigerEvent方法，选择的eventsType也会与之对应；其他订阅相关的events，都已统一封装发送。

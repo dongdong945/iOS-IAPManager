@@ -24,7 +24,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             accessConfigDict[.superWallDataCollectionEnable] = "false"
             
             accessConfigDict[.revenueCatIdentify] = "premium_access"
-            accessConfigDict[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
+            accessConfigDict[.revenueCatPublicKey] = "appl_xZUmFwKXrdogbmaQkRmZcRcjPtU"
 
             uiConfigDict[.superWallBgColorKey] = UIColor(white: 0, alpha: 0.5)
             uiConfigDict[.superWallLodingColorKey] = UIColor.lightGray
@@ -45,7 +45,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         } restoreHandler: { result in
             
         } isSubscribedHandler: {
-            return true
+            return false
         }
 
         return true

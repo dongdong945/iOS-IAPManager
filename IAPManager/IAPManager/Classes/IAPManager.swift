@@ -8,11 +8,10 @@
 
 import Foundation
 import StoreKit
-import SuperWall
+import SuperPaywall
 import FIREvents
 import RC
 import RevenueCat
-import Paywall
 
 public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
 
@@ -78,7 +77,7 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     private var customHandle: ((_ eventsName: String?) -> Void)?
 
     /// 初始化的superwall临时缓存
-    private var superWall: SuperWall.Interface?
+    private var superWall: SuperPaywall.Interface?
 
     /// 初始化的superwall UI配置
     private var uiConfig: [UIConfigKeys: Any] = [:]
@@ -129,7 +128,7 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
         } else {
             collectionEnable = true
         }
-        SuperWall.configAPI(
+        SuperPaywall.configAPI(
             key: accessConfig[.superWallkey] ?? "",
             dataCollectionEnabled: collectionEnable
         )
@@ -170,7 +169,7 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
                       customHandle: ((_ eventsName: String?) -> Void)? = nil,
                       buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
                       restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
-                      showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
+                      showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
                       dismissHandle: (()->())? = nil) {
 
         self.errorHandle = errorHandle
@@ -206,7 +205,7 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
                              errorHandle: @escaping ((_ err: Error?) -> Void),
                              buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
                              restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
-                             showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil,
+                             showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
                              dismissHandle: (()->())? = nil) {
         self.errorHandle = errorHandle
 
@@ -250,10 +249,10 @@ extension IAPManager {
         restoreHandler: @escaping (_ result: PurchaseResult) -> Void,
         isSubscribedHandler: @escaping () -> Bool
     ) {
-        SuperWall.configPassivePaywall { product, complete in
+        SuperPaywall.configPassivePaywall { product, complete in
             guard let buyProduct = product else {
                 let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
-                complete?(false)
+                complete?(.failed(ErrorCode.productNotAvailableForPurchaseError))
                 buyHandler(result)
                 return
             }
@@ -262,27 +261,28 @@ extension IAPManager {
                 
                 DispatchQueue.main.async {
                     if result.userCancel{
-                        complete?(false)
+                        complete?(.cancelled)
                         buyHandler(result)
                         return
                     }
                     if let resultError = result.error, resultError.localizedDescription.count > 0 {
                         //TODO: - show Network/Result ErrorAlert
-                        complete?(false)
+                        complete?(.failed(resultError))
                         buyHandler(result)
                         return
                     }
                     guard result.isBuySucess || result.isActive else {
-                        complete?(false)
+                        complete?(.failed(ErrorCode.productNotAvailableForPurchaseError))
                         buyHandler(result)
                         return
                     }
-                    complete?(true)
+                    complete?(.succeed)
                     buyHandler(result)
                     guard let productIdsSuffix = buyProduct.productIdentifier.components(separatedBy: ".").last else {
                         return
                     }
-                    let superWallName: String = Paywall.latestPaywallInfo?.name ?? ""
+                    let superWallName: String =
+                    SuperPaywall.currentPaywallName ?? ""
                     self.sendPaywallTrigerEvent(
                         designId: superWallName,
                         productIDs: [buyProduct.productIdentifier],
@@ -302,7 +302,17 @@ extension IAPManager {
         } restore: { complete in
             RCManager.shared.restore { [weak self] result in
                 DispatchQueue.main.async {
-                    complete?(result.isActive)
+                    let err: Error?
+                    if result.isActive {
+                        err = nil
+                    } else {
+                        if let e = result.error {
+                            err = e
+                        } else {
+                            err = ErrorCode.unknownError
+                        }
+                    }
+                    complete?(err)
                     restoreHandler(result)
                 }
                 guard let self = self else { return }
@@ -341,14 +351,14 @@ extension IAPManager {
 
         guard checkInitial() else { return nil }
 
-        guard SuperWall.canTrigger() else {
+        guard SuperPaywall.canTrigger() else {
             DispatchQueue.main.async {
                 self.errorHandle?(nil)
             }
             return nil
         }
 
-        superWall = SuperWall.triger(triger,
+        superWall = SuperPaywall.triger(triger,
                                      source: paywallSource.sourceName,
                                      in: viewController,
                                      userProperty: userProperty)
@@ -371,7 +381,7 @@ extension IAPManager {
 
         guard checkInitial() else { return nil }
 
-        guard SuperWall.canTrigger() else {
+        guard SuperPaywall.canTrigger() else {
             DispatchQueue.main.async {
                 self.errorHandle?(nil)
             }
@@ -385,7 +395,7 @@ extension IAPManager {
             dict[k.rawValue] = v
         }
 
-        superWall = SuperWall.triger(
+        superWall = SuperPaywall.triger(
             name.rawValue,
             params: dict,
             in: vc,
@@ -452,13 +462,13 @@ extension IAPManager {
                         }
 
                         if result.userCancel{
-                            complete?(false)
+                            complete?(.cancelled)
                             return
                         }
 
                         if let resultError = result.error, resultError.localizedDescription.count > 0 {
                             //TODO: - show Network/Result ErrorAlert
-                            complete?(false)
+                            complete?(.failed(resultError))
                         } else {
                             if result.isBuySucess || result.isActive {
 
@@ -477,9 +487,9 @@ extension IAPManager {
                                     }
                                 }
 
-                                complete?(true)
+                                complete?(.succeed)
                             } else {
-                                complete?(false)
+                                complete?(.failed(ErrorCode.unknownError))
                             }
                         }
                     }
@@ -487,7 +497,7 @@ extension IAPManager {
             }else {
                 let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
                 buyHandle?(result)
-                complete?(false)
+                complete?(.failed(ErrorCode.productNotAvailableForPurchaseError))
             }
 
         })
@@ -504,7 +514,17 @@ extension IAPManager {
 
         superWall?.restored{ [weak self] paywall, complete in
             self?.doRestore(handle: { result in
-                complete?(result.isActive)
+                let err: Error?
+                if result.isActive {
+                    err = nil
+                } else {
+                    if let e = result.error {
+                        err = e
+                    } else {
+                        err = ErrorCode.unknownError
+                    }
+                }
+                complete?(err)
                 restoreHandle?(result)
             })
         }
@@ -516,7 +536,7 @@ extension IAPManager {
     ///  - paywall：当前弹出的paywall
     /// - Returns: IAPManager实例
     @discardableResult
-    public func show(showHandle: ((_ paywall: SuperWall.Interface.PaywallModel?) -> Void)? = nil) -> Self? {
+    public func show(showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.show { [weak self] paywall in

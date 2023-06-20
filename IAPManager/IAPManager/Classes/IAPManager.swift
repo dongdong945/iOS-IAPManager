@@ -14,6 +14,8 @@ import RC
 import RevenueCat
 
 public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
+    
+    public typealias RCPurchaseResult = RC.PurchaseResult
 
     //开发时是否直接设置为会员，默认非会员
     public var debugCloseIap = false
@@ -167,8 +169,8 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
                       userProperty: [String: Any] = [:],
                       errorHandle: @escaping ((_ err: Error?) -> Void),
                       customHandle: ((_ eventsName: String?) -> Void)? = nil,
-                      buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
-                      restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
+                      buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
+                      restoreHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
                       showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
                       dismissHandle: (()->())? = nil) {
 
@@ -203,8 +205,8 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
                              params: [FIREvents.IAPManager_Revenue.Parameter: Any],
                              userProperty: [String: Any] = [:],
                              errorHandle: @escaping ((_ err: Error?) -> Void),
-                             buyHandle: ((_ result: PurchaseResult) -> ())? = nil,
-                             restoreHandle: ((_ result: PurchaseResult) -> ())? = nil,
+                             buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
+                             restoreHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
                              showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
                              dismissHandle: (()->())? = nil) {
         self.errorHandle = errorHandle
@@ -245,13 +247,13 @@ extension IAPManager {
     ///   - restoreHandler: 恢复处理
     ///   - isSubscribedHandler: 是否订阅（便于后台控制订阅用户不展示paywall）
     public func enablePassivePaywall(
-        buyHandler: @escaping (_ result: PurchaseResult) -> Void,
-        restoreHandler: @escaping (_ result: PurchaseResult) -> Void,
+        buyHandler: @escaping (_ result: RCPurchaseResult) -> Void,
+        restoreHandler: @escaping (_ result: RCPurchaseResult) -> Void,
         isSubscribedHandler: @escaping () -> Bool
     ) {
         SuperPaywall.configPassivePaywall { product, complete in
             guard let buyProduct = product else {
-                let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+                let result = RCPurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
                 complete?(.failed(ErrorCode.productNotAvailableForPurchaseError))
                 buyHandler(result)
                 return
@@ -447,7 +449,7 @@ extension IAPManager {
     /// - Parameter buyHandle: 点击paywall进行购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func purchase(buyHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self? {
+    public func purchase(buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.buyProduct({ paywall, product, complete in
@@ -495,7 +497,7 @@ extension IAPManager {
                     }
                 }
             }else {
-                let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+                let result = RCPurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
                 buyHandle?(result)
                 complete?(.failed(ErrorCode.productNotAvailableForPurchaseError))
             }
@@ -509,7 +511,7 @@ extension IAPManager {
     /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func restore(restoreHandle: ((_ result: PurchaseResult) -> ())? = nil) -> Self? {
+    public func restore(restoreHandle: ((_ result: RCPurchaseResult) -> ())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.restored{ [weak self] paywall, complete in
@@ -655,9 +657,9 @@ extension IAPManager {
     public func purchase(designId: String,
                          paywallSource: PaywallSource,
                          productID: String,
-                         buyHandle: ((_ result: PurchaseResult) -> ())? = nil) {
+                         buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil) {
         guard Purchases.isConfigured else {
-            let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+            let result = RCPurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
             buyHandle?(result)
             return
         }
@@ -687,9 +689,9 @@ extension IAPManager {
     /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func doRestore(handle: ((_ result: PurchaseResult) -> ())? = nil) {
+    public func doRestore(handle: ((_ result: RCPurchaseResult) -> ())? = nil) {
         guard Purchases.isConfigured else {
-            let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+            let result = RCPurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
             handle?(result)
             return
         }

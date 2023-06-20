@@ -31,9 +31,5 @@ target 'IAPManager_Example' do
   
   pod 'IAPManager/all', :path => '../'
 
-  target 'IAPManager_Tests' do
-    inherit! :search_paths
 
-    
-  end
 end

@@ -201,8 +201,8 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     ///   - showHandle: 弹出Superwall后的callback，相关参数：paywall: 展示的Superwall页面
     ///   - dismissHandle: Superwall消失后的callback
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
-    public func popUpByEvent(name: FIREvents.IAPManager_Revenue,
-                             params: [FIREvents.IAPManager_Revenue.Parameter: Any],
+    public func popUpByEvent<T: FIREventSendable>(name: T,
+                             params: [T.Parameter: Any],
                              userProperty: [String: Any] = [:],
                              errorHandle: @escaping ((_ err: Error?) -> Void),
                              buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
@@ -258,6 +258,14 @@ extension IAPManager {
                 buyHandler(result)
                 return
             }
+            
+            self.sendPaywallTrigerEvent(
+                designId: SuperPaywall.currentPaywallName ?? "",
+                productIDs: [buyProduct.productIdentifier],
+                paywallSource: self.paywallSource,
+                eventsType: .purchase_continued
+            )
+            
             RCManager.shared.purchases(product: buyProduct) { [weak self] result in
                 guard let self = self else { return }
                 
@@ -455,6 +463,13 @@ extension IAPManager {
         superWall?.buyProduct({ paywall, product, complete in
 
             if let buyProduct = product {
+                self.sendPaywallTrigerEvent(
+                    designId: paywall?.name ?? "",
+                    productIDs: [buyProduct.productIdentifier],
+                    paywallSource: self.paywallSource,
+                    eventsType: .purchase_continued
+                )
+                
                 RCManager.shared.purchases(product: buyProduct) { [weak self] result in
                     guard let self = self else { return }
 
@@ -664,6 +679,11 @@ extension IAPManager {
             return
         }
 
+        self.sendPaywallTrigerEvent(designId: designId,
+                                    productIDs: [productID],
+                                    paywallSource: paywallSource,
+                                    eventsType: .purchase_continued)
+        
         RCManager.shared.purchases(productID: productID) { [weak self] result in
             buyHandle?(result)
 
@@ -867,7 +887,9 @@ extension FIREvents {
         case subscription_renewed = "subscription_renewed"
         /// When user purchase completed
         case purchase_completed = "purchase_completed"
-
+        /// When user start purchase
+        case purchase_continued = "purchase_continued"
+        
         public var category: String {
             return "Revenue"
         }

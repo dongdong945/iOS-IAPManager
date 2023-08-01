@@ -12,6 +12,8 @@ import SuperPaywall
 import FIREvents
 import RC
 import RevenueCat
+import AppTrackingTransparency
+import AdSupport
 
 public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     
@@ -150,6 +152,45 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
         lastActiveState = lastSubscribeState
 
         isInitialized = true
+        
+        enableRevenueCatIDFA()
+    }
+    
+    ///开启RC的 idfa
+    private func enableRevenueCatIDFA() {
+        if #available(iOS 14, *) {
+            if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+                ATTrackingManager.requestTrackingAuthorization { status in
+                    // 不管最终授权状态如何，直接设置属性
+                    Purchases.shared.attribution.setAttributes([
+                        "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
+                    ])
+                    if #available(iOS 14.3, *) {
+                        Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
+                    } else {
+                        // Fallback on earlier versions
+                    }
+                    Purchases.shared.attribution.collectDeviceIdentifiers()
+                }
+            } else {
+                // 不管最终授权状态如何，直接设置属性
+                Purchases.shared.attribution.setAttributes([
+                    "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
+                ])
+                if #available(iOS 14.3, *) {
+                    Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
+                } else {
+                    // Fallback on earlier versions
+                }
+                Purchases.shared.attribution.collectDeviceIdentifiers()
+            }
+        } else {
+            Purchases.shared.attribution.setAttributes([
+                "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
+            ])
+            Purchases.shared.attribution.collectDeviceIdentifiers()
+        }
+
     }
 
     ///  常规方式触发弹出SuperWall

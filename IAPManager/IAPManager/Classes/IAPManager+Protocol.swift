@@ -8,7 +8,7 @@
 import Foundation
 import FIREvents
 import RC
-
+import RevenueCat
 //TODO: - ⚠️注意：该文件为通用文件，考虑到某些项目不使用superwall，因此设计使用superwall的接口都不能写在该文件中。
 
 public protocol SubscriptionViewEventsProtocol {
@@ -50,7 +50,7 @@ extension IAPManager {
     /// 获取产品信息
     /// - Parameter productID: 外界传递的offeringID
     /// - Returns: 获取的Product
-    public func getProduct(productID: String) -> StoreProduct? {
+    public func getProduct(productID: String) -> RevenueCat.StoreProduct? {
         return RCManager.shared.getProduct(productID: productID)
     }
 }

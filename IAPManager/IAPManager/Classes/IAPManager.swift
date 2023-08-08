@@ -14,7 +14,7 @@ import RC
 import RevenueCat
 import AppTrackingTransparency
 import AdSupport
-
+import SuperwallKit
 public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     
     public typealias RCPurchaseResult = RC.PurchaseResult
@@ -83,6 +83,9 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     /// 初始化的superwall临时缓存
     private var superWall: SuperPaywall.Interface?
 
+    /// 监听网络状态变化后再次缓存superwall
+    private var hasReloadSuperwall: Bool = false
+    
     /// 初始化的superwall UI配置
     private var uiConfig: [UIConfigKeys: Any] = [:]
 
@@ -702,7 +705,7 @@ extension IAPManager {
     ///   - offeringID: 外界传递的offeringID
     ///   - completion: 获取的Products callback
     public func getProducts(offeringID: String,
-                            completion: ((_ products: [StoreProduct], _ error: PublicError?) -> Void)?) {
+                            completion: ((_ products: [RevenueCat.StoreProduct], _ error: PublicError?) -> Void)?) {
         RCManager.shared.getProducts(withOfferingID: offeringID, completion: completion)
     }
 
@@ -1053,5 +1056,13 @@ extension IAPManager {
                 sendSubscriptionEvent(productID: productID, eventsType: .subscription_converted)
             }
         }
+    }
+}
+
+extension IAPManager {
+    public func preLoadAllPaywall() {
+        guard hasReloadSuperwall == false else { return }
+        Superwall.shared.preloadAllPaywalls()
+        hasReloadSuperwall = true
     }
 }

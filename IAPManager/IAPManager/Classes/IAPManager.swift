@@ -100,6 +100,12 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     /// 老版本用户第一次配置revenue cat瞬间的订阅状态
     private var lastActiveState = false
 
+    ///发送的事件平台
+    fileprivate var eventsPlatforms: Set<Platform> = []
+    
+    ///发送的事件名字映射
+    fileprivate var eventsMapTable: ((_ plat: Platform, _ eventName: String) -> String?)?
+    
     public override init() {
         super.init()
 
@@ -113,14 +119,14 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     ///   - block: 各自的配置信息，必须实现
     ///   - completion: 配置时可能出现的RevenueCat出错信息
     public func config(block: ((_ accessConfigDict: inout [AccessKeys: String],
-                                _ uiConfigDict: inout [UIConfigKeys: Any]) -> Void),
+                                _ uiConfigDict: inout [UIConfigKeys: Any]) -> Set<Platform>),
                        completion: ((PublicError?) -> Void)? = nil,
                        isSandboxEnv: Bool = false,
                        _ lastSubscribeState: Bool = false) {
         var accessConfig = [AccessKeys: String]()
         var uiConfig = [UIConfigKeys: Any]()
 
-        block(&accessConfig, &uiConfig)
+        eventsPlatforms = block(&accessConfig, &uiConfig)
 
         if debugCloseAssert == false {
             assert(accessConfig.keys.count > 0, "IAPManager not config.")
@@ -157,6 +163,11 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
         isInitialized = true
         
         enableRevenueCatIDFA()
+    }
+    
+    ///发送SDK内置的事件名字映射
+    public func setupEventsMap(map: ((_ plat: Platform, _ eventName: String) -> String?)?) {
+        eventsMapTable = map
     }
     
     ///开启RC的 idfa
@@ -918,7 +929,23 @@ extension IAPManager {
 
 //MARK: -- Parameters
 extension FIREvents {
-    public enum IAPManager_Revenue: String, FIREventSendable {
+    public enum IAPManager_Revenue: String, CaseIterable, FIREventSendable {
+        
+        public static func eventNameMapping(platform: Platform) -> [FIREvents.IAPManager_Revenue : String]? {
+            
+            var res = [FIREvents.IAPManager_Revenue : String]()
+            self.allCases.forEach { event in
+                let name = IAPManager.shared.eventsMapTable?(platform, event.rawValue) ?? event.rawValue
+                res[event] = name
+            }
+            
+            return res
+        }
+        
+        public var platforms: Set<Platform> {
+            return IAPManager.shared.eventsPlatforms
+        }
+        
         /// A user has activated a free trial subscription
         case trial_started = "trial_started"
         /// When a user left the paywall without further payment actions
@@ -960,6 +987,10 @@ extension FIREvents {
     }
 
     public enum IAPManager_Custom: String, FIREventSendable {
+        public var platforms: Set<Platform> {
+            return IAPManager.shared.eventsPlatforms
+        }
+        
         case restoreReceiptKVO = "MissingReceiptFile"
 
         public var category: String {

@@ -28,10 +28,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
             uiConfigDict[.superWallBgColorKey] = UIColor(white: 0, alpha: 0.5)
             uiConfigDict[.superWallLodingColorKey] = UIColor.lightGray
+            return [.firebase]
         } completion: { err in
             //
         }
-
+        
+        IAPManager.shared.setupEventsMap { plat, eventName in
+            guard plat == .firebase else {
+                return nil
+            }
+            return "fb_" + eventName
+        }
         //使用rc模块
 //        IAPManager.shared.config { accessConfigDict in
 //            accessConfigDict[.revenueCatIdentify] = "premium_access"

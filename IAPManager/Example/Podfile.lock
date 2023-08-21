@@ -90,7 +90,7 @@ PODS:
   - RevenueCat (4.21.1)
   - SuperPaywall (8.1.2):
     - SuperwallKit (< 4.0.0)
-  - SuperwallKit (3.2.2)
+  - SuperwallKit (3.3.1)
 
 DEPENDENCIES:
   - FIREvents/Core (~> 6.1.0)
@@ -134,7 +134,7 @@ SPEC CHECKSUMS:
   RC: 127567270e2be1c61b9fd6dbfc6de1939fa8a0f7
   RevenueCat: b6a2f9390a57faa5e097062042066ab0dd3d4dac
   SuperPaywall: 93dd27fa0ea4f17c65ab851ed028eabe3c0242f0
-  SuperwallKit: 7953b18f38adc302589f95c13dcff91561f68d1e
+  SuperwallKit: 279f53d91127203bc24613381ea9226242940756
 
 PODFILE CHECKSUM: 8c9e92406e6f621408e382e670be23efd05b3ec4
 

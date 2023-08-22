@@ -29,7 +29,7 @@ class ViewController: UIViewController {
         IAPManager.shared.popUpRegular(viewController: self, triger: "onboarding.paywall", paywallSource: .onboarding) { err in
             print(err?.localizedDescription)
         }
-        /*
+        
         IAPManager.shared.popUpRegular(viewController: self, triger: "standard.paywall", paywallSource: .onboarding, userProperty: [:]) { err in
             //
         } buyHandle: { result in
@@ -38,11 +38,11 @@ class ViewController: UIViewController {
             //
         } showHandle: { paywall in
             //
-        } dismissHandle: {
+        } dismissHandle: { next in
             //
         }
 
-         */
+         
 
 //        IAPManager.shared.popUpByEvent(name: .paywall_viewed, params: [.product_id:""], userProperty: [:]) { err in
 //            //

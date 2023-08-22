@@ -216,7 +216,7 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
                       buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
                       restoreHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
                       showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
-                      dismissHandle: (()->())? = nil) {
+                      dismissHandle: ((String?)->())? = nil) {
 
         self.errorHandle = errorHandle
         self.customHandle = customHandle
@@ -252,7 +252,7 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
                              buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
                              restoreHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
                              showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
-                             dismissHandle: (()->())? = nil) {
+                             dismissHandle: ((String?)->())? = nil) {
         self.errorHandle = errorHandle
 
         setUpEventsPaywall(name: name,
@@ -619,7 +619,7 @@ extension IAPManager {
     /// - Parameter dismissHandle: paywall消失后的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func dismiss(dismissHandle: (()->())? = nil) -> Self? {
+    public func dismiss(dismissHandle: ((String?)->())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.hide{ [weak self] paywall, force in
@@ -632,7 +632,7 @@ extension IAPManager {
                                        eventsType: .paywall_closed)
             }
 
-            dismissHandle?()
+            dismissHandle?(paywall?.nextTrigger)
             self.superWall = nil
         }
         return self

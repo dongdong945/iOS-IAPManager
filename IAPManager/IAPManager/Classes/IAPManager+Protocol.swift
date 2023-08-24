@@ -35,6 +35,21 @@ extension SubscriptionViewEventsProtocol {
         let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
         //TODO: 额外事件处理
         FIREvents.sendRevenueEvents(event: eventsType, param: params)
+
+        if paywallSource == .onboarding {
+            switch eventsType {
+            case .trial_started:
+                FIREvents.sendRevenueEvents(event: .ob_paywall_trialed, param: params)
+            case .paywall_viewed:
+                FIREvents.sendRevenueEvents(event: .ob_paywall_viewed, param: params)
+            case .purchase_completed:
+                FIREvents.sendRevenueEvents(event: .ob_paywall_purchased, param: params)
+            case .purchase_continued:
+                FIREvents.sendRevenueEvents(event: .ob_paywall_continued, param: params)
+            default:
+                break
+            }
+        }
     }
 
     public func sendSubscriptionEvent(productID: String, eventsType: FIREvents.IAPManager_Revenue) {
@@ -110,7 +125,7 @@ extension IAPManager {
     }
     
     /// 弹出Superwall的页面类型
-    public enum PaywallSource {
+    public enum PaywallSource: Equatable {
         case onboarding
         case settings
         case lockedWorkout
@@ -203,18 +218,31 @@ extension FIREvents {
     public enum IAPManager_Revenue: String, CaseIterable, FIREventSendable {
         
         public static func eventNameMapping(platform: Platform) -> [FIREvents.IAPManager_Revenue : String]? {
-            
-            var res = [FIREvents.IAPManager_Revenue : String]()
-            self.allCases.forEach { event in
-                let name = IAPManager.shared.eventsMapTable?(platform, event.rawValue) ?? event.rawValue
-                res[event] = name
+            if platform == .mixPanel {
+                return [
+                    .paywall_viewed: "Paywall Viewed",
+                    .trial_started: "Paywall Trialed",
+                    .purchase_completed: "Paywall Purchased",
+                    .purchase_continued: "Paywall Continued",
+                    .subscription_converted: "Subscription Converted",
+                    .subscription_renewed: "Subscription Renewed",
+                ]
             }
-            
-            return res
+
+            return nil
         }
         
         public var platforms: Set<Platform> {
-            return IAPManager.shared.eventsPlatforms
+            switch self {
+            case .paywall_closed:
+                // paywall_closed只给Firebase发
+                return IAPManager.shared.eventsPlatforms.intersection([.firebase])
+            case .ob_paywall_trialed, .ob_paywall_viewed, .ob_paywall_continued, .ob_paywall_purchased:
+                // ob开头的只给MixPanel发
+                return IAPManager.shared.eventsPlatforms.intersection([.mixPanel])
+            default:
+                return IAPManager.shared.eventsPlatforms
+            }
         }
         
         /// A user has activated a free trial subscription
@@ -231,6 +259,14 @@ extension FIREvents {
         case purchase_completed = "purchase_completed"
         /// When user start purchase
         case purchase_continued = "purchase_continued"
+
+        case ob_paywall_viewed = "OB Paywall Viewed"
+
+        case ob_paywall_trialed = "OB Paywall Trialed"
+
+        case ob_paywall_continued = "OB Paywall Continued"
+
+        case ob_paywall_purchased = "OB Paywall Purchased"
         
         public var category: String {
             return "Revenue"

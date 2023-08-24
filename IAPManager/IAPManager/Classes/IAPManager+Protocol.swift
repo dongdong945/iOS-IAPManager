@@ -33,6 +33,7 @@ extension SubscriptionViewEventsProtocol {
                                                       productIDs: products,
                                                       designId: designId)
         let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
+        //TODO: 额外事件处理
         FIREvents.sendRevenueEvents(event: eventsType, param: params)
     }
 
@@ -194,5 +195,106 @@ extension IAPManager {
     /// - Returns: 免费试用天数
     public func getFreeTrailDayCount(productId: String) -> Int {
         return RCManager.shared.getFreeTrailDayCount(productId: productId)
+    }
+}
+
+//MARK: -- Parameters
+extension FIREvents {
+    public enum IAPManager_Revenue: String, CaseIterable, FIREventSendable {
+        
+        public static func eventNameMapping(platform: Platform) -> [FIREvents.IAPManager_Revenue : String]? {
+            
+            var res = [FIREvents.IAPManager_Revenue : String]()
+            self.allCases.forEach { event in
+                let name = IAPManager.shared.eventsMapTable?(platform, event.rawValue) ?? event.rawValue
+                res[event] = name
+            }
+            
+            return res
+        }
+        
+        public var platforms: Set<Platform> {
+            return IAPManager.shared.eventsPlatforms
+        }
+        
+        /// A user has activated a free trial subscription
+        case trial_started = "trial_started"
+        /// When a user left the paywall without further payment actions
+        case paywall_closed = "paywall_closed"
+        /// When a user see the paywalls
+        case paywall_viewed = "paywall_viewed"
+        /// When a free-trial subscription is converted to a paid subscription
+        case subscription_converted = "subscription_converted"
+        /// When user renewed purchase
+        case subscription_renewed = "subscription_renewed"
+        /// When user purchase completed
+        case purchase_completed = "purchase_completed"
+        /// When user start purchase
+        case purchase_continued = "purchase_continued"
+        
+        public var category: String {
+            return "Revenue"
+        }
+
+        public enum Parameter: String, FIRParameterDataType, CaseIterable {
+            case paywall_source = "paywall_source"
+            case paywall_type = "paywall_type"
+            case product_id = "product_id"
+            case design_id = "design_id"
+
+            public static let properties: [Self] = Self.allCases
+
+            public static let propertieTypes: [Self: Any.Type] = [
+                .paywall_source: String.self,
+                .design_id: String.self,
+                .paywall_type: String.self,
+                .product_id: [String].self
+            ]
+        }
+    }
+
+    public enum IAPManager_Custom: String, FIREventSendable {
+        public var platforms: Set<Platform> {
+            return IAPManager.shared.eventsPlatforms
+        }
+        
+        case restoreReceiptKVO = "MissingReceiptFile"
+
+        public var category: String {
+            return "Revenue"
+        }
+
+        public enum Parameter: String, FIRParameterDataType, CaseIterable {
+            case subID = "subID"
+            case device = "device"
+            case space = "space"
+            case isSubscribe = "isSubscribe"
+            case error = "error"
+            case code = "code"
+            public static let properties: [Self] = Self.allCases
+
+            public static let propertieTypes: [Self: Any.Type] = [
+                .subID: String.self,
+                .device: String.self,
+                .space: String.self,
+                .isSubscribe: Bool.self,
+                .error: String.self,
+                .code: Int.self
+            ]
+        }
+    }
+
+    /// 发送paywall事件
+    public static func sendRevenueEvents(event: FIREvents.IAPManager_Revenue,
+                                         param: [FIREvents.IAPManager_Revenue.Parameter: Any]? = nil) {
+        FIREvents.sendEvents(event: event, param: param)
+//        if event == .paywall_viewed {
+//            UserPropertyManager.shared.onlyAddCount(.total_viewed_paywalls)
+//        }
+    }
+
+    public static func sendCustomEvents(event: FIREvents.IAPManager_Custom,
+                                         param: [FIREvents.IAPManager_Custom.Parameter: Any]? = nil) {
+        FIREvents.sendEvents(event: event, param: param)
     }
 }

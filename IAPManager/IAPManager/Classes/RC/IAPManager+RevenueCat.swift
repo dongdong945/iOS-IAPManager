@@ -85,13 +85,13 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     /// - Parameters:
     ///   - block: 各自的配置信息，必须实现
     ///   - completion: 配置时可能出现的RevenueCat出错信息
-    public func config(block: ((_ accessConfigDict: inout [AccessKeys: String]) -> Set<Platform>),
+    public func config(platforms: Set<Platform> = [.firebase], block: ((_ accessConfigDict: inout [AccessKeys: String]) -> Void),
                        completion: ((PublicError?) -> Void)? = nil,
                        isSandboxEnv: Bool = false,
                        _ lastSubscribeState: Bool = false) {
         var accessConfig = [AccessKeys: String]()
-
-        eventsPlatforms = block(&accessConfig)
+        eventsPlatforms = platforms
+        block(&accessConfig)
 
         if debugCloseAssert == false {
             assert(accessConfig.keys.count > 0, "IAPManager not config.")

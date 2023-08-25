@@ -94,6 +94,8 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     private var isTrialStarted = false
     /// events paywallSource 参数缓存
     private var paywallSource: PaywallSource?
+    /// events paywallType 参数
+    private var paywallType: PaywallType?
     /// events userProperty 参数缓存
     private var userProperty: [String: Any] = [:]
 
@@ -102,9 +104,6 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
 
     ///发送的事件平台
     private(set) var eventsPlatforms: Set<Platform> = []
-    
-    ///发送的事件名字映射
-    private(set) var eventsMapTable: ((_ plat: Platform, _ eventName: String) -> String?)?
     
     public override init() {
         super.init()
@@ -118,15 +117,16 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     /// - Parameters:
     ///   - block: 各自的配置信息，必须实现
     ///   - completion: 配置时可能出现的RevenueCat出错信息
-    public func config(block: ((_ accessConfigDict: inout [AccessKeys: String],
-                                _ uiConfigDict: inout [UIConfigKeys: Any]) -> Set<Platform>),
+    public func config(platforms: Set<Platform> = [.firebase], block: ((_ accessConfigDict: inout [AccessKeys: String],
+                                _ uiConfigDict: inout [UIConfigKeys: Any]) -> Void),
                        completion: ((PublicError?) -> Void)? = nil,
                        isSandboxEnv: Bool = false,
                        _ lastSubscribeState: Bool = false) {
         var accessConfig = [AccessKeys: String]()
         var uiConfig = [UIConfigKeys: Any]()
 
-        eventsPlatforms = block(&accessConfig, &uiConfig)
+        eventsPlatforms = platforms
+        block(&accessConfig, &uiConfig)
 
         if debugCloseAssert == false {
             assert(accessConfig.keys.count > 0, "IAPManager not config.")
@@ -163,11 +163,6 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
         isInitialized = true
         
         enableRevenueCatIDFA()
-    }
-    
-    ///发送SDK内置的事件名字映射
-    public func setupEventsMap(map: ((_ plat: Platform, _ eventName: String) -> String?)?) {
-        eventsMapTable = map
     }
     
     ///开启RC的 idfa
@@ -218,24 +213,28 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     ///   - showHandle: 弹出Superwall后的callback，相关参数：paywall: 展示的Superwall页面
     ///   - dismissHandle: Superwall消失后的callback
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
-    public func popUpRegular(viewController: UIViewController,
-                      triger: String,
-                      paywallSource: PaywallSource,
-                      userProperty: [String: Any] = [:],
-                      errorHandle: @escaping ((_ err: Error?) -> Void),
-                      customHandle: ((_ eventsName: String?) -> Void)? = nil,
-                      buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
-                      restoreHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
-                      showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
-                      dismissHandle: ((String?)->())? = nil) {
+    public func popUpRegular(
+        viewController: UIViewController,
+        triger: String,
+        paywallSource: PaywallSource,
+        paywallType: PaywallType,
+        userProperty: [String: Any] = [:],
+        errorHandle: @escaping ((_ err: Error?) -> Void),
+        customHandle: ((_ eventsName: String?) -> Void)? = nil,
+        buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
+        restoreHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
+        showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
+        dismissHandle: ((String?)->())? = nil
+    ) {
 
         self.errorHandle = errorHandle
         self.customHandle = customHandle
 
         setUpPaywall(viewController: viewController,
-                    triger: triger,
-                    paywallSource: paywallSource,
-                    userProperty: userProperty)?
+                     triger: triger,
+                     paywallSource: paywallSource,
+                     paywallType: paywallType,
+                     userProperty: userProperty)?
         .configPaywallUI()?
         .checkSubscriptionState()?
         .purchase(buyHandle: buyHandle)?
@@ -318,6 +317,7 @@ extension IAPManager {
                 designId: SuperPaywall.currentPaywallName ?? "",
                 productIDs: [buyProduct.productIdentifier],
                 paywallSource: self.paywallSource,
+                paywallType: self.paywallType,
                 eventsType: .purchase_continued
             )
             
@@ -352,6 +352,7 @@ extension IAPManager {
                         designId: superWallName,
                         productIDs: [buyProduct.productIdentifier],
                         paywallSource: nil,
+                        paywallType: nil,
                         eventsType: .purchase_completed
                     )
                     if self.isTrialStarted {
@@ -359,6 +360,7 @@ extension IAPManager {
                             designId: superWallName,
                             productIDs: [buyProduct.productIdentifier],
                             paywallSource: nil,
+                            paywallType: nil,
                             eventsType: .trial_started
                         )
                     }
@@ -411,6 +413,7 @@ extension IAPManager {
     public func setUpPaywall(viewController: UIViewController,
                              triger: String,
                              paywallSource: PaywallSource,
+                             paywallType: PaywallType,
                              userProperty: [String: Any]) -> Self? {
         guard debugCloseIap == false else { return nil }
 
@@ -428,6 +431,7 @@ extension IAPManager {
                                      in: viewController,
                                      userProperty: userProperty)
         self.paywallSource = paywallSource
+        self.paywallType = paywallType
         self.userProperty = userProperty
 
         return self
@@ -522,6 +526,7 @@ extension IAPManager {
                     designId: paywall?.name ?? "",
                     productIDs: [buyProduct.productIdentifier],
                     paywallSource: self.paywallSource,
+                    paywallType: self.paywallType,
                     eventsType: .purchase_continued
                 )
                 
@@ -549,11 +554,13 @@ extension IAPManager {
                                         self.sendPaywallTrigerEvent(designId: superWall.name,
                                                                     productIDs: [buyProduct.productIdentifier],
                                                                     paywallSource: self.paywallSource,
+                                                                    paywallType: self.paywallType,
                                                                     eventsType: .purchase_completed)
                                         if self.isTrialStarted {
                                             self.sendPaywallTrigerEvent(designId: superWall.name,
                                                                         productIDs: [buyProduct.productIdentifier],
                                                                         paywallSource: self.paywallSource,
+                                                                        paywallType: self.paywallType,
                                                                         eventsType: .trial_started)
                                         }
                                     }
@@ -618,6 +625,7 @@ extension IAPManager {
                 self.sendPaywallTrigerEvent(designId: superWall.name,
                                        productIDs: superWall.products,
                                        paywallSource: self.paywallSource,
+                                            paywallType: self.paywallType,
                                        eventsType: .paywall_viewed)
             }
 
@@ -640,6 +648,7 @@ extension IAPManager {
                 self.sendPaywallTrigerEvent(designId: superWall.name,
                                        productIDs: superWall.products,
                                        paywallSource: self.paywallSource,
+                                            paywallType: self.paywallType,
                                        eventsType: .paywall_closed)
             }
 
@@ -726,6 +735,7 @@ extension IAPManager {
     ///   - buyHandle: 点击paywall进行购买操作的callback
     public func purchase(designId: String,
                          paywallSource: PaywallSource,
+                         paywallType: PaywallType,
                          productID: String,
                          buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil) {
         guard Purchases.isConfigured else {
@@ -737,6 +747,7 @@ extension IAPManager {
         self.sendPaywallTrigerEvent(designId: designId,
                                     productIDs: [productID],
                                     paywallSource: paywallSource,
+                                    paywallType: paywallType,
                                     eventsType: .purchase_continued)
         
         RCManager.shared.purchases(productID: productID) { [weak self] result in
@@ -748,12 +759,14 @@ extension IAPManager {
                 self.sendPaywallTrigerEvent(designId: designId,
                                             productIDs: [productID],
                                             paywallSource: paywallSource,
+                                            paywallType: paywallType,
                                             eventsType: .purchase_completed)
 
                 if self.isTrialStarted {
                     self.sendPaywallTrigerEvent(designId: designId,
                                                 productIDs: [productID],
                                                 paywallSource: paywallSource,
+                                                paywallType: paywallType,
                                                 eventsType: .trial_started)
                 }
             }

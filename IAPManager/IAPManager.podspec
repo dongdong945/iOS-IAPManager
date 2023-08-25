@@ -52,7 +52,7 @@ TODO: A IapManager component for internal use.
   s.default_subspec = 'all'
   s.static_framework = true
   s.dependency 'RC', '10.0.14'
-  s.dependency 'FIREvents', '~> 6.1.0'
+  s.dependency 'FIREvents', '~> 6.1.2'
   
   # s.resource_bundles = {
   #   'IAPManager' => ['IAPManager/Assets/*.png']

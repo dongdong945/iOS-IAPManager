@@ -62,6 +62,8 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     private var isTrialStarted = false
     /// events paywallSource 参数缓存
     private var paywallSource: PaywallSource?
+    /// events paywallType参数
+    private var paywallType: PaywallType?
     /// events userProperty 参数缓存
     private var userProperty: [String: Any] = [:]
 
@@ -70,10 +72,6 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
 
     ///发送的事件平台
     private(set) var eventsPlatforms: Set<Platform> = []
-    
-    ///发送的事件名字映射
-    private(set) var eventsMapTable: ((_ plat: Platform, _ eventName: String) -> String?)?
-    
     
     public override init() {
         super.init()
@@ -115,11 +113,6 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
         isInitialized = true
         
         enableRevenueCatIDFA()
-    }
-
-    ///发送SDK内置的事件名字映射
-    public func setupEventsMap(map: ((_ plat: Platform, _ eventName: String) -> String?)?) {
-        eventsMapTable = map
     }
     
     ///开启RC的 idfa
@@ -193,6 +186,7 @@ extension IAPManager {
     ///   - buyHandle: 点击paywall进行购买操作的callback
     public func purchase(designId: String,
                          paywallSource: PaywallSource,
+                         paywallType: PaywallType,
                          productID: String,
                          buyHandle: ((_ result: PurchaseResult) -> ())? = nil) {
         guard Purchases.isConfigured else {
@@ -207,16 +201,22 @@ extension IAPManager {
             if result.isBuySucess || result.isActive {
                 guard let self = self else { return }
 
-                self.sendPaywallTrigerEvent(designId: designId,
-                                            productIDs: [productID],
-                                            paywallSource: paywallSource,
-                                            eventsType: .purchase_completed)
+                self.sendPaywallTrigerEvent(
+                    designId: designId,
+                    productIDs: [productID],
+                    paywallSource: paywallSource,
+                    paywallType: paywallType,
+                    eventsType: .purchase_completed
+                )
 
                 if self.isTrialStarted {
-                    self.sendPaywallTrigerEvent(designId: designId,
-                                                productIDs: [productID],
-                                                paywallSource: paywallSource,
-                                                eventsType: .trial_started)
+                    self.sendPaywallTrigerEvent(
+                        designId: designId,
+                        productIDs: [productID],
+                        paywallSource: paywallSource,
+                        paywallType: paywallType,
+                        eventsType: .trial_started
+                    )
                 }
             }
         }

@@ -26,7 +26,7 @@ class ViewController: UIViewController {
 
     @objc func clickTest() {
         
-        IAPManager.shared.popUpRegular(viewController: self, triger: "onboarding.paywall", paywallSource: .onboarding) { err in
+        IAPManager.shared.popUpRegular(viewController: self, triger: "onboarding.paywall", paywallSource: .onboarding, paywallType: .onboarding) { err in
             print(err?.localizedDescription)
         }
         /*
@@ -74,6 +74,6 @@ class ViewController: UIViewController {
 
 extension ViewController: SubscriptionViewEventsProtocol {
     func test() {
-        sendPaywallTrigerEvent(designId: "", productIDs: [], paywallSource: .settings, eventsType: .paywall_closed)
+        sendPaywallTrigerEvent(designId: "", productIDs: [], paywallSource: .settings, paywallType: .standard ,eventsType: .paywall_closed)
     }
 }

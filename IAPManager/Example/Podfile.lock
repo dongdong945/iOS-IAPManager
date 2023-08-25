@@ -75,6 +75,10 @@ PODS:
     - GoogleUtilities/Logger
   - GoogleUtilities/UserDefaults (7.11.5):
     - GoogleUtilities/Logger
+  - IAPManager (11.2.2):
+    - FIREvents (~> 6.1.0)
+    - IAPManager/all (= 11.2.2)
+    - RC (= 10.0.14)
   - IAPManager/all (11.2.2):
     - FIREvents (~> 6.1.0)
     - RC (= 10.0.14)
@@ -95,7 +99,7 @@ PODS:
 DEPENDENCIES:
   - FIREvents/Core (~> 6.1.0)
   - FIREvents/FirebaseAdapter (~> 6.1.0)
-  - IAPManager/all (from `../`)
+  - IAPManager (from `../`)
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
@@ -136,6 +140,6 @@ SPEC CHECKSUMS:
   SuperPaywall: a3d6b25f460f6c73a17d2aa36648dbcd9e524beb
   SuperwallKit: 279f53d91127203bc24613381ea9226242940756
 
-PODFILE CHECKSUM: 8c9e92406e6f621408e382e670be23efd05b3ec4
+PODFILE CHECKSUM: 034faef48484d486637b5df5ae9252130435b0ea
 
 COCOAPODS: 1.12.1

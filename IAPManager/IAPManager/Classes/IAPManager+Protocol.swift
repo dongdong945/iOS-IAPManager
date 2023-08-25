@@ -12,26 +12,33 @@ import RevenueCat
 //TODO: - ⚠️注意：该文件为通用文件，考虑到某些项目不使用superwall，因此设计使用superwall的接口都不能写在该文件中。
 
 public protocol SubscriptionViewEventsProtocol {
-    func sendPaywallTrigerEvent(designId: String,
-                                productIDs: [String],
-                                paywallSource: IAPManager.PaywallSource?,
-                                eventsType: FIREvents.IAPManager_Revenue)
+    func sendPaywallTrigerEvent(
+        designId: String,
+        productIDs: [String],
+        paywallSource: IAPManager.PaywallSource?,
+        paywallType: IAPManager.PaywallType?,
+        eventsType: FIREvents.IAPManager_Revenue
+    )
 
     func sendSubscriptionEvent(productID: String, eventsType: FIREvents.IAPManager_Revenue)
 }
 
 extension SubscriptionViewEventsProtocol {
-    public func sendPaywallTrigerEvent(designId: String,
-                                productIDs: [String],
-                                paywallSource: IAPManager.PaywallSource?,
-                                eventsType: FIREvents.IAPManager_Revenue) {
+    public func sendPaywallTrigerEvent(
+        designId: String,
+        productIDs: [String],
+        paywallSource: IAPManager.PaywallSource?,
+        paywallType: IAPManager.PaywallType?,
+        eventsType: FIREvents.IAPManager_Revenue
+    ) {
 
         let products = productIDs.compactMap{ $0.components(separatedBy: ".").last }
 
-        let eventModel = IAPManager.EventRevenueModel(paywallSource: paywallSource,
-                                                      paywallType: paywallSource?.paywallType ?? "",
-                                                      productIDs: products,
-                                                      designId: designId)
+        let eventModel = IAPManager.EventRevenueModel(
+            paywallSource: paywallSource,
+            paywallType: paywallType,
+            productIDs: products,
+            designId: designId)
         let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
         //TODO: 额外事件处理
         FIREvents.sendRevenueEvents(event: eventsType, param: params)
@@ -75,11 +82,11 @@ extension IAPManager {
 extension IAPManager {
     public class EventRevenueModel {
         var paywallSource: IAPManager.PaywallSource?
-        var paywallType = ""
+        var paywallType: IAPManager.PaywallType?
         var productIDs: [String] = []
         var designId = ""
         
-        public init(paywallSource: IAPManager.PaywallSource?, paywallType: String, productIDs: [String], designId: String) {
+        public init(paywallSource: IAPManager.PaywallSource?, paywallType: IAPManager.PaywallType?, productIDs: [String], designId: String) {
             self.paywallSource = paywallSource
             self.paywallType = paywallType
             self.productIDs = productIDs
@@ -124,7 +131,7 @@ extension IAPManager {
         return  "free \(freeSpaceStr)" + " / " + "total \(totalSpaceStr)"
     }
     
-    /// 弹出Superwall的页面类型
+    /// 弹出Superwall的页面来源
     public enum PaywallSource: Equatable {
         case onboarding
         case settings
@@ -163,6 +170,23 @@ extension IAPManager {
         }
     }
     
+    /// 弹出Paywall的页面类型
+    public enum PaywallType: Equatable {
+        case onboarding
+        case dedicate
+        case standard
+        
+        case other(name: String)
+        
+        var type: String {
+            switch self {
+                case .onboarding      : return "onboarding"
+                case .dedicate        : return "dedicated"
+                case .standard        : return "standard"
+                case .other(let name) : return name
+            }
+        }
+    }
     
     ///  获取events的参数
     /// - Parameters:
@@ -179,7 +203,7 @@ extension IAPManager {
         for param in params {
             switch param {
                 case .paywall_source: dict[param.rawValue] = model.paywallSource?.sourceName ?? ""
-                case .paywall_type: dict[param.rawValue] = model.paywallType
+                case .paywall_type: dict[param.rawValue] = model.paywallType?.type ?? ""
                 case .product_id: dict[param.rawValue] = model.productIDs
                 case .design_id: dict[param.rawValue] = model.designId
                 default: break

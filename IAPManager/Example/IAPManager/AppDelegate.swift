@@ -31,22 +31,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         } completion: { err in
             //
         }
+//        IAPManager.shared.enablePassivePaywall { result in
+//
+//        } restoreHandler: { result in
+//
+//        } isSubscribedHandler: {
+//            return false
+//        }
 
-        //使用rc模块
+
+//        //使用rc模块
 //        IAPManager.shared.config { accessConfigDict in
 //            accessConfigDict[.revenueCatIdentify] = "premium_access"
 //            accessConfigDict[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
 //        } completion: { err in
 //            //
 //        }
-
-        IAPManager.shared.enablePassivePaywall { result in
-            
-        } restoreHandler: { result in
-            
-        } isSubscribedHandler: {
-            return false
-        }
 
         return true
     }

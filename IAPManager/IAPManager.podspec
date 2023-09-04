@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
   s.name             = 'IAPManager'
-  s.version          = '11.1.5'
+  s.version          = '11.1.6'
   s.summary          = 'A short description of IAPManager.'
 
 # This description is used to generate tags and improve search results.
@@ -51,7 +51,7 @@ TODO: A IapManager component for internal use.
 
   s.default_subspec = 'all'
   s.static_framework = true
-  s.dependency 'RC', '10.0.14'
+  s.dependency 'RC', '10.0.15'
   s.dependency 'FIREvents', '~> 6.0.1'
   
   # s.resource_bundles = {

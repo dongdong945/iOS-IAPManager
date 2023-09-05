@@ -25,7 +25,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             
             accessConfigDict[.revenueCatIdentify] = "premium_access"
             accessConfigDict[.revenueCatPublicKey] = "appl_xZUmFwKXrdogbmaQkRmZcRcjPtU"
-
+            accessConfigDict[.revenueCatUserID] = "oog_user_5410"
             uiConfigDict[.superWallBgColorKey] = UIColor(white: 0, alpha: 0.5)
             uiConfigDict[.superWallLodingColorKey] = UIColor.lightGray
         } completion: { err in

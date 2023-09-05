@@ -61,6 +61,8 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
         case revenueCatIdentify
         /// RevenueCat控制台配置的publicKey
         case revenueCatPublicKey
+        /// RevenueCat初始化的userID
+        case revenueCatUserID
     }
 
     /// 初始化需要的UI配置
@@ -150,6 +152,7 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
         RCManager.shared.buildConfig { acInfo in
             acInfo.identify = accessConfig[.revenueCatIdentify] ?? ""
             acInfo.publicKey = accessConfig[.revenueCatPublicKey] ?? ""
+            acInfo.userID = accessConfig[.revenueCatUserID]
         } completion: { error in
             completion?(error)
         }

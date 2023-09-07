@@ -21,6 +21,9 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
     //开发时是否关闭断言， 默认不关闭
     public var debugCloseAssert = false
 
+    /// 接收到TrialStarted通知
+    public var trialInfo: SubscriptionTrial?
+    
     public static let shared = IAPManager()
 
     //是否自动续订
@@ -38,12 +41,6 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
         return debugCloseIap ? true : RCManager.shared.isActive
     }
 
-    //是否从试用期转化为正式会员
-    public var isTrialConvert: Bool {
-        return RCManager.shared.isTrialConvert
-    }
-
-
     /// 初始化需要的配置
     public enum AccessKeys: String {
         ///RevenueCat控制台配置的identify
@@ -57,9 +54,6 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
 
     /// 外部传入的接口，当无法弹出superwall时的预置处理（比如各项目弹出内置paywall单独使用RevenueCat接口完成支付）
     private var errorHandle: ((_ err: Error?) -> Void)?
-
-    /// 是否已经发送TrialStarted通知
-    private var isTrialStarted = false
     /// events paywallSource 参数缓存
     private var paywallSource: PaywallSource?
     /// events userProperty 参数缓存
@@ -190,12 +184,8 @@ extension IAPManager {
                                             productIDs: [productID],
                                             paywallSource: paywallSource,
                                             eventsType: .purchase_completed)
-
-                if self.isTrialStarted {
-                    self.sendPaywallTrigerEvent(designId: designId,
-                                                productIDs: [productID],
-                                                paywallSource: paywallSource,
-                                                eventsType: .trial_started)
+                if let info = self.trialInfo {
+                    self.sendTrialStartedEvent(info, designId: designId, paywallSource: paywallSource, paywallType: paywallSource.paywallType)
                 }
             }
         }
@@ -226,97 +216,6 @@ extension IAPManager {
             params[.space] = getSpace()
             params[.isSubscribe] = lastActiveState
             FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
-        }
-    }
-}
-
-//MARK: -- Parameters
-extension FIREvents {
-    public enum IAPManager_Revenue: String, FIREventSendable {
-        /// A user has activated a free trial subscription
-        case trial_started = "trial_started"
-        /// When a user left the paywall without further payment actions
-        case paywall_closed = "paywall_closed"
-        /// When a user see the paywalls
-        case paywall_viewed = "paywall_viewed"
-        /// When a free-trial subscription is converted to a paid subscription
-        case subscription_converted = "subscription_converted"
-        /// When user renewed purchase
-        case subscription_renewed = "subscription_renewed"
-        /// When user purchase completed
-        case purchase_completed = "purchase_completed"
-
-        public var category: String {
-            return "Revenue"
-        }
-
-        public enum Parameter: String, FIRParameterDataType, CaseIterable {
-            case paywall_source = "paywall_source"
-            case paywall_type = "paywall_type"
-            case product_id = "product_id"
-            case design_id = "design_id"
-            case product_price = "product_price"
-            case launch_type = "launch_type"
-
-            public static let properties: [Self] = Self.allCases
-
-            public static let propertieTypes: [Self: Any.Type] = [
-                .paywall_source: String.self,
-                .design_id: String.self,
-                .paywall_type: String.self,
-                .product_id: String.self,
-                .product_price: Double.self,
-                .launch_type: String.self
-            ]
-        }
-    }
-
-    public enum IAPManager_Custom: String, FIREventSendable {
-        case restoreReceiptKVO = "MissingReceiptFile"
-
-        public var category: String {
-            return "Revenue"
-        }
-
-        public enum Parameter: String, FIRParameterDataType, CaseIterable {
-            case subID = "subID"
-            case device = "device"
-            case space = "space"
-            case isSubscribe = "isSubscribe"
-
-            public static let properties: [Self] = Self.allCases
-
-            public static let propertieTypes: [Self: Any.Type] = [
-                .subID: String.self,
-                .device: String.self,
-                .space: String.self,
-                .isSubscribe: String.self,
-            ]
-        }
-    }
-
-    /// 发送paywall事件
-    public static func sendRevenueEvents(event: FIREvents.IAPManager_Revenue,
-                                         param: [FIREvents.IAPManager_Revenue.Parameter: Any]? = nil) {
-        FIREvents.sendEvents(event: event, param: param)
-//        if event == .paywall_viewed {
-//            UserPropertyManager.shared.onlyAddCount(.total_viewed_paywalls)
-//        }
-    }
-
-    public static func sendCustomEvents(event: FIREvents.IAPManager_Custom,
-                                         param: [FIREvents.IAPManager_Custom.Parameter: Any]? = nil) {
-        FIREvents.sendEvents(event: event, param: param)
-    }
-}
-
-//MARK: -- Noti methods
-extension IAPManager {
-    public func checkTrialStarted(_ notification: NSNotification) {
-        if let dict = notification.userInfo as NSDictionary? {
-            if let productID = dict["product_id"] as? String {
-                isTrialStarted = true
-            }
         }
     }
 }

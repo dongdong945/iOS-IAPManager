@@ -18,8 +18,10 @@ public protocol SubscriptionCommonProtocol {
 
     //开发时是否关闭断言， 默认不关闭
     var debugCloseAssert: Bool { get set }
-
-
+    
+    /// 接收到TrialStarted通知
+    var trialInfo: SubscriptionTrial? { get set }
+    
     //是否自动续订
     var isRenew: Bool { get }
 
@@ -28,11 +30,6 @@ public protocol SubscriptionCommonProtocol {
 
     //是否处于订阅有效期
     var isActive: Bool { get }
-
-    //是否从试用期转化为正式会员
-    var isTrialConvert: Bool { get }
-
-    func checkTrialStarted(_ notification: NSNotification)
 }
 
 //MARK: - 订阅Events相关协议
@@ -240,9 +237,6 @@ extension IAPManager {
     }
 
     //MARK: -- Noti methods
-    @objc func TrialStarted(_ notification: NSNotification) {
-        checkTrialStarted(notification)
-    }
 
     @objc func sendSubscriptionRenewedEvent(_ notification: NSNotification) {
         if let dict = notification.userInfo as NSDictionary? {
@@ -252,12 +246,171 @@ extension IAPManager {
         }
     }
 
-    @objc func sendSubscriptionConvertedEvent(_ notification: NSNotification) {
-        if let dict = notification.userInfo as NSDictionary? {
-            if let productID = dict["product_id"] as? String {
-                sendSubscriptionEvent(productID: productID, eventsType: .subscription_converted)
-            }
+}
+//MARK: -- Parameters
+extension FIREvents {
+    public enum IAPManager_Revenue: String, FIREventSendable {
+        /// A user has activated a free trial subscription
+        case trial_started = "trial_started"
+        /// When a user left the paywall without further payment actions
+        case paywall_closed = "paywall_closed"
+        /// When a user see the paywalls
+        case paywall_viewed = "paywall_viewed"
+        /// When a free-trial subscription is converted to a paid subscription
+        case subscription_converted = "subscription_converted"
+        /// When user renewed purchase
+        case subscription_renewed = "subscription_renewed"
+        /// When user purchase completed
+        case purchase_completed = "purchase_completed"
+        /// When user start purchase
+        case purchase_continued = "purchase_continued"
+        
+        public var category: String {
+            return "Revenue"
         }
+
+        public enum Parameter: String, FIRParameterDataType, CaseIterable {
+            case paywall_source = "paywall_source"
+            case paywall_type = "paywall_type"
+            case product_id = "product_id"
+            case design_id = "design_id"
+            case product_price = "product_price"
+            case launch_type = "launch_type"
+
+            case activated_time = "activated_time"
+            case expired_time   = "expired_time"
+            case transaction_id = "transaction_id"
+            case sub_id         = "sub_id"
+            
+            public static let properties: [Self] = Self.allCases
+
+            public static let propertieTypes: [Self: Any.Type] = [
+                .paywall_source: String.self,
+                .design_id: String.self,
+                .paywall_type: String.self,
+                .product_id: String.self,
+                .product_price: Double.self,
+                .launch_type: String.self,
+                .activated_time: String.self,
+                .expired_time: String.self,
+                .transaction_id: String.self,
+                .sub_id: String.self
+            ]
+        }
+    }
+
+    public enum IAPManager_Custom: String, FIREventSendable {
+        case restoreReceiptKVO = "MissingReceiptFile"
+
+        public var category: String {
+            return "Revenue"
+        }
+
+        public enum Parameter: String, FIRParameterDataType, CaseIterable {
+            case subID = "subID"
+            case device = "device"
+            case space = "space"
+            case isSubscribe = "isSubscribe"
+            case error = "error"
+            case code = "code"
+            public static let properties: [Self] = Self.allCases
+
+            public static let propertieTypes: [Self: Any.Type] = [
+                .subID: String.self,
+                .device: String.self,
+                .space: String.self,
+                .isSubscribe: Bool.self,
+                .error: String.self,
+                .code: Int.self
+            ]
+        }
+    }
+
+    /// 发送paywall事件
+    public static func sendRevenueEvents(event: FIREvents.IAPManager_Revenue,
+                                         param: [FIREvents.IAPManager_Revenue.Parameter: Any]? = nil) {
+        FIREvents.sendEvents(event: event, param: param)
+    }
+
+    public static func sendCustomEvents(event: FIREvents.IAPManager_Custom,
+                                         param: [FIREvents.IAPManager_Custom.Parameter: Any]? = nil) {
+        FIREvents.sendEvents(event: event, param: param)
+    }
+}
+
+//MARK: - trail convert
+public struct SubscriptionTrial {
+    fileprivate let product_id     : String
+    fileprivate let activated_time : String
+    fileprivate let expired_time   : String
+    fileprivate let transaction_id : String
+    fileprivate let sub_id         : String
+    
+    init?(noti: Notification) {
+        guard let info = noti.userInfo,
+              let p1 = info["product_id"] as? String,
+              let p2 = info["activated_time"] as? String,
+              let p3 = info["expired_time"] as? String,
+              let p4 = info["transaction_id"] as? String,
+              let p5 = info["sub_id"] as? String else {
+            return nil
+        }
+        product_id     = p1
+        activated_time = p2
+        expired_time   = p3
+        transaction_id = p4
+        sub_id         = p5
+    }
+    
+    func appendTrail(param: IAPManager.EventRevenueModel) -> [String: Any] {
+        var dict = IAPManager.getRevenueEvent(model: param)
+        dict["activated_time"] = activated_time
+        dict["expired_time"] = expired_time
+        dict["transaction_id"] = transaction_id
+        dict["sub_id"] = sub_id
+        return dict
+    }
+}
+
+extension IAPManager {
+    
+    @objc func TrialStarted(_ notification: Notification) {
+        trialInfo = .init(noti: notification)
+    }
+    
+    @objc func sendSubscriptionConvertedEvent(_ notification: Notification) {
+        if let dict = notification.userInfo,
+           let productID = dict["product_id"] as? String,
+           let sub_id = dict["sub_id"] as? String {
+            sendTrialConvertEvent(product_id: productID, sub_id: sub_id)
+        }
+    }
+    
+    /// 发送trialStarted事件
+    func sendTrialStartedEvent(
+        _ param: SubscriptionTrial,
+        designId: String,
+        paywallSource: IAPManager.PaywallSource?,
+        paywallType: String) {
+            let eventModel = IAPManager.EventRevenueModel(
+                paywallSource: paywallSource,
+                paywallType: paywallType,
+                productID: param.product_id,
+                designId: designId
+            )
+            let dict = param.appendTrail(param: eventModel).revenueEventParams
+            FIREvents.sendRevenueEvents(event: .trial_started, param: dict)
+            self.trialInfo = nil
+    }
+    /// 发送trialConvert事件
+    func sendTrialConvertEvent(product_id: String, sub_id: String) {
+        guard let pid = product_id.components(separatedBy: ".").last else {
+            return
+        }
+        FIREvents.sendRevenueEvents(event: .subscription_converted, param: [
+            .product_id: pid,
+            .sub_id: sub_id
+        ])
     }
 }
 

@@ -11,6 +11,28 @@ import RC
 import RevenueCat
 //TODO: - ⚠️注意：该文件为通用文件，考虑到某些项目不使用superwall，因此设计使用superwall的接口都不能写在该文件中。
 
+//MARK: - 订阅通用协议
+public protocol SubscriptionCommonProtocol {
+    //开发时是否直接设置为会员，默认非会员
+    var debugCloseIap: Bool { get set }
+
+    //开发时是否关闭断言， 默认不关闭
+    var debugCloseAssert: Bool { get set }
+    
+    /// 接收到TrialStarted通知
+    var trialInfo: SubscriptionTrial? { get set }
+    
+    //是否自动续订
+    var isRenew: Bool { get }
+
+    //是否处于订阅试用期
+    var isTrial: Bool { get }
+
+    //是否处于订阅有效期
+    var isActive: Bool { get }
+}
+
+//MARK: - 订阅Events相关协议
 public protocol SubscriptionViewEventsProtocol {
     func sendPaywallTrigerEvent(
         designId: String,
@@ -75,6 +97,113 @@ extension IAPManager {
     /// - Returns: 获取的Product
     public func getProduct(productID: String) -> RevenueCat.StoreProduct? {
         return RCManager.shared.getProduct(productID: productID)
+    }
+
+    ///  获取产品信息
+    /// - Parameters:
+    ///   - offeringID: 外界传递的offeringID
+    ///   - completion: 获取的Products callback
+    public func getProducts(offeringID: String, completion: RCProductsBlock?) {
+        RCManager.shared.getProducts(withOfferingID: offeringID, completion: completion)
+    }
+
+    //MARK: -- Noti methods
+
+    @objc func sendSubscriptionRenewedEvent(_ notification: NSNotification) {
+        if let dict = notification.userInfo as NSDictionary? {
+            if let productID = dict["product_id"] as? String {
+                sendSubscriptionEvent(productID: productID, eventsType: .subscription_renewed)
+            }
+        }
+    }
+
+}
+
+//MARK: - trail convert
+public struct SubscriptionTrial {
+    fileprivate let product_id     : String
+    fileprivate let activated_time : String
+    fileprivate let expired_time   : String
+    fileprivate let transaction_id : String
+    fileprivate let sub_id         : String
+    
+    init?(noti: Notification) {
+        guard let info = noti.userInfo,
+              let p1 = info["product_id"] as? String,
+              let p2 = info["activated_time"] as? String,
+              let p3 = info["expired_time"] as? String,
+              let p4 = info["transaction_id"] as? String,
+              let p5 = info["sub_id"] as? String else {
+            return nil
+        }
+        product_id     = p1
+        activated_time = p2
+        expired_time   = p3
+        transaction_id = p4
+        sub_id         = p5
+    }
+    
+    func appendTrail(param: IAPManager.EventRevenueModel) -> [String: Any] {
+        var dict = IAPManager.getRevenueEvent(model: param)
+        dict["activated_time"] = activated_time
+        dict["expired_time"] = expired_time
+        dict["transaction_id"] = transaction_id
+        dict["sub_id"] = sub_id
+        return dict
+    }
+}
+
+extension IAPManager {
+    
+    @objc func TrialStarted(_ notification: Notification) {
+        trialInfo = .init(noti: notification)
+    }
+    
+    @objc func sendSubscriptionConvertedEvent(_ notification: Notification) {
+        if let dict = notification.userInfo,
+           let productID = dict["product_id"] as? String,
+           let sub_id = dict["sub_id"] as? String {
+            sendTrialConvertEvent(product_id: productID, sub_id: sub_id)
+        }
+    }
+    
+    /// 发送trialStarted事件
+    func sendTrialStartedEvent(
+        _ param: SubscriptionTrial,
+        designId: String,
+        paywallSource: IAPManager.PaywallSource?,
+        paywallType: IAPManager.PaywallType?) {
+            let eventModel = IAPManager.EventRevenueModel(
+                paywallSource: paywallSource,
+                paywallType: paywallType,
+                productIDs: [param.product_id],
+                designId: designId
+            )
+            let dict = param.appendTrail(param: eventModel).revenueEventParams
+            FIREvents.sendRevenueEvents(event: .trial_started, param: dict)
+            self.trialInfo = nil
+    }
+    /// 发送trialConvert事件
+    func sendTrialConvertEvent(product_id: String, sub_id: String) {
+        guard let pid = product_id.components(separatedBy: ".").last else {
+            return
+        }
+        FIREvents.sendRevenueEvents(event: .subscription_converted, param: [
+            .product_id: pid,
+            .sub_id: sub_id
+        ])
+    }
+}
+
+extension Dictionary where Key == String {
+    var revenueEventParams: [FIREvents.IAPManager_Revenue.Parameter: Any] {
+        var res = [FIREvents.IAPManager_Revenue.Parameter: Any]()
+        self.forEach { (k, v) in
+            if let key = FIREvents.IAPManager_Revenue.Parameter(rawValue: k) {
+                res[key] = v
+            }
+        }
+        return res
     }
 }
 
@@ -302,13 +431,22 @@ extension FIREvents {
             case product_id = "product_id"
             case design_id = "design_id"
 
+            case activated_time = "activated_time"
+            case expired_time   = "expired_time"
+            case transaction_id = "transaction_id"
+            case sub_id         = "sub_id"
+            
             public static let properties: [Self] = Self.allCases
 
             public static let propertieTypes: [Self: Any.Type] = [
                 .paywall_source: String.self,
                 .design_id: String.self,
                 .paywall_type: String.self,
-                .product_id: [String].self
+                .product_id: [String].self,
+                .activated_time: String.self,
+                .expired_time: String.self,
+                .transaction_id: String.self,
+                .sub_id: String.self
             ]
         }
     }

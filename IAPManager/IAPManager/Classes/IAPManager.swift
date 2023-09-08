@@ -15,8 +15,8 @@ import RevenueCat
 import AppTrackingTransparency
 import AdSupport
 import SuperwallKit
-public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
-    
+public final class IAPManager: NSObject, SubscriptionCommonProtocol, SubscriptionViewEventsProtocol {
+
     public typealias RCPurchaseResult = RC.PurchaseResult
 
     //开发时是否直接设置为会员，默认非会员
@@ -28,6 +28,9 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     //不管是否已经订阅，是否每次调用接口都尝试弹出paywall，默认已订阅就不再弹出
     public var forcePopUp = false
 
+    /// 接收到TrialStarted通知
+    public var trialInfo: SubscriptionTrial?
+        
     public static let shared = IAPManager()
 
     //是否自动续订
@@ -43,11 +46,6 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     //是否处于订阅有效期
     public var isActive: Bool {
         return debugCloseIap ? true : RCManager.shared.isActive
-    }
-
-    //是否从试用期转化为正式会员
-    public var isTrialConvert: Bool {
-        return RCManager.shared.isTrialConvert
     }
 
 
@@ -91,9 +89,6 @@ public final class IAPManager: NSObject, SubscriptionViewEventsProtocol {
     /// 初始化的superwall UI配置
     private var uiConfig: [UIConfigKeys: Any] = [:]
 
-
-    /// 是否已经发送TrialStarted通知
-    private var isTrialStarted = false
     /// events paywallSource 参数缓存
     private var paywallSource: PaywallSource?
     /// events paywallType 参数
@@ -358,14 +353,8 @@ extension IAPManager {
                         paywallType: nil,
                         eventsType: .purchase_completed
                     )
-                    if self.isTrialStarted {
-                        self.sendPaywallTrigerEvent(
-                            designId: superWallName,
-                            productIDs: [buyProduct.productIdentifier],
-                            paywallSource: nil,
-                            paywallType: nil,
-                            eventsType: .trial_started
-                        )
+                    if let info = self.trialInfo {
+                        self.sendTrialStartedEvent(info, designId: superWallName, paywallSource: nil, paywallType: nil)
                     }
                 }
             }
@@ -559,12 +548,8 @@ extension IAPManager {
                                                                     paywallSource: self.paywallSource,
                                                                     paywallType: self.paywallType,
                                                                     eventsType: .purchase_completed)
-                                        if self.isTrialStarted {
-                                            self.sendPaywallTrigerEvent(designId: superWall.name,
-                                                                        productIDs: [buyProduct.productIdentifier],
-                                                                        paywallSource: self.paywallSource,
-                                                                        paywallType: self.paywallType,
-                                                                        eventsType: .trial_started)
+                                        if let info = self.trialInfo {
+                                            self.sendTrialStartedEvent(info, designId: superWall.name, paywallSource: self.paywallSource, paywallType: self.paywallType)
                                         }
                                     }
                                 }
@@ -722,16 +707,6 @@ extension IAPManager {
 
 //MARK: - Only RevenueCat
 extension IAPManager {
-
-    ///  获取产品信息
-    /// - Parameters:
-    ///   - offeringID: 外界传递的offeringID
-    ///   - completion: 获取的Products callback
-    public func getProducts(offeringID: String,
-                            completion: ((_ products: [RevenueCat.StoreProduct], _ error: PublicError?) -> Void)?) {
-        RCManager.shared.getProducts(withOfferingID: offeringID, completion: completion)
-    }
-
     /// 执行购买
     /// - Parameters:
     ///   - productID: 购买所需Product ID
@@ -764,13 +739,8 @@ extension IAPManager {
                                             paywallSource: paywallSource,
                                             paywallType: paywallType,
                                             eventsType: .purchase_completed)
-
-                if self.isTrialStarted {
-                    self.sendPaywallTrigerEvent(designId: designId,
-                                                productIDs: [productID],
-                                                paywallSource: paywallSource,
-                                                paywallType: paywallType,
-                                                eventsType: .trial_started)
+                if let info = self.trialInfo {
+                    self.sendTrialStartedEvent(info, designId: designId, paywallSource: paywallSource, paywallType: paywallType)
                 }
             }
         }
@@ -800,45 +770,6 @@ extension IAPManager {
                 params[.error] = error.localizedDescription
                 params[.code] = error.code
                 FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
-            }
-        }
-    }
-}
-
-extension Dictionary where Key == String {
-    var revenueEventParams: [FIREvents.IAPManager_Revenue.Parameter: Any] {
-        var res = [FIREvents.IAPManager_Revenue.Parameter: Any]()
-        self.forEach { (k, v) in
-            if let key = FIREvents.IAPManager_Revenue.Parameter(rawValue: k) {
-                res[key] = v
-            }
-        }
-        return res
-    }
-}
-
-//MARK: -- Noti methods
-extension IAPManager {
-    @objc func TrialStarted(_ notification: NSNotification) {
-        if let dict = notification.userInfo as NSDictionary? {
-            if let productID = dict["product_id"] as? String {
-                isTrialStarted = true
-            }
-        }
-    }
-
-    @objc func sendSubscriptionRenewedEvent(_ notification: NSNotification) {
-        if let dict = notification.userInfo as NSDictionary? {
-            if let productID = dict["product_id"] as? String {
-                sendSubscriptionEvent(productID: productID, eventsType: .subscription_renewed)
-            }
-        }
-    }
-
-    @objc func sendSubscriptionConvertedEvent(_ notification: NSNotification) {
-        if let dict = notification.userInfo as NSDictionary? {
-            if let productID = dict["product_id"] as? String {
-                sendSubscriptionEvent(productID: productID, eventsType: .subscription_converted)
             }
         }
     }

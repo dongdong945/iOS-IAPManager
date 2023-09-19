@@ -181,6 +181,9 @@ extension IAPManager {
             )
             let dict = param.appendTrail(param: eventModel).revenueEventParams
             FIREvents.sendRevenueEvents(event: .trial_started, param: dict)
+            if paywallSource == .onboarding {
+                FIREvents.sendRevenueEvents(event: .ob_paywall_trialed, param: dict)
+            }
             self.trialInfo = nil
     }
     /// 发送trialConvert事件

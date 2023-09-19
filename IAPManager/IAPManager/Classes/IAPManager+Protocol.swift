@@ -192,7 +192,7 @@ extension IAPManager {
             return
         }
         FIREvents.sendRevenueEvents(event: .subscription_converted, param: [
-            .product_id: pid,
+            .product_id: [pid],
             .sub_id: sub_id
         ])
     }

@@ -485,7 +485,15 @@ extension FIREvents {
     /// 发送paywall事件
     public static func sendRevenueEvents(event: FIREvents.IAPManager_Revenue,
                                          param: [FIREvents.IAPManager_Revenue.Parameter: Any]? = nil) {
-        FIREvents.sendEvents(event: event, param: param)
+        var dict = param
+        switch event {
+            case .ob_paywall_viewed, .ob_paywall_trialed, .ob_paywall_continued, .ob_paywall_purchased:
+                dict?.removeValue(forKey: .paywall_source)
+                dict?.removeValue(forKey: .paywall_type)
+            default:
+                break
+        }
+        FIREvents.sendEvents(event: event, param: dict)
 //        if event == .paywall_viewed {
 //            UserPropertyManager.shared.onlyAddCount(.total_viewed_paywalls)
 //        }

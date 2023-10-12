@@ -1,6 +1,6 @@
 PODS:
-  - FirebaseAnalytics (10.14.0):
-    - FirebaseAnalytics/AdIdSupport (= 10.14.0)
+  - FirebaseAnalytics (10.16.0):
+    - FirebaseAnalytics/AdIdSupport (= 10.16.0)
     - FirebaseCore (~> 10.0)
     - FirebaseInstallations (~> 10.0)
     - GoogleUtilities/AppDelegateSwizzler (~> 7.11)
@@ -8,49 +8,49 @@ PODS:
     - GoogleUtilities/Network (~> 7.11)
     - "GoogleUtilities/NSData+zlib (~> 7.11)"
     - nanopb (< 2.30910.0, >= 2.30908.0)
-  - FirebaseAnalytics/AdIdSupport (10.14.0):
+  - FirebaseAnalytics/AdIdSupport (10.16.0):
     - FirebaseCore (~> 10.0)
     - FirebaseInstallations (~> 10.0)
-    - GoogleAppMeasurement (= 10.14.0)
+    - GoogleAppMeasurement (= 10.16.0)
     - GoogleUtilities/AppDelegateSwizzler (~> 7.11)
     - GoogleUtilities/MethodSwizzler (~> 7.11)
     - GoogleUtilities/Network (~> 7.11)
     - "GoogleUtilities/NSData+zlib (~> 7.11)"
     - nanopb (< 2.30910.0, >= 2.30908.0)
-  - FirebaseAnalyticsSwift (10.14.0):
+  - FirebaseAnalyticsSwift (10.16.0):
     - FirebaseAnalytics (~> 10.0)
-  - FirebaseCore (10.14.0):
+  - FirebaseCore (10.16.0):
     - FirebaseCoreInternal (~> 10.0)
     - GoogleUtilities/Environment (~> 7.8)
     - GoogleUtilities/Logger (~> 7.8)
-  - FirebaseCoreInternal (10.14.0):
+  - FirebaseCoreInternal (10.16.0):
     - "GoogleUtilities/NSData+zlib (~> 7.8)"
-  - FirebaseInstallations (10.14.0):
+  - FirebaseInstallations (10.16.0):
     - FirebaseCore (~> 10.0)
     - GoogleUtilities/Environment (~> 7.8)
     - GoogleUtilities/UserDefaults (~> 7.8)
     - PromisesObjC (~> 2.1)
-  - FIREvents (6.1.4):
-    - FIREvents/Core (= 6.1.4)
-  - FIREvents/Core (6.1.4)
-  - FIREvents/FirebaseAdapter (6.1.4):
+  - FIREvents (6.2.0):
+    - FIREvents/Core (= 6.2.0)
+  - FIREvents/Core (6.2.0)
+  - FIREvents/FirebaseAdapter (6.2.0):
     - FirebaseAnalyticsSwift (>= 9.0.0)
     - FIREvents/Core
-  - GoogleAppMeasurement (10.14.0):
-    - GoogleAppMeasurement/AdIdSupport (= 10.14.0)
+  - GoogleAppMeasurement (10.16.0):
+    - GoogleAppMeasurement/AdIdSupport (= 10.16.0)
     - GoogleUtilities/AppDelegateSwizzler (~> 7.11)
     - GoogleUtilities/MethodSwizzler (~> 7.11)
     - GoogleUtilities/Network (~> 7.11)
     - "GoogleUtilities/NSData+zlib (~> 7.11)"
     - nanopb (< 2.30910.0, >= 2.30908.0)
-  - GoogleAppMeasurement/AdIdSupport (10.14.0):
-    - GoogleAppMeasurement/WithoutAdIdSupport (= 10.14.0)
+  - GoogleAppMeasurement/AdIdSupport (10.16.0):
+    - GoogleAppMeasurement/WithoutAdIdSupport (= 10.16.0)
     - GoogleUtilities/AppDelegateSwizzler (~> 7.11)
     - GoogleUtilities/MethodSwizzler (~> 7.11)
     - GoogleUtilities/Network (~> 7.11)
     - "GoogleUtilities/NSData+zlib (~> 7.11)"
     - nanopb (< 2.30910.0, >= 2.30908.0)
-  - GoogleAppMeasurement/WithoutAdIdSupport (10.14.0):
+  - GoogleAppMeasurement/WithoutAdIdSupport (10.16.0):
     - GoogleUtilities/AppDelegateSwizzler (~> 7.11)
     - GoogleUtilities/MethodSwizzler (~> 7.11)
     - GoogleUtilities/Network (~> 7.11)
@@ -75,8 +75,8 @@ PODS:
     - GoogleUtilities/Logger
   - GoogleUtilities/UserDefaults (7.11.5):
     - GoogleUtilities/Logger
-  - IAPManager/all (11.2.4):
-    - FIREvents (~> 6.1.3)
+  - IAPManager/all (11.2.8):
+    - FIREvents (>= 6.2.0)
     - RC (~> 10.0.17)
     - SuperPaywall (~> 8.1.3)
   - nanopb (2.30909.0):
@@ -93,8 +93,8 @@ PODS:
   - SuperwallKit (3.3.2)
 
 DEPENDENCIES:
-  - FIREvents/Core (~> 6.1.0)
-  - FIREvents/FirebaseAdapter (~> 6.1.0)
+  - FIREvents/Core (>= 6.1.7)
+  - FIREvents/FirebaseAdapter (>= 6.1.7)
   - IAPManager/all (from `../`)
 
 SPEC REPOS:
@@ -120,15 +120,15 @@ EXTERNAL SOURCES:
     :path: "../"
 
 SPEC CHECKSUMS:
-  FirebaseAnalytics: 5c6d58814afa4db82cf7fdbc02b0b0e2fa3d43ff
-  FirebaseAnalyticsSwift: 8e01559330766777f4f16f523dd45fa0d126da51
-  FirebaseCore: 6fc17ac9f03509d51c131298aacb3ee5698b4f02
-  FirebaseCoreInternal: d558159ee6cc4b823c2296ecc193de9f6d9a5bb3
-  FirebaseInstallations: f672b1eda64e6381c21d424a2f680a943fd83f3b
-  FIREvents: 6754c4dbe446e60e708066061569998166b64799
-  GoogleAppMeasurement: 7fee012a868315d418f365fbc8d394d8e020e749
+  FirebaseAnalytics: 7b41efc4eba5ff841cc94d5994b5f339361258f4
+  FirebaseAnalyticsSwift: 173fc15f6e4a80d4eaff9a2f68281db537ec54e5
+  FirebaseCore: 65a801af84cca84361ef9eac3fd868656968a53b
+  FirebaseCoreInternal: 26233f705cc4531236818a07ac84d20c333e505a
+  FirebaseInstallations: b822f91a61f7d1ba763e5ccc9d4f2e6f2ed3b3ee
+  FIREvents: c4fa63bd67a35fcde2572f8d778eca8fcaf90eb4
+  GoogleAppMeasurement: 079d7632810e9d9704a99932547ba1554acc4342
   GoogleUtilities: 13e2c67ede716b8741c7989e26893d151b2b2084
-  IAPManager: e2ea205949ddb4b0ace025e3537de8500e96ab33
+  IAPManager: 3d9ee1e2bb3e1f7a6877f1b895f9241da21c0990
   nanopb: b552cce312b6c8484180ef47159bc0f65a1f0431
   PromisesObjC: c50d2056b5253dadbd6c2bea79b0674bd5a52fa4
   RC: e0c5f7bb2451a70cae16dc55d99dfe9111f621f4
@@ -136,6 +136,6 @@ SPEC CHECKSUMS:
   SuperPaywall: 1012bb6b777637baa8e6139235ad11efb27d9ace
   SuperwallKit: f1a3eb6901cd3863e4497cb1b5d3b965cffbea4c
 
-PODFILE CHECKSUM: 8c9e92406e6f621408e382e670be23efd05b3ec4
+PODFILE CHECKSUM: 73825b4ae77c9b83823a4b5dfeddfc73bfe2acf3
 
-COCOAPODS: 1.12.1
+COCOAPODS: 1.13.0

@@ -31,6 +31,6 @@ target 'IAPManager_Example' do
   
   pod 'IAPManager/all', :path => '../'
 
-  pod 'FIREvents', '~> 6.1.0', :subspecs => ["Core", "FirebaseAdapter"]
+  pod 'FIREvents', '>= 6.1.7', :subspecs => ["Core", "FirebaseAdapter"]
 
 end

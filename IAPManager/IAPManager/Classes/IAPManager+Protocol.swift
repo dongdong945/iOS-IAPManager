@@ -441,7 +441,7 @@ extension FIREvents {
             
             public static let properties: [Self] = Self.allCases
 
-            public static let propertieTypes: [Self: Any.Type] = [
+            public static let propertiesTypes: [Self: Any.Type] = [
                 .paywall_source: String.self,
                 .design_id: String.self,
                 .paywall_type: String.self,
@@ -474,7 +474,7 @@ extension FIREvents {
             case code = "code"
             public static let properties: [Self] = Self.allCases
 
-            public static let propertieTypes: [Self: Any.Type] = [
+            public static let propertiesTypes: [Self: Any.Type] = [
                 .subID: String.self,
                 .device: String.self,
                 .space: String.self,

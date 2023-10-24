@@ -63,6 +63,10 @@ class ViewController: UIViewController {
         // Do any additional setup after loading the view, typically from a nib.
 
         self.view.addSubview(testBtn)
+        
+        IAPManager.shared.trackSuperwallEvents { name, param in
+            print("\(name): \(param.description)")
+        }
     }
 
     override func didReceiveMemoryWarning() {

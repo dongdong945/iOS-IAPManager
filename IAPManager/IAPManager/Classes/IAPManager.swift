@@ -392,6 +392,15 @@ extension IAPManager {
     }
 }
 
+extension IAPManager {
+    
+    /// 追踪Superwall的事件
+    /// - Parameter eventsHandler: 事件处理回调（事件名字， 事件参数）
+    public func trackSuperwallEvents(eventsHandler: ((_ name: String, _ param: [String: Any]) -> Void)?) {
+        SuperPaywall.trackEvents(handler: eventsHandler)
+    }
+}
+
 //MARK: - SuperWall + RevenueCat
 extension IAPManager {
 

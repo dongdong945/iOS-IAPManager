@@ -641,7 +641,7 @@ extension IAPManager {
         superWall?.hide{ [weak self] paywall, force in
             guard let self = self else { return }
 
-            if let superWall = paywall {
+            if let superWall = paywall, force {
                 self.sendPaywallTrigerEvent(designId: superWall.name,
                                        productIDs: superWall.products,
                                        paywallSource: self.paywallSource,

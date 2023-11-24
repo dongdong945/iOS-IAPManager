@@ -22,7 +22,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         IAPManager.shared.config { accessConfigDict, uiConfigDict in
             accessConfigDict[.superWallkey] = "pk_5366e1df4fc4c433af6f715ac2b014826689ce9dc58f5410"
             accessConfigDict[.superWallDataCollectionEnable] = "false"
-            
+            accessConfigDict[.superWallLocaleIdentifier] = "es"
             accessConfigDict[.revenueCatIdentify] = "premium_access"
             accessConfigDict[.revenueCatPublicKey] = "appl_xZUmFwKXrdogbmaQkRmZcRcjPtU"
             accessConfigDict[.revenueCatUserID] = "oog_user_5410"

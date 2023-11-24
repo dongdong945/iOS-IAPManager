@@ -55,6 +55,8 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
         case superWallkey
         /// superwall数据收集是否开启，开发测试环境最好禁用
         case superWallDataCollectionEnable
+        /// superwall语言环境 比如`en_GB`...
+        case superWallLocaleIdentifier
         ///RevenueCat控制台配置的identify
         case revenueCatIdentify
         /// RevenueCat控制台配置的publicKey
@@ -140,7 +142,8 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
         }
         SuperPaywall.configAPI(
             key: accessConfig[.superWallkey] ?? "",
-            dataCollectionEnabled: collectionEnable
+            dataCollectionEnabled: collectionEnable,
+            language: accessConfig[.superWallLocaleIdentifier]
         )
 
         RCManager.shared.isSandbox = isSandboxEnv
@@ -216,6 +219,7 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
         triger: String,
         paywallSource: PaywallSource,
         paywallType: PaywallType,
+        adaptedJSString: String? = nil,
         userProperty: [String: Any] = [:],
         errorHandle: @escaping ((_ err: Error?) -> Void),
         customHandle: ((_ eventsName: String?) -> Void)? = nil,
@@ -232,7 +236,8 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
                      triger: triger,
                      paywallSource: paywallSource,
                      paywallType: paywallType,
-                     userProperty: userProperty)?
+                     userProperty: userProperty,
+                     adaptedJSString: adaptedJSString)?
         .configPaywallUI()?
         .checkSubscriptionState()?
         .purchase(buyHandle: buyHandle)?
@@ -415,7 +420,8 @@ extension IAPManager {
                              triger: String,
                              paywallSource: PaywallSource,
                              paywallType: PaywallType,
-                             userProperty: [String: Any]) -> Self? {
+                             userProperty: [String: Any],
+                             adaptedJSString: String?) -> Self? {
         guard debugCloseIap == false else { return nil }
 
         guard checkInitial() else { return nil }
@@ -431,6 +437,9 @@ extension IAPManager {
                                      source: paywallSource.sourceName,
                                      in: viewController,
                                      userProperty: userProperty)
+        if let js = adaptedJSString {
+            superWall?.add(jsVarContent: js)
+        }
         self.paywallSource = paywallSource
         self.paywallType = paywallType
         self.userProperty = userProperty

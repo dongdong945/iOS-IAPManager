@@ -26,8 +26,8 @@ class ViewController: UIViewController {
 
     @objc func clickTest() {
         
-        IAPManager.shared.popUpRegular(viewController: self, triger: "onboarding.paywall", paywallSource: .onboarding, paywallType: .onboarding) { err in
-            print(err?.localizedDescription)
+        IAPManager.shared.popUpRegular(viewController: self, triger: "onboarding.paywall", paywallSource: .onboarding, paywallType: .onboarding, adaptedJSString: "2024-01-01,143lb,130lb") { err in
+            print(err?.localizedDescription ?? "")
         }
         /*
         IAPManager.shared.popUpRegular(viewController: self, triger: "standard.paywall", paywallSource: .onboarding, userProperty: [:]) { err in

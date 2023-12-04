@@ -45,6 +45,8 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
     public enum AccessKeys: String {
         ///RevenueCat控制台配置的identify
         case revenueCatIdentify
+        ///RevenueCat控制台配置的stripe Entitlement identify
+        case revenueCatStripeIdentify
         /// RevenueCat控制台配置的publicKey
         case revenueCatPublicKey
         /// RevenueCat初始化的userID
@@ -99,6 +101,7 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
         RCManager.shared.isSandbox = isSandboxEnv
         RCManager.shared.buildConfig { acInfo in
             acInfo.identify = accessConfig[.revenueCatIdentify] ?? ""
+            acInfo.stripe_identify = accessConfig[.revenueCatStripeIdentify]
             acInfo.publicKey = accessConfig[.revenueCatPublicKey] ?? ""
             acInfo.userID = accessConfig[.revenueCatUserID]
         } completion: { error in

@@ -369,6 +369,17 @@ extension IAPManager {
     }
 }
 
+extension IAPManager {
+    
+    public func login(uid: String, completion: ((Bool) -> Void)?) {
+        RCManager.shared.login(uid: uid, completion: completion)
+    }
+    
+    public func logout(completion: ((Bool) -> Void)?) {
+        RCManager.shared.logout(completion: completion)
+    }
+}
+
 //MARK: -- Parameters
 extension FIREvents {
     public enum IAPManager_Revenue: String, CaseIterable, FIREventSendable {

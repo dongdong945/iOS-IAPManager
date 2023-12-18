@@ -64,7 +64,12 @@ extension SubscriptionViewEventsProtocol {
         let params = IAPManager.getRevenueEvent(model: eventModel).revenueEventParams
         //TODO: 额外事件处理
         FIREvents.sendRevenueEvents(event: eventsType, param: params)
-
+        switch eventsType {
+            case .purchase_completed:
+                FIREvents.setIAPUserProperty(name: .purchase_from, value: paywallSource?.sourceName)
+            default:
+                break
+        }
         if paywallSource == .onboarding {
             switch eventsType {
             case .trial_started:
@@ -181,6 +186,7 @@ extension IAPManager {
             )
             let dict = param.appendTrail(param: eventModel).revenueEventParams
             FIREvents.sendRevenueEvents(event: .trial_started, param: dict)
+            FIREvents.setIAPUserProperty(name: .trial_from, value: paywallSource?.sourceName)
             if paywallSource == .onboarding {
                 FIREvents.sendRevenueEvents(event: .ob_paywall_trialed, param: dict)
             }
@@ -382,6 +388,26 @@ extension IAPManager {
 
 //MARK: -- Parameters
 extension FIREvents {
+    
+    static func setIAPUserProperty(name: FIREvents.IAPManager_CommonProperty, value: Any?) {
+        FIREvents.setUserProperty(name: name, value: value)
+    }
+    
+    public enum IAPManager_CommonProperty: String, FIRUserPropertySendable {
+        
+        public static var propertiesTypes: [FIREvents.IAPManager_CommonProperty : Any.Type] = [
+            .trial_from: String.self,
+            .purchase_from: String.self
+        ]
+        
+        public var platforms: Set<Platform> {
+            return IAPManager.shared.eventsPlatforms
+        }
+        
+        case trial_from
+        case purchase_from
+    }
+    
     public enum IAPManager_Revenue: String, CaseIterable, FIREventSendable {
         
         public static func eventNameMapping(platform: Platform) -> [FIREvents.IAPManager_Revenue : String]? {

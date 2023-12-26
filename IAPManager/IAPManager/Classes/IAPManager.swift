@@ -319,11 +319,14 @@ extension IAPManager {
                 return
             }
             
+            let m_source = self.paywallSource
+            let m_type = self.paywallType
+            
             self.sendPaywallTrigerEvent(
                 designId: SuperPaywall.currentPaywallName ?? "",
                 productIDs: [buyProduct.productIdentifier],
-                paywallSource: self.paywallSource,
-                paywallType: self.paywallType,
+                paywallSource: m_source,
+                paywallType: m_type,
                 eventsType: .purchase_continued
             )
             
@@ -357,12 +360,12 @@ extension IAPManager {
                     self.sendPaywallTrigerEvent(
                         designId: superWallName,
                         productIDs: [buyProduct.productIdentifier],
-                        paywallSource: nil,
-                        paywallType: nil,
+                        paywallSource: m_source,
+                        paywallType: m_type,
                         eventsType: .purchase_completed
                     )
                     if let info = self.trialInfo {
-                        self.sendTrialStartedEvent(info, designId: superWallName, paywallSource: nil, paywallType: nil)
+                        self.sendTrialStartedEvent(info, designId: superWallName, paywallSource: m_source, paywallType: m_type)
                     }
                 }
             }
@@ -396,6 +399,24 @@ extension IAPManager {
             }
         } isSubscribed: {
             return isSubscribedHandler()
+        } show: { paywall in
+            self.sendPaywallTrigerEvent(
+                designId: paywall.name,
+                productIDs: paywall.products,
+                paywallSource: self.paywallSource,
+                paywallType: self.paywallType,
+                eventsType: .paywall_viewed
+            )
+        } hide: { paywall, force in
+            if force {
+                self.sendPaywallTrigerEvent(
+                    designId: paywall.name,
+                    productIDs: paywall.products,
+                    paywallSource: self.paywallSource,
+                    paywallType: self.paywallType,
+                    eventsType: .paywall_closed
+                )
+            }
         }
     }
 }

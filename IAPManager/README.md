@@ -10,6 +10,9 @@
 To run the example project, clone the repo, and run `pod install` from the Example directory first.
 
 ## Change Log
+2024/3/1
+更新11.2.16，更新RC库10.0.25，引入package购买方式。
+
 2023/9/4
 11.1.6
 更新RC库版本10.0.15，优化代码结构，整理通用属性和接口。

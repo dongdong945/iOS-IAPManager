@@ -207,6 +207,49 @@ extension IAPManager {
         }
     }
 
+    /// 执行购买
+    /// - Parameters:
+    ///   - paywallSource: paywall弹出节点
+    ///   - paywallType: paywall类型
+    ///   - package: 购买所需package
+    ///   - buyHandle: 点击paywall进行购买操作的callback
+    public func purchase(designId: String,
+                         paywallSource: PaywallSource,
+                         paywallType: PaywallType,
+                         package: Package,
+                         buyHandle: ((_ result: RC.PurchaseResult) -> ())? = nil) {
+        guard Purchases.isConfigured else {
+            let result = RC.PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+            buyHandle?(result)
+            return
+        }
+
+        let productID = package.storeProduct.productIdentifier
+
+        self.sendPaywallTrigerEvent(designId: designId,
+                                    productIDs: [productID],
+                                    paywallSource: paywallSource,
+                                    paywallType: paywallType,
+                                    eventsType: .purchase_continued)
+
+        RCManager.shared.purchases(package: package) { [weak self] result in
+            buyHandle?(result)
+
+            if result.isBuySucess || result.isActive {
+                guard let self = self else { return }
+
+                self.sendPaywallTrigerEvent(designId: designId,
+                                            productIDs: [productID],
+                                            paywallSource: paywallSource,
+                                            paywallType: paywallType,
+                                            eventsType: .purchase_completed)
+                if let info = self.trialInfo {
+                    self.sendTrialStartedEvent(info, designId: designId, paywallSource: paywallSource, paywallType: paywallType)
+                }
+            }
+        }
+    }
+
     ///  执行恢复购买
     /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
     /// - Returns: IAPManager实例

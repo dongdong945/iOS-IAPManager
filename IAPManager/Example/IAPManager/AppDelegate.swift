@@ -19,34 +19,34 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Override point for customization after application launch.
 
         //使用all模块
-        IAPManager.shared.config { accessConfigDict, uiConfigDict in
-            accessConfigDict[.superWallkey] = "pk_5366e1df4fc4c433af6f715ac2b014826689ce9dc58f5410"
-            accessConfigDict[.superWallDataCollectionEnable] = "false"
-            accessConfigDict[.superWallLocaleIdentifier] = "es"
-            accessConfigDict[.revenueCatIdentify] = "premium_access"
-            accessConfigDict[.revenueCatPublicKey] = "appl_xZUmFwKXrdogbmaQkRmZcRcjPtU"
-            accessConfigDict[.revenueCatUserID] = "oog_user_5410"
-            uiConfigDict[.superWallBgColorKey] = UIColor(white: 0, alpha: 0.5)
-            uiConfigDict[.superWallLodingColorKey] = UIColor.lightGray
-        } completion: { err in
-            //
-        }
-        
-        //使用rc模块
-//        IAPManager.shared.config { accessConfigDict in
+//        IAPManager.shared.config { accessConfigDict, uiConfigDict in
+//            accessConfigDict[.superWallkey] = "pk_5366e1df4fc4c433af6f715ac2b014826689ce9dc58f5410"
+//            accessConfigDict[.superWallDataCollectionEnable] = "false"
+//            accessConfigDict[.superWallLocaleIdentifier] = "es"
 //            accessConfigDict[.revenueCatIdentify] = "premium_access"
-//            accessConfigDict[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
+//            accessConfigDict[.revenueCatPublicKey] = "appl_xZUmFwKXrdogbmaQkRmZcRcjPtU"
+//            accessConfigDict[.revenueCatUserID] = "oog_user_5410"
+//            uiConfigDict[.superWallBgColorKey] = UIColor(white: 0, alpha: 0.5)
+//            uiConfigDict[.superWallLodingColorKey] = UIColor.lightGray
 //        } completion: { err in
 //            //
 //        }
-
-        IAPManager.shared.enablePassivePaywall { result in
-            
-        } restoreHandler: { result in
-            
-        } isSubscribedHandler: {
-            return false
+        
+        //使用rc模块
+        IAPManager.shared.config { accessConfigDict in
+            accessConfigDict[.revenueCatIdentify] = "premium_access"
+            accessConfigDict[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
+        } completion: { err in
+            //
         }
+
+//        IAPManager.shared.enablePassivePaywall { result in
+//            
+//        } restoreHandler: { result in
+//            
+//        } isSubscribedHandler: {
+//            return false
+//        }
 
         return true
     }

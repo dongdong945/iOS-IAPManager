@@ -212,6 +212,15 @@ extension Dictionary where Key == String {
                 res[key] = v
             }
         }
+        ///给空的paywall_source指定默认值
+        if let s = res[.paywall_source] as? String, s.isEmpty {
+            res[.paywall_source] = "app_launch"
+        }
+        ///给空的paywall_type指定默认值
+        if let s = res[.paywall_type] as? String, s.isEmpty {
+            res[.paywall_type] = "standard"
+        }
+        
         return res
     }
 }

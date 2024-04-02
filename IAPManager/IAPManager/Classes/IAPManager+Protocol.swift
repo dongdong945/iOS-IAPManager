@@ -66,7 +66,7 @@ extension SubscriptionViewEventsProtocol {
         FIREvents.sendRevenueEvents(event: eventsType, param: params)
         switch eventsType {
             case .purchase_completed:
-                FIREvents.setIAPUserProperty(name: .purchase_from, value: paywallSource?.sourceName)
+                FIREvents.setIAPUserProperty(name: .purchase_from, value: params[.paywall_source])
             default:
                 break
         }
@@ -186,7 +186,7 @@ extension IAPManager {
             )
             let dict = param.appendTrail(param: eventModel).revenueEventParams
             FIREvents.sendRevenueEvents(event: .trial_started, param: dict)
-            FIREvents.setIAPUserProperty(name: .trial_from, value: paywallSource?.sourceName)
+            FIREvents.setIAPUserProperty(name: .trial_from, value: dict[.paywall_source])
             if paywallSource == .onboarding {
                 FIREvents.sendRevenueEvents(event: .ob_paywall_trialed, param: dict)
             }

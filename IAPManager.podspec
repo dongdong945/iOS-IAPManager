@@ -34,17 +34,17 @@ TODO: A IapManager component for internal use.
 
   s.subspec 'rc' do |rc|
     if ENV['IAPManager_LocalPath'] == 'true'
-      rc.source_files  = 'IAPManager/Classes/RC/**/*', 'IAPManager/Classes/IAPManager+Protocol.swift'
+      rc.source_files  = 'Sources/IAPManager/Classes/RC/**/*', 'Sources/IAPManager/Classes/IAPManager+Protocol.swift'
     else
-      rc.source_files = 'IAPManager/IAPManager/Classes/RC/**/*', 'IAPManager/IAPManager/Classes/IAPManager+Protocol.swift'
+      rc.source_files = 'Sources/IAPManager/Classes/RC/**/*', 'Sources/IAPManager/Classes/IAPManager+Protocol.swift'
     end
   end
 
   s.subspec 'all' do | all |
     if ENV['IAPManager_LocalPath'] == 'true'
-      all.source_files = 'IAPManager/Classes/*.swift'
+      all.source_files = 'Sources/IAPManager/Classes/*.swift'
     else
-      all.source_files = 'IAPManager/IAPManager/Classes/*.swift'
+      all.source_files = 'Sources/IAPManager/Classes/*.swift'
     end
     all.dependency 'SuperPaywall', '~> 8.2.4'
   end

@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
   s.name             = 'IAPManager'
-  s.version          = '11.2.21'
+  s.version          = '11.2.22'
   s.summary          = 'A short description of IAPManager.'
 
 # This description is used to generate tags and improve search results.

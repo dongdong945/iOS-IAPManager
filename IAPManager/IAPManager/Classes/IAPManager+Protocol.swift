@@ -420,7 +420,7 @@ extension FIREvents {
     public enum IAPManager_Revenue: String, CaseIterable, FIREventSendable {
         
         public static func eventNameMapping(platform: Platform) -> [FIREvents.IAPManager_Revenue : String]? {
-            if platform == .mixPanel {
+            if platform == .mixPanel || platform == .statsig {
                 return [
                     .paywall_viewed: "Paywall Viewed",
                     .trial_started: "Paywall Trialed",

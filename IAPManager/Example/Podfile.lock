@@ -30,11 +30,11 @@ PODS:
     - GoogleUtilities/Environment (~> 7.8)
     - GoogleUtilities/UserDefaults (~> 7.8)
     - PromisesObjC (~> 2.1)
-  - FIREvents (6.2.10):
-    - FIREvents/Core (= 6.2.10)
-  - FIREvents/Core (6.2.10)
-  - FIREvents/FirebaseAdapter (6.2.10):
-    - FirebaseAnalyticsSwift (>= 9.0.0)
+  - FIREvents (6.2.12):
+    - FIREvents/Core (= 6.2.12)
+  - FIREvents/Core (6.2.12)
+  - FIREvents/FirebaseAdapter (6.2.12):
+    - FirebaseAnalyticsSwift
     - FIREvents/Core
   - GoogleAppMeasurement (10.24.0):
     - GoogleAppMeasurement/AdIdSupport (= 10.24.0)
@@ -84,8 +84,8 @@ PODS:
   - GoogleUtilities/UserDefaults (7.13.0):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
-  - IAPManager/rc (11.2.20):
-    - FIREvents (>= 6.2.0)
+  - IAPManager/rc (11.2.23):
+    - FIREvents (>= 6.2.12)
     - RC (~> 10.0.26)
   - nanopb (2.30910.0):
     - nanopb/decode (= 2.30910.0)
@@ -128,10 +128,10 @@ SPEC CHECKSUMS:
   FirebaseCore: 11dc8a16dfb7c5e3c3f45ba0e191a33ac4f50894
   FirebaseCoreInternal: bcb5acffd4ea05e12a783ecf835f2210ce3dc6af
   FirebaseInstallations: 8f581fca6478a50705d2bd2abd66d306e0f5736e
-  FIREvents: 10ba3149d62fb634d3bc230b4e6b0da62719c945
+  FIREvents: c50badd9e22c6937df39db59ada3eca79e937cfe
   GoogleAppMeasurement: f3abf08495ef2cba7829f15318c373b8d9226491
   GoogleUtilities: d053d902a8edaa9904e1bd00c37535385b8ed152
-  IAPManager: adf50a100e12890bb600bb6f8e81e2f78b85fb5f
+  IAPManager: f940bc8a1e034ea58b4193d767978a87f6402086
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RC: 0c8f86e1d9b8e4e363165461c33bc64da55353d0

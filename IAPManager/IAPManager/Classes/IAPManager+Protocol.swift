@@ -420,7 +420,7 @@ extension FIREvents {
     public enum IAPManager_Revenue: String, CaseIterable, FIREventSendable {
         
         public static func eventNameMapping(platform: Platform) -> [FIREvents.IAPManager_Revenue : String]? {
-            if platform == .mixPanel || platform == .statsig {
+            if [Platform.mixPanel, Platform.statsig].contains(platform) {
                 return [
                     .paywall_viewed: "Paywall Viewed",
                     .trial_started: "Paywall Trialed",
@@ -440,8 +440,8 @@ extension FIREvents {
                 // paywall_closed只给Firebase发
                 return IAPManager.shared.eventsPlatforms.intersection([.firebase])
             case .ob_paywall_trialed, .ob_paywall_viewed, .ob_paywall_continued, .ob_paywall_purchased:
-                // ob开头的只给MixPanel发
-                return IAPManager.shared.eventsPlatforms.intersection([.mixPanel])
+                // ob开头的只给 MixPanel 和 Statsig 发
+                return IAPManager.shared.eventsPlatforms.intersection([.mixPanel, .statsig])
             default:
                 return IAPManager.shared.eventsPlatforms
             }

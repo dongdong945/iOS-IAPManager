@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
   s.name             = 'IAPManager'
-  s.version          = '11.2.23'
+  s.version          = '11.2.24'
   s.summary          = 'A short description of IAPManager.'
 
 # This description is used to generate tags and improve search results.
@@ -53,12 +53,4 @@ TODO: A IapManager component for internal use.
   s.static_framework = true
   s.dependency 'RC', '~> 10.0.26'
   s.dependency 'FIREvents', '>= 6.2.12'
-  
-  # s.resource_bundles = {
-  #   'IAPManager' => ['IAPManager/Assets/*.png']
-  # }
-
-  # s.public_header_files = 'Pod/Classes/**/*.h'
-  # s.frameworks = 'UIKit', 'MapKit'
-  # s.dependency 'AFNetworking', '~> 2.3'
 end

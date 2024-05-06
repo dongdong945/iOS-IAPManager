@@ -10,6 +10,13 @@
 To run the example project, clone the repo, and run `pod install` from the Example directory first.
 
 ## Change Log
+11.2.24
+修复 Statsig 平台漏发 OB Paywall 相关事件的 Bug
+
+11.2.23
+接入 Statsig 平台
+
+
 2024/3/1
 更新11.2.16，更新RC库10.0.25，引入package购买方式。
 

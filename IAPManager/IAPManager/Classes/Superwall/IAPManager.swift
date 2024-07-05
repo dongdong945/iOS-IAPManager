@@ -77,12 +77,20 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
     ///发送的事件平台
     private(set) var eventsPlatforms: Set<Platform> = []
     
+    private lazy var purchaseWrapper = purchaseSDK.shared
+    
+    private var purchaseSDK: IAPManagerInterface.Type {
+        return RCManager.self
+    }
+    
     public override init() {
         super.init()
 
-        NotificationCenter.add(self, #selector(TrialStarted), .trialStarted, nil)
-        NotificationCenter.add(self, #selector(sendSubscriptionRenewedEvent), .subscriptionRenewed, nil)
-        NotificationCenter.add(self, #selector(sendSubscriptionConvertedEvent), .subscriptionConverted, nil)
+        let T = purchaseWrapper.iapNotificationType
+        NotificationCenter.add(observer: self, selector: #selector(TrialStarted), noti: T.trialStarted)
+        NotificationCenter.add(observer: self, selector: #selector(sendSubscriptionRenewedEvent), noti: T.subscriptionRenewed)
+        NotificationCenter.add(observer: self, selector: #selector(sendSubscriptionConvertedEvent), noti: T.subscriptionConverted)
+    
     }
 
     /// 优先级最高的基础配置，初始化时必须优先调用
@@ -95,8 +103,7 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
             (_ iapConfig: inout IAPConfigInit) -> Void
         ),
         completion: ((PublicError?) -> Void)? = nil,
-        isSandboxEnv: Bool = false,
-        _ lastSubscribeState: Bool = false
+        lastSubscribeState: Bool = false
     ) {
         eventsPlatforms = platforms
         
@@ -108,7 +115,6 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
             language: iapSDKParams.iapPaywallLocaleIdentifier
         )
 
-        RCManager.shared.isSandbox = isSandboxEnv
         RCManager.shared.buildConfig { acInfo in
             acInfo.publicKey = iapSDKParams.iapPublicKey
             acInfo.identify = iapSDKParams.iapIdentify
@@ -837,3 +843,9 @@ extension IAPManager {
     
 }
 
+///公开接口
+extension IAPManager {
+    public var notificationType: any IAPNotification.Type {
+        return purchaseWrapper.iapNotificationType
+    }
+}

@@ -7,13 +7,18 @@
 
 import Foundation
 import FIREvents
+import RC
+
+public typealias IAPError = NSError
 
 public protocol IAPManagerInterface {
     
-}
-
-extension IAPManager {
+    static var shared: Self { get }
     
+    var iapNotificationType: any IAPNotification.Type { get }
+    
+    ///初始化
+    func iapInitialize(configParams: IAPConfiguration, completion: ((IAPError?) -> Void)?)
     
 }
 

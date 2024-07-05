@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
   s.name             = 'IAPManager'
-  s.version          = '11.2.24'
+  s.version          = '11.4.0'
   s.summary          = 'A short description of IAPManager.'
 
 # This description is used to generate tags and improve search results.
@@ -24,33 +24,37 @@ TODO: A IapManager component for internal use.
   s.homepage         = 'https://github.com/maningx/IAPManager'
   # s.screenshots     = 'www.example.com/screenshots_1', 'www.example.com/screenshots_2'
   s.license          = { :type => 'MIT', :file => 'LICENSE' }
-  s.author           = { 'maningx' => 'ning.ma@smalltreemedia.com' }
+  s.author           = { 'chaichai9323' => 'chailintao@laien.io' }
   s.source           = { :git => 'https://github.com/retro-labs/optional-ios-swift.git', :tag => s.version.to_s }
   # s.social_media_url = 'https://twitter.com/<TWITTER_USERNAME>'
 
   s.ios.deployment_target = '13.0'
-
-
+  s.static_framework = true
+  
+  sourceDir = ""
+  if ENV['IAPManager_LocalPath'] == 'true'
+    sourceDir = 'IAPManager/Classes'
+  else
+    sourceDir = 'IAPManager/IAPManager/Classes'
+  end
+  
+  s.subspec 'Core' do | core |
+    core.source_files = "#{sourceDir}/Public/**/*"
+  end
 
   s.subspec 'rc' do |rc|
-    if ENV['IAPManager_LocalPath'] == 'true'
-      rc.source_files  = 'IAPManager/Classes/RC/**/*', 'IAPManager/Classes/IAPManager+Protocol.swift'
-    else
-      rc.source_files = 'IAPManager/IAPManager/Classes/RC/**/*', 'IAPManager/IAPManager/Classes/IAPManager+Protocol.swift'
-    end
+      rc.source_files = "#{sourceDir}/RC/**/*"
+      rc.dependency 'IAPManager/Core'
+      rc.dependency 'RC', '~> 10.0.26'
   end
 
-  s.subspec 'all' do | all |
-    if ENV['IAPManager_LocalPath'] == 'true'
-      all.source_files = 'IAPManager/Classes/*.swift'
-    else
-      all.source_files = 'IAPManager/IAPManager/Classes/*.swift'
-    end
-    all.dependency 'SuperPaywall', '~> 8.2.4'
+  s.subspec 'superwall' do | sw |
+    sw.source_files = 'IAPManager/Superwall/**/*'
+    sw.dependency 'IAPManager/Core'
+    sw.dependency 'SuperPaywall', '~> 8.2.4'
   end
 
-  s.default_subspec = 'all'
-  s.static_framework = true
-  s.dependency 'RC', '~> 10.0.26'
+  s.default_subspec = 'superwall'
+  
   s.dependency 'FIREvents', '>= 6.2.12'
 end

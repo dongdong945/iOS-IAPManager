@@ -18,9 +18,6 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
     //开发时是否直接设置为会员，默认非会员
     public var debugCloseIap = false
 
-    //开发时是否关闭断言， 默认不关闭
-    public var debugCloseAssert = false
-
     /// 接收到TrialStarted通知
     public var trialInfo: SubscriptionTrial?
     
@@ -66,7 +63,7 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
     private var userProperty: [String: Any] = [:]
 
     /// 老版本用户第一次配置revenue cat瞬间的订阅状态
-    private var lastActiveState = false
+    private(set) var lastActiveState = false
 
     ///发送的事件平台
     private(set) var eventsPlatforms: Set<Platform> = []
@@ -90,13 +87,6 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
         var accessConfig = [AccessKeys: String]()
         eventsPlatforms = platforms
         block(&accessConfig)
-
-        if debugCloseAssert == false {
-            assert(accessConfig.keys.count > 0, "IAPManager not config.")
-            accessConfig.keys.forEach { key in
-                assert(accessConfig[key]?.isEmpty == false, "\(key.rawValue) not config.")
-            }
-        }
 
         RCManager.shared.isSandbox = isSandboxEnv
         RCManager.shared.buildConfig { acInfo in
@@ -150,21 +140,6 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
             Purchases.shared.attribution.collectDeviceIdentifiers()
         }
 
-    }
-    
-    private static func topViewController(controller: UIViewController? = UIApplication.shared.delegate?.window??.rootViewController) -> UIViewController? {
-        if let navigationController = controller as? UINavigationController {
-            return topViewController(controller: navigationController.visibleViewController)
-        }
-        if let tabController = controller as? UITabBarController {
-            if let selected = tabController.selectedViewController {
-                return topViewController(controller: selected)
-            }
-        }
-        if let presented = controller?.presentedViewController {
-            return topViewController(controller: presented)
-        }
-        return controller
     }
 }
 
@@ -276,6 +251,45 @@ extension IAPManager {
             params[.isSubscribe] = lastActiveState
             FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
         }
+    }
+    /// 获取指定offer的产品列表
+    ///   - offeringID: 外界传递的offeringID
+    ///   - completion: 获取的Products callback
+    public func getProducts(offeringID: String, completion: RCProductsBlock?) {
+        RCManager.shared.getProducts(withOfferingID: offeringID, completion: completion)
+    }
+    /// 获取产品信息
+    /// - Parameter productID: 外界传递的offeringID
+    /// - Returns: 获取的Product
+    public func getProduct(productID: String) -> RevenueCat.StoreProduct? {
+        return RCManager.shared.getProduct(productID: productID)
+    }
+    ///   - productID: 购买的产品ID
+    ///   - per: 对应的平均数。以年平均价格为例，平均数对应周，就是52周。 平均数对应月，就是12月
+    /// - Returns: 平均价格字符串
+    public func getAveragePrice(productID: String, per: Float) -> String {
+        return RCManager.shared.getAveragePrice(pruductID: productID, per: per)
+    }
+    /// 获取订阅价格
+    /// - Parameter productID: 购买的产品ID
+    /// - Returns: 产品价格信息，类型是Double和String构成的元祖，即既包含价格的纯数字，也包含字符串
+    public func getSubscriptionPrice(productID: String) -> (num: Double, str: String) {
+        return RCManager.shared.getSubscriptionPrice(productId: productID)
+    }
+    
+    /// 获取免费试用天数
+    /// - Parameter productId: 订阅类型的产品ID
+    /// - Returns: 免费试用天数
+    public func getFreeTrailDayCount(productId: String) -> Int {
+        return RCManager.shared.getFreeTrailDayCount(productId: productId)
+    }
+    
+    public func login(uid: String, completion: ((Bool) -> Void)?) {
+        RCManager.shared.login(uid: uid, completion: completion)
+    }
+    
+    public func logout(completion: ((Bool) -> Void)?) {
+        RCManager.shared.logout(completion: completion)
     }
 }
 

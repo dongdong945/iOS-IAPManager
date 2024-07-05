@@ -84,8 +84,11 @@ PODS:
   - GoogleUtilities/UserDefaults (7.13.0):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
-  - IAPManager/rc (11.2.23):
+  - IAPManager/Core (11.4.0):
     - FIREvents (>= 6.2.12)
+  - IAPManager/rc (11.4.0):
+    - FIREvents (>= 6.2.12)
+    - IAPManager/Core
     - RC (~> 10.0.26)
   - nanopb (2.30910.0):
     - nanopb/decode (= 2.30910.0)
@@ -131,7 +134,7 @@ SPEC CHECKSUMS:
   FIREvents: c50badd9e22c6937df39db59ada3eca79e937cfe
   GoogleAppMeasurement: f3abf08495ef2cba7829f15318c373b8d9226491
   GoogleUtilities: d053d902a8edaa9904e1bd00c37535385b8ed152
-  IAPManager: f940bc8a1e034ea58b4193d767978a87f6402086
+  IAPManager: 5310344d7fb998c7a96bc0bf9517409fa6b9c1a6
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RC: 0c8f86e1d9b8e4e363165461c33bc64da55353d0
@@ -139,4 +142,4 @@ SPEC CHECKSUMS:
 
 PODFILE CHECKSUM: 115e6791c3ddbb9590042345a9df9c3b7d1e4fb9
 
-COCOAPODS: 1.14.3
+COCOAPODS: 1.15.2

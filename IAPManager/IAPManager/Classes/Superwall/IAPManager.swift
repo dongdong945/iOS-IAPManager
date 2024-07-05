@@ -360,20 +360,13 @@ extension IAPManager {
             }
         }
     }
-}
 
-extension IAPManager {
-    
     /// 追踪Superwall的事件
     /// - Parameter eventsHandler: 事件处理回调（事件名字， 事件参数）
     public func trackSuperwallEvents(eventsHandler: ((_ name: String, _ param: [String: Any]) -> Void)?) {
         SuperPaywall.trackEvents(handler: eventsHandler)
     }
-}
-
-//MARK: - SuperWall + RevenueCat
-extension IAPManager {
-
+    
     ///  常规方式触发弹出SuperWall
     /// - Parameters:
     ///   - viewController: 弹出Superwall的viewController
@@ -724,6 +717,49 @@ extension IAPManager {
         }
     }
 
+    /// 执行购买
+    /// - Parameters:
+    ///   - paywallSource: paywall弹出节点
+    ///   - paywallType: paywall类型
+    ///   - package: 购买所需package
+    ///   - buyHandle: 点击paywall进行购买操作的callback
+    public func purchase(designId: String,
+                         paywallSource: PaywallSource,
+                         paywallType: PaywallType,
+                         package: Package,
+                         buyHandle: ((_ result: RC.PurchaseResult) -> ())? = nil) {
+        guard Purchases.isConfigured else {
+            let result = RC.PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+            buyHandle?(result)
+            return
+        }
+
+        let productID = package.storeProduct.productIdentifier
+
+        self.sendPaywallTrigerEvent(designId: designId,
+                                    productIDs: [productID],
+                                    paywallSource: paywallSource,
+                                    paywallType: paywallType,
+                                    eventsType: .purchase_continued)
+
+        RCManager.shared.purchases(package: package) { [weak self] result in
+            buyHandle?(result)
+
+            if result.isBuySucess || result.isActive {
+                guard let self = self else { return }
+
+                self.sendPaywallTrigerEvent(designId: designId,
+                                            productIDs: [productID],
+                                            paywallSource: paywallSource,
+                                            paywallType: paywallType,
+                                            eventsType: .purchase_completed)
+                if let info = self.trialInfo {
+                    self.sendTrialStartedEvent(info, designId: designId, paywallSource: paywallSource, paywallType: paywallType)
+                }
+            }
+        }
+    }
+    
     ///  执行恢复购买
     /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
     /// - Returns: IAPManager实例
@@ -751,5 +787,53 @@ extension IAPManager {
             }
         }
     }
+    
+    /// 获取指定offer的产品列表
+    ///   - offeringID: 外界传递的offeringID
+    ///   - completion: 获取的Products callback
+    public func getProducts(offeringID: String) -> [Package] {
+        return RCManager.shared.getPackges(offerID: offeringID)
+    }
+    
+    /// 获取指定placement的产品列表
+    ///   - placementID: 外界传递的placementID
+    public func getProducts(placementID: String) -> [Package] {
+        return RCManager.shared.getPackges(forPlacement: placementID)
+    }
+    
+    /// 获取产品信息
+    /// - Parameter productID: 外界传递的offeringID
+    /// - Returns: 获取的Product
+    public func getProduct(productID: String) -> Package? {
+        return nil
+    }
+    ///   - productID: 购买的产品ID
+    ///   - per: 对应的平均数。以年平均价格为例，平均数对应周，就是52周。 平均数对应月，就是12月
+    /// - Returns: 平均价格字符串
+    public func getAveragePrice(productID: String, per: Float) -> String {
+        return RCManager.shared.getAveragePrice(pruductID: productID, per: per)
+    }
+    /// 获取订阅价格
+    /// - Parameter productID: 购买的产品ID
+    /// - Returns: 产品价格信息，类型是Double和String构成的元祖，即既包含价格的纯数字，也包含字符串
+    public func getSubscriptionPrice(productID: String) -> (num: Double, str: String) {
+        return RCManager.shared.getSubscriptionPrice(productId: productID)
+    }
+    
+    /// 获取免费试用天数
+    /// - Parameter productId: 订阅类型的产品ID
+    /// - Returns: 免费试用天数
+    public func getFreeTrailDayCount(productId: String) -> Int {
+        return RCManager.shared.getFreeTrailDayCount(productId: productId)
+    }
+    
+    public func login(uid: String, completion: ((Bool) -> Void)?) {
+        RCManager.shared.login(uid: uid, completion: completion)
+    }
+    
+    public func logout(completion: ((Bool) -> Void)?) {
+        RCManager.shared.logout(completion: completion)
+    }
+    
 }
 

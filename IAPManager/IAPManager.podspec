@@ -54,8 +54,7 @@ TODO: A IapManager component for internal use.
     sw.dependency 'SuperPaywall', '~> 8.2.4'
   end
 
-  s.default_subspec = 'superwall'
-  
   s.default_subspec = 'Core'
+  s.dependency 'RC', '~> 10.0.26'
   s.dependency 'FIREvents', '>= 6.2.12'
 end

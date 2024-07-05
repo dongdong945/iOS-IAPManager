@@ -8,8 +8,6 @@
 import Foundation
 import FIREvents
 
-import RC
-
 public protocol IAPManagerInterface {
     
 }

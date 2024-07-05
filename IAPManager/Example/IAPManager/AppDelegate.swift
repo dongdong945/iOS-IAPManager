@@ -33,9 +33,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 //        }
         
         //使用rc模块
-        IAPManager.shared.config { accessConfigDict in
-            accessConfigDict[.revenueCatIdentify] = "premium_access"
-            accessConfigDict[.revenueCatPublicKey] = "EuBzDeOUXECgdopRizhmOwjeoCdbscNa"
+        IAPManager.shared.config { iapConfig in
+            iapConfig.iapPublicKey = "appl_xZUmFwKXrdogbmaQkRmZcRcjPtU"
+            iapConfig.iapIdentify = "premium_access"
+            iapConfig.iapWebIdentify = "premium_access_stripe"
+            
+            iapConfig.iapPaywallPublicKey = "pk_5366e1df4fc4c433af6f715ac2b014826689ce9dc58f5410"
+            iapConfig.iapPaywallDataCollectionEnable = true
+            iapConfig.iapPaywallLocaleIdentifier = "en"
         } completion: { err in
             //
         }

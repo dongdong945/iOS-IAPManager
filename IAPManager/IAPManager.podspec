@@ -49,12 +49,13 @@ TODO: A IapManager component for internal use.
   end
 
   s.subspec 'superwall' do | sw |
-    sw.source_files = 'IAPManager/Superwall/**/*'
+    sw.source_files = "#{sourceDir}/Superwall/**/*"
     sw.dependency 'IAPManager/Core'
     sw.dependency 'SuperPaywall', '~> 8.2.4'
   end
 
   s.default_subspec = 'superwall'
   
+  s.default_subspec = 'Core'
   s.dependency 'FIREvents', '>= 6.2.12'
 end

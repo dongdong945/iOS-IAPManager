@@ -15,15 +15,36 @@ import RevenueCat
 import AppTrackingTransparency
 import AdSupport
 import SuperwallKit
+
+fileprivate struct IAPManagerConfig: IAPConfigInit{
+
+    var iapPublicKey: String = ""
+    
+    var iapIdentify: String = ""
+    
+    var iapWebIdentify: String?
+    
+    var iapUserID: String?
+    
+    // paywall
+    
+    var iapPaywallPublicKey: String = ""
+    
+    var iapPaywallDataCollectionEnable: Bool = true
+    
+    var iapPaywallLocaleIdentifier: String?
+    
+    var iapPaywallBGColor: UIColor?
+    
+    var iapPaywallLoadingColor: UIColor?
+}
+
 public final class IAPManager: NSObject, SubscriptionCommonProtocol, SubscriptionViewEventsProtocol {
 
     public typealias RCPurchaseResult = RC.PurchaseResult
 
     //开发时是否直接设置为会员，默认非会员
     public var debugCloseIap = false
-
-    //开发时是否关闭断言， 默认不关闭
-    public var debugCloseAssert = false
 
     //不管是否已经订阅，是否每次调用接口都尝试弹出paywall，默认已订阅就不再弹出
     public var forcePopUp = false
@@ -47,33 +68,9 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
     public var isActive: Bool {
         return debugCloseIap ? true : RCManager.shared.isActive
     }
-
-
-    /// 初始化需要的配置
-    public enum AccessKeys: String {
-        /// superwall控制台配置的key
-        case superWallkey
-        /// superwall数据收集是否开启，开发测试环境最好禁用
-        case superWallDataCollectionEnable
-        /// superwall语言环境 比如`en_GB`...
-        case superWallLocaleIdentifier
-        ///RevenueCat控制台配置的identify
-        case revenueCatIdentify
-        ///RevenueCat控制台配置的stripe Entitlement identify
-        case revenueCatStripeIdentify
-        /// RevenueCat控制台配置的publicKey
-        case revenueCatPublicKey
-        /// RevenueCat初始化的userID
-        case revenueCatUserID
-    }
-
-    /// 初始化需要的UI配置
-    public enum UIConfigKeys: String {
-        /// superwall背景颜色的key
-        case superWallBgColorKey
-        ///RevenueCat加载蒙层颜色的key
-        case superWallLodingColorKey
-    }
+    
+    /// IAPManager SDK 初始化配置参数
+    private var iapSDKParams: any IAPConfigInit = IAPManagerConfig()
 
     /// 是否已经初始化配置
     private var isInitialized = false
@@ -89,9 +86,6 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
 
     /// 监听网络状态变化后再次缓存superwall
     private var hasReloadSuperwall: Bool = false
-    
-    /// 初始化的superwall UI配置
-    private var uiConfig: [UIConfigKeys: Any] = [:]
 
     /// events paywallSource 参数缓存
     private var paywallSource: PaywallSource?
@@ -118,48 +112,33 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
     /// - Parameters:
     ///   - block: 各自的配置信息，必须实现
     ///   - completion: 配置时可能出现的RevenueCat出错信息
-    public func config(platforms: Set<Platform> = [.firebase], block: ((_ accessConfigDict: inout [AccessKeys: String],
-                                _ uiConfigDict: inout [UIConfigKeys: Any]) -> Void),
-                       completion: ((PublicError?) -> Void)? = nil,
-                       isSandboxEnv: Bool = false,
-                       _ lastSubscribeState: Bool = false) {
-        var accessConfig = [AccessKeys: String]()
-        var uiConfig = [UIConfigKeys: Any]()
-
+    public func config(
+        platforms: Set<Platform> = [.firebase],
+        block: (
+            (_ iapConfig: inout IAPConfigInit) -> Void
+        ),
+        completion: ((PublicError?) -> Void)? = nil,
+        isSandboxEnv: Bool = false,
+        _ lastSubscribeState: Bool = false
+    ) {
         eventsPlatforms = platforms
-        block(&accessConfig, &uiConfig)
-
-        if debugCloseAssert == false {
-            assert(accessConfig.keys.count > 0, "IAPManager not config.")
-            accessConfig.keys.forEach { key in
-                assert(accessConfig[key]?.isEmpty == false, "\(key.rawValue) not config.")
-            }
-        }
-
-        let collectionEnable: Bool
-        if let b = accessConfig[.superWallDataCollectionEnable], b == "false" {
-            collectionEnable = false
-        } else {
-            collectionEnable = true
-        }
+        
+        block(&iapSDKParams)
+        
         SuperPaywall.configAPI(
-            key: accessConfig[.superWallkey] ?? "",
-            dataCollectionEnabled: collectionEnable,
-            language: accessConfig[.superWallLocaleIdentifier]
+            key: iapSDKParams.iapPaywallPublicKey,
+            dataCollectionEnabled: iapSDKParams.iapPaywallDataCollectionEnable,
+            language: iapSDKParams.iapPaywallLocaleIdentifier
         )
 
         RCManager.shared.isSandbox = isSandboxEnv
         RCManager.shared.buildConfig { acInfo in
-            acInfo.identify = accessConfig[.revenueCatIdentify] ?? ""
-            acInfo.stripe_identify = accessConfig[.revenueCatStripeIdentify]
-            acInfo.publicKey = accessConfig[.revenueCatPublicKey] ?? ""
-            acInfo.userID = accessConfig[.revenueCatUserID]
+            acInfo.publicKey = iapSDKParams.iapPublicKey
+            acInfo.identify = iapSDKParams.iapIdentify
+            acInfo.stripe_identify = iapSDKParams.iapWebIdentify
+            acInfo.userID = iapSDKParams.iapUserID
         } completion: { error in
             completion?(error)
-        }
-
-        uiConfig.forEach { dict in
-            self.uiConfig[dict.key] = dict.value
         }
 
         lastActiveState = lastSubscribeState
@@ -281,21 +260,6 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
         .show(showHandle: showHandle)?
         .dismiss(dismissHandle: dismissHandle)?
         .error(errorHandle: errorHandle)
-    }
-
-    private static func topViewController(controller: UIViewController? = UIApplication.shared.delegate?.window??.rootViewController) -> UIViewController? {
-        if let navigationController = controller as? UINavigationController {
-            return topViewController(controller: navigationController.visibleViewController)
-        }
-        if let tabController = controller as? UITabBarController {
-            if let selected = tabController.selectedViewController {
-                return topViewController(controller: selected)
-            }
-        }
-        if let presented = controller?.presentedViewController {
-            return topViewController(controller: presented)
-        }
-        return controller
     }
 }
 //MARK: - 非主动触发的SuperWall处理
@@ -520,12 +484,11 @@ extension IAPManager {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.loadingConfig{ [weak self] cfg in
-            guard let self = self else { return }
-            if let bgColor = self.uiConfig[.superWallBgColorKey] as? UIColor {
-                cfg.bgColor = bgColor //bgColor: UIColor = UIColor(white: 0, alpha: 0.5)
+            if let bgColor = self?.iapSDKParams.iapPaywallBGColor {
+                cfg.bgColor = bgColor 
             }
 
-            if let loadingColor = self.uiConfig[.superWallLodingColorKey] as? UIColor {
+            if let loadingColor = self?.iapSDKParams.iapPaywallLoadingColor {
                 cfg.loadingColor = loadingColor
             }
         }
@@ -696,10 +659,6 @@ extension IAPManager {
     public func error(errorHandle: ((_ err: Error?) -> Void)? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
-        if debugCloseAssert == false {
-            assert(superWall != nil, "paywall not setUp.")
-        }
-
         superWall?.error { [weak self] err in
             //TODO: - showErrorAlert
             self?.errorHandle?(err)
@@ -719,10 +678,7 @@ extension IAPManager {
     
     func checkInitial(andSuperWall checkSuperWall: Bool = false) -> Bool {
         guard isInitialized else {
-            if debugCloseAssert == false {
-                assert(false, "IAPManager not initialized.")
-            }
-
+            
             DispatchQueue.main.async {
                 self.errorHandle?(nil)
             }
@@ -731,10 +687,7 @@ extension IAPManager {
 
         if checkSuperWall {
             guard superWall != nil else {
-                if debugCloseAssert == false {
-                    assert(false, "paywall not ready.")
-                }
-
+                
                 DispatchQueue.main.async {
                     self.errorHandle?(nil)
                 }

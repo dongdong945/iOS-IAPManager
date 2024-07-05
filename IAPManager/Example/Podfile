@@ -29,7 +29,7 @@ end
 target 'IAPManager_Example' do
   ignore_warning
   
-  pod 'IAPManager/rc', :path => '../'
+  pod 'IAPManager', :subspecs => ["superwall"],  :path => '../'
 
   pod 'FIREvents', '>= 6.1.7', :subspecs => ["Core", "FirebaseAdapter"]
 

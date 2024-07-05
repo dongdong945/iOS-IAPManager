@@ -16,29 +16,6 @@ import AppTrackingTransparency
 import AdSupport
 import SuperwallKit
 
-fileprivate struct IAPManagerConfig: IAPConfigInit{
-
-    var iapPublicKey: String = ""
-    
-    var iapIdentify: String = ""
-    
-    var iapWebIdentify: String?
-    
-    var iapUserID: String?
-    
-    // paywall
-    
-    var iapPaywallPublicKey: String = ""
-    
-    var iapPaywallDataCollectionEnable: Bool = true
-    
-    var iapPaywallLocaleIdentifier: String?
-    
-    var iapPaywallBGColor: UIColor?
-    
-    var iapPaywallLoadingColor: UIColor?
-}
-
 public final class IAPManager: NSObject, SubscriptionCommonProtocol, SubscriptionViewEventsProtocol {
 
     public typealias RCPurchaseResult = RC.PurchaseResult
@@ -698,6 +675,12 @@ extension IAPManager {
 
         return true
     }
+    
+    public func preLoadAllPaywall() {
+        guard hasReloadSuperwall == false else { return }
+        Superwall.shared.preloadAllPaywalls()
+        hasReloadSuperwall = true
+    }
 }
 
 //MARK: - Only RevenueCat
@@ -770,10 +753,3 @@ extension IAPManager {
     }
 }
 
-extension IAPManager {
-    public func preLoadAllPaywall() {
-        guard hasReloadSuperwall == false else { return }
-        Superwall.shared.preloadAllPaywalls()
-        hasReloadSuperwall = true
-    }
-}

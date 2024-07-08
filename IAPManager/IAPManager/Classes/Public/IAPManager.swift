@@ -8,9 +8,13 @@
 
 import Foundation
 import StoreKit
-import SuperPaywall
 import FIREvents
+
+#if canImport(SuperPaywall)
+import SuperPaywall
 import SuperwallKit
+#endif
+
 
 public final class IAPManager: NSObject {
 
@@ -65,12 +69,13 @@ public final class IAPManager: NSObject {
     /// 外部传入的接口，当与弹出的superwall交互时的自定义事件处理
     private var customHandle: ((_ eventsName: String?) -> Void)?
 
+#if canImport(SuperPaywall)
     /// 初始化的superwall临时缓存
     private var superWall: SuperPaywall.Interface?
 
     /// 监听网络状态变化后再次缓存superwall
     private var hasReloadSuperwall: Bool = false
-
+#endif
     /// events paywallSource 参数缓存
     private var paywallSource: PaywallSource?
     /// events paywallType 参数
@@ -115,17 +120,23 @@ public final class IAPManager: NSObject {
         
         block(&iapSDKParams)
         
+#if canImport(SuperPaywall)
         SuperPaywall.configAPI(
             key: iapSDKParams.iapPaywallPublicKey,
             dataCollectionEnabled: iapSDKParams.iapPaywallDataCollectionEnable,
             language: iapSDKParams.iapPaywallLocaleIdentifier
         )
+#endif
 
         purchaseWrapper.iapInitialize(configParams: iapSDKParams, completion: completion)
 
         lastActiveState = lastSubscribeState
     }
 
+}
+#if canImport(SuperPaywall)
+//MARK: - SuperWall处理
+extension IAPManager {
     ///  常规方式触发弹出SuperWall
     /// - Parameters:
     ///   - viewController: 弹出Superwall的viewController
@@ -202,10 +213,6 @@ public final class IAPManager: NSObject {
         .dismiss(dismissHandle: dismissHandle)?
         .error(errorHandle: errorHandle)
     }
-}
-//MARK: - 非主动触发的SuperWall处理
-extension IAPManager {
-    
     /// 非主动触发的SuperWall处理
     /// - Parameters:
     ///   - buyHandler: 购买处理
@@ -243,7 +250,6 @@ extension IAPManager {
                         return
                     }
                     if let resultError = result.error, resultError.localizedDescription.count > 0 {
-                        //TODO: - show Network/Result ErrorAlert
                         complete?(.failed(resultError))
                         buyHandler(result)
                         return
@@ -306,7 +312,7 @@ extension IAPManager {
     ///   - paywallSource: 触发弹出的页面类型
     ///   - userProperty: 用户自定义收集传递的参数字典
     @discardableResult
-    public func setUpPaywall(viewController: UIViewController,
+    fileprivate func setUpPaywall(viewController: UIViewController,
                              triger: String,
                              paywallSource: PaywallSource,
                              paywallType: PaywallType,
@@ -342,7 +348,7 @@ extension IAPManager {
     ///   - params: Events参数
     ///   - userProperty: 用户自定义收集传递的参数字典
     @discardableResult
-    public func setUpEventsPaywall<T: FIREventSendable>(name: T,
+    fileprivate func setUpEventsPaywall<T: FIREventSendable>(name: T,
                                                        params: [T.Parameter: Any],
                                                        userProperty: [String: Any]) -> Self? {
 
@@ -380,7 +386,7 @@ extension IAPManager {
     ///   - loadingColor: 弹出paywall的loading图层背景色
     /// - Returns: IAPManager实例
     @discardableResult
-    public func configPaywallUI() -> Self? {
+    fileprivate func configPaywallUI() -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.loadingConfig{ [weak self] cfg in
@@ -398,7 +404,7 @@ extension IAPManager {
     /// 检查当前的订阅状态
     /// - Returns: IAPManager实例
     @discardableResult
-    public func checkSubscriptionState() -> Self? {
+    fileprivate func checkSubscriptionState() -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.isSubscription{ [weak self] in
@@ -482,7 +488,7 @@ extension IAPManager {
     ///  - paywall：当前弹出的paywall
     /// - Returns: IAPManager实例
     @discardableResult
-    public func show(showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil) -> Self? {
+    fileprivate func show(showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.show { [weak self] paywall in
@@ -505,7 +511,7 @@ extension IAPManager {
     /// - Parameter dismissHandle: paywall消失后的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func dismiss(dismissHandle: ((String?)->())? = nil) -> Self? {
+    fileprivate func dismiss(dismissHandle: ((String?)->())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.hide{ [weak self] paywall, force in
@@ -530,18 +536,17 @@ extension IAPManager {
     ///  - err：弹出时的错误信息
     /// - Returns: IAPManager实例
     @discardableResult
-    public func error(errorHandle: ((_ err: Error?) -> Void)? = nil) -> Self? {
+    fileprivate func error(errorHandle: ((_ err: Error?) -> Void)? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.error { [weak self] err in
-            //TODO: - showErrorAlert
             self?.errorHandle?(err)
         }
         return self
     }
 
     @discardableResult
-    public func custom() -> Self? {
+    fileprivate func custom() -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
         superWall?.handleCustom{ [weak self] name in
             self?.customHandle?(name)
@@ -550,7 +555,7 @@ extension IAPManager {
         return self
     }
     
-    func checkInitial(andSuperWall checkSuperWall: Bool = false) -> Bool {
+    fileprivate func checkInitial(andSuperWall checkSuperWall: Bool = false) -> Bool {
         guard Self.isInitialized else {
             
             DispatchQueue.main.async {
@@ -579,7 +584,7 @@ extension IAPManager {
         hasReloadSuperwall = true
     }
 }
-
+#endif
 //MARK: - 购买模块
 extension IAPManager {
     /// 执行购买

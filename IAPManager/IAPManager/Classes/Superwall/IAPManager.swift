@@ -99,7 +99,7 @@ public final class IAPManager: NSObject {
         block: (
             (_ iapConfig: inout IAPConfigInit) -> Void
         ),
-        completion: ((IAPError?) -> Void)? = nil,
+        completion: ((Error?) -> Void)? = nil,
         lastSubscribeState: Bool = false
     ) {
         eventsPlatforms = platforms

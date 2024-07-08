@@ -6,10 +6,6 @@
 //
 
 import Foundation
-import FIREvents
-import RC
-
-public typealias IAPError = NSError
 
 public typealias IAPPurchaseBlock = (_ result: IAPPurchaseResult) -> Void
 
@@ -41,7 +37,7 @@ public protocol IAPManagerInterface {
     var iapNotificationType: any IAPNotification.Type { get }
     
     ///初始化
-    func iapInitialize(configParams: IAPConfiguration, completion: ((IAPError?) -> Void)?)
+    func iapInitialize(configParams: IAPConfiguration, completion: ((Error?) -> Void)?)
     
     /// 购买方法
     /// - Parameters:

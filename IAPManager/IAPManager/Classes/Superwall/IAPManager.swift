@@ -10,15 +10,9 @@ import Foundation
 import StoreKit
 import SuperPaywall
 import FIREvents
-import RC
-import RevenueCat
-import AppTrackingTransparency
-import AdSupport
 import SuperwallKit
 
 public final class IAPManager: NSObject, SubscriptionCommonProtocol, SubscriptionViewEventsProtocol {
-
-    public typealias RCPurchaseResult = RC.PurchaseResult
 
     //开发时是否直接设置为会员，默认非会员
     public var debugCloseIap = false
@@ -33,17 +27,21 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
 
     //是否自动续订
     public var isRenew: Bool {
-        return RCManager.shared.isRenew
+        return purchaseWrapper.isRenew
     }
 
     //是否处于订阅试用期
     public var isTrial: Bool {
-        return RCManager.shared.isTrial
+        return purchaseWrapper.isTrial
     }
 
     //是否处于订阅有效期
     public var isActive: Bool {
-        return debugCloseIap ? true : RCManager.shared.isActive
+        #if DEBUG
+        return debugCloseIap ? true : purchaseWrapper.isActive
+        #else
+        return purchaseWrapper.isActive
+        #endif
     }
     
     /// IAPManager SDK 初始化配置参数
@@ -77,10 +75,10 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
     ///发送的事件平台
     private(set) var eventsPlatforms: Set<Platform> = []
     
-    private lazy var purchaseWrapper = purchaseSDK.shared
+    private lazy var purchaseWrapper = purchasePlatform.sdk.shared
     
-    private var purchaseSDK: IAPManagerInterface.Type {
-        return RCManager.self
+    private var purchasePlatform: IAPPurchaseSDK {
+        return .rc
     }
     
     public override init() {
@@ -102,7 +100,7 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
         block: (
             (_ iapConfig: inout IAPConfigInit) -> Void
         ),
-        completion: ((PublicError?) -> Void)? = nil,
+        completion: ((IAPError?) -> Void)? = nil,
         lastSubscribeState: Bool = false
     ) {
         eventsPlatforms = platforms
@@ -115,57 +113,11 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
             language: iapSDKParams.iapPaywallLocaleIdentifier
         )
 
-        RCManager.shared.buildConfig { acInfo in
-            acInfo.publicKey = iapSDKParams.iapPublicKey
-            acInfo.identify = iapSDKParams.iapIdentify
-            acInfo.stripe_identify = iapSDKParams.iapWebIdentify
-            acInfo.userID = iapSDKParams.iapUserID
-        } completion: { error in
-            completion?(error)
-        }
+        purchaseWrapper.iapInitialize(configParams: iapSDKParams, completion: completion)
 
         lastActiveState = lastSubscribeState
 
         isInitialized = true
-        
-        enableRevenueCatIDFA()
-    }
-    
-    ///开启RC的 idfa
-    private func enableRevenueCatIDFA() {
-        if #available(iOS 14, *) {
-            if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
-                ATTrackingManager.requestTrackingAuthorization { status in
-                    // 不管最终授权状态如何，直接设置属性
-                    Purchases.shared.attribution.setAttributes([
-                        "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
-                    ])
-                    if #available(iOS 14.3, *) {
-                        Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
-                    } else {
-                        // Fallback on earlier versions
-                    }
-                    Purchases.shared.attribution.collectDeviceIdentifiers()
-                }
-            } else {
-                // 不管最终授权状态如何，直接设置属性
-                Purchases.shared.attribution.setAttributes([
-                    "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
-                ])
-                if #available(iOS 14.3, *) {
-                    Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
-                } else {
-                    // Fallback on earlier versions
-                }
-                Purchases.shared.attribution.collectDeviceIdentifiers()
-            }
-        } else {
-            Purchases.shared.attribution.setAttributes([
-                "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
-            ])
-            Purchases.shared.attribution.collectDeviceIdentifiers()
-        }
-
     }
 
     ///  常规方式触发弹出SuperWall
@@ -188,8 +140,8 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
         userProperty: [String: Any] = [:],
         errorHandle: @escaping ((_ err: Error?) -> Void),
         customHandle: ((_ eventsName: String?) -> Void)? = nil,
-        buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
-        restoreHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
+        buyHandle: ((_ result: IAPPurchaseResult) -> ())? = nil,
+        restoreHandle: ((_ result: IAPPurchaseResult) -> ())? = nil,
         showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
         dismissHandle: ((String?)->())? = nil
     ) {
@@ -227,8 +179,8 @@ public final class IAPManager: NSObject, SubscriptionCommonProtocol, Subscriptio
                              params: [T.Parameter: Any],
                              userProperty: [String: Any] = [:],
                              errorHandle: @escaping ((_ err: Error?) -> Void),
-                             buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
-                             restoreHandle: ((_ result: RCPurchaseResult) -> ())? = nil,
+                             buyHandle: ((_ result: IAPPurchaseResult) -> ())? = nil,
+                             restoreHandle: ((_ result: IAPPurchaseResult) -> ())? = nil,
                              showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
                              dismissHandle: ((String?)->())? = nil) {
         self.errorHandle = errorHandle
@@ -254,32 +206,30 @@ extension IAPManager {
     ///   - restoreHandler: 恢复处理
     ///   - isSubscribedHandler: 是否订阅（便于后台控制订阅用户不展示paywall）
     public func enablePassivePaywall(
-        buyHandler: @escaping (_ result: RCPurchaseResult) -> Void,
-        restoreHandler: @escaping (_ result: RCPurchaseResult) -> Void,
+        buyHandler: @escaping (_ result: IAPPurchaseResult) -> Void,
+        restoreHandler: @escaping (_ result: IAPPurchaseResult) -> Void,
         isSubscribedHandler: @escaping () -> Bool
     ) {
         SuperPaywall.configPassivePaywall { product, complete in
             guard let buyProduct = product else {
-                let result = RCPurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
-                complete?(.failed(ErrorCode.productNotAvailableForPurchaseError))
+                let err = IAPInternalError.productNotAvailable
+                let result = err.result
+                 complete?(.failed(err))
                 buyHandler(result)
                 return
             }
             
             let m_source = self.paywallSource
             let m_type = self.paywallType
+            let m_designId = SuperPaywall.currentPaywallName ?? ""
             
-            self.sendPaywallTrigerEvent(
-                designId: SuperPaywall.currentPaywallName ?? "",
-                productIDs: [buyProduct.productIdentifier],
-                paywallSource: m_source,
-                paywallType: m_type,
-                eventsType: .purchase_continued
-            )
-            
-            RCManager.shared.purchases(product: buyProduct) { [weak self] result in
-                guard let self = self else { return }
-                
+            self.purchase(
+                designId: m_designId,
+                paywallSource: m_source ?? .other(name: "superwallPassive"),
+                paywallType: m_type ?? .other(name: "superwallPassive"),
+                productID: buyProduct.productIdentifier
+            ) { result in
+             
                 DispatchQueue.main.async {
                     if result.userCancel{
                         complete?(.cancelled)
@@ -293,55 +243,25 @@ extension IAPManager {
                         return
                     }
                     guard result.isBuySucess || result.isActive else {
-                        complete?(.failed(ErrorCode.productNotAvailableForPurchaseError))
+                        complete?(.failed(IAPInternalError.productNotAvailable))
                         buyHandler(result)
                         return
                     }
                     complete?(.succeed)
                     buyHandler(result)
-                    guard let productIdsSuffix = buyProduct.productIdentifier.components(separatedBy: ".").last else {
-                        return
-                    }
-                    let superWallName: String =
-                    SuperPaywall.currentPaywallName ?? ""
-                    self.sendPaywallTrigerEvent(
-                        designId: superWallName,
-                        productIDs: [buyProduct.productIdentifier],
-                        paywallSource: m_source,
-                        paywallType: m_type,
-                        eventsType: .purchase_completed
-                    )
-                    if let info = self.trialInfo {
-                        self.sendTrialStartedEvent(info, designId: superWallName, paywallSource: m_source, paywallType: m_type)
-                    }
                 }
             }
         } restore: { complete in
-            RCManager.shared.restore { [weak self] result in
+            self.restorePurchase { [weak self] result in
                 DispatchQueue.main.async {
                     let err: Error?
                     if result.isActive {
                         err = nil
                     } else {
-                        if let e = result.error {
-                            err = e
-                        } else {
-                            err = ErrorCode.unknownError
-                        }
+                        err = result.error ?? IAPInternalError.unknownError
                     }
                     complete?(err)
                     restoreHandler(result)
-                }
-                guard let self = self else { return }
-                if let error = result.error {
-                    var params = [FIREvents.IAPManager_Custom.Parameter : Any]()
-                    params[.subID] = Purchases.shared.appUserID.replacingOccurrences(of: "$RCAnonymousID:", with: "")
-                    params[.device] = self.getDevice()
-                    params[.space] = self.getSpace()
-                    params[.isSubscribe] = self.lastActiveState
-                    params[.error] = error.localizedDescription
-                    params[.code] = error.code
-                    FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
                 }
             }
         } isSubscribed: {
@@ -480,7 +400,7 @@ extension IAPManager {
         superWall?.isSubscription{ [weak self] in
             guard let self = self, self.forcePopUp else { return false }
 
-            return RCManager.shared.isActive
+            return self.isActive
         }
         return self
     }
@@ -489,65 +409,43 @@ extension IAPManager {
     /// - Parameter buyHandle: 点击paywall进行购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func purchase(buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil) -> Self? {
+    fileprivate func purchase(buyHandle: ((_ result: IAPPurchaseResult) -> ())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.buyProduct({ paywall, product, complete in
-
-            if let buyProduct = product {
-                self.sendPaywallTrigerEvent(
-                    designId: paywall?.name ?? "",
-                    productIDs: [buyProduct.productIdentifier],
-                    paywallSource: self.paywallSource,
-                    paywallType: self.paywallType,
-                    eventsType: .purchase_continued
-                )
-                
-                RCManager.shared.purchases(product: buyProduct) { [weak self] result in
-                    guard let self = self else { return }
-
-                    DispatchQueue.main.async {
-                        defer {
-                            buyHandle?(result)
-                        }
-
-                        if result.userCancel{
-                            complete?(.cancelled)
-                            return
-                        }
-
-                        if let resultError = result.error, resultError.localizedDescription.count > 0 {
-                            //TODO: - show Network/Result ErrorAlert
-                            complete?(.failed(resultError))
-                        } else {
-                            if result.isBuySucess || result.isActive {
-
-                                if let superWall = paywall {
-                                    if let productIdsSuffix = buyProduct.productIdentifier.components(separatedBy: ".").last {
-                                        self.sendPaywallTrigerEvent(designId: superWall.name,
-                                                                    productIDs: [buyProduct.productIdentifier],
-                                                                    paywallSource: self.paywallSource,
-                                                                    paywallType: self.paywallType,
-                                                                    eventsType: .purchase_completed)
-                                        if let info = self.trialInfo {
-                                            self.sendTrialStartedEvent(info, designId: superWall.name, paywallSource: self.paywallSource, paywallType: self.paywallType)
-                                        }
-                                    }
-                                }
-
-                                complete?(.succeed)
-                            } else {
-                                complete?(.failed(ErrorCode.unknownError))
-                            }
-                        }
-                    }
-                }
-            }else {
-                let result = RCPurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+            guard let buyProduct = product else {
+                let err = IAPInternalError.productNotAvailable
+                let result = err.result
+                complete?(.failed(err))
                 buyHandle?(result)
-                complete?(.failed(ErrorCode.productNotAvailableForPurchaseError))
+                return
             }
-
+            
+            self.purchase(
+                designId: paywall?.name ?? "",
+                paywallSource: self.paywallSource ?? .other(name: "emptySource"),
+                paywallType: self.paywallType ?? .other(name: "emptyType"),
+                productID: buyProduct.productIdentifier
+            ) { [weak self] result in
+                guard let self = self else { return }
+                
+                DispatchQueue.main.async {
+                    defer {
+                        buyHandle?(result)
+                    }
+                    
+                    if result.userCancel{
+                        complete?(.cancelled)
+                        return
+                    }
+                    guard result.isBuySucess || result.isActive else {
+                        let err = result.error ?? IAPInternalError.productNotAvailable
+                        complete?(.failed(err))
+                        return
+                    }
+                    complete?(.succeed)
+                }
+            }
         })
 
         return self
@@ -557,24 +455,20 @@ extension IAPManager {
     /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func restore(restoreHandle: ((_ result: RCPurchaseResult) -> ())? = nil) -> Self? {
+    fileprivate func restore(restoreHandle: ((_ result: IAPPurchaseResult) -> ())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.restored{ [weak self] paywall, complete in
-            self?.doRestore(handle: { result in
+            self?.restorePurchase { result in
                 let err: Error?
                 if result.isActive {
                     err = nil
                 } else {
-                    if let e = result.error {
-                        err = e
-                    } else {
-                        err = ErrorCode.unknownError
-                    }
+                    err = result.error ?? IAPInternalError.unknownError
                 }
                 complete?(err)
                 restoreHandle?(result)
-            })
+            }
         }
         return self
     }
@@ -692,9 +586,9 @@ extension IAPManager {
                          paywallSource: PaywallSource,
                          paywallType: PaywallType,
                          productID: String,
-                         buyHandle: ((_ result: RCPurchaseResult) -> ())? = nil) {
-        guard Purchases.isConfigured else {
-            let result = RCPurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+                         buyHandle: IAPPurchaseBlock? = nil) {
+        guard isInitialized else {
+            let result = IAPInternalError.configurationError.result
             buyHandle?(result)
             return
         }
@@ -704,11 +598,10 @@ extension IAPManager {
                                     paywallSource: paywallSource,
                                     paywallType: paywallType,
                                     eventsType: .purchase_continued)
-        
-        RCManager.shared.purchases(productID: productID) { [weak self] result in
+        purchaseWrapper.purchase(productID: productID) { [weak self] result in
             buyHandle?(result)
 
-            if result.isBuySucess || result.isActive {
+            if result.isActive {
                 guard let self = self else { return }
 
                 self.sendPaywallTrigerEvent(designId: designId,
@@ -732,15 +625,15 @@ extension IAPManager {
     public func purchase(designId: String,
                          paywallSource: PaywallSource,
                          paywallType: PaywallType,
-                         package: Package,
-                         buyHandle: ((_ result: RC.PurchaseResult) -> ())? = nil) {
-        guard Purchases.isConfigured else {
-            let result = RC.PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+                         product: IAPProduct,
+                         buyHandle: IAPPurchaseBlock? = nil) {
+        guard isInitialized else {
+            let result = IAPInternalError.configurationError.result
             buyHandle?(result)
             return
         }
 
-        let productID = package.storeProduct.productIdentifier
+        let productID = product.productId
 
         self.sendPaywallTrigerEvent(designId: designId,
                                     productIDs: [productID],
@@ -748,8 +641,7 @@ extension IAPManager {
                                     paywallType: paywallType,
                                     eventsType: .purchase_continued)
 
-        RCManager.shared.purchases(package: package) { [weak self] result in
-            buyHandle?(result)
+        purchaseWrapper.purchase(product: product) { [weak self] result in
 
             if result.isBuySucess || result.isActive {
                 guard let self = self else { return }
@@ -770,82 +662,57 @@ extension IAPManager {
     /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    public func doRestore(handle: ((_ result: RCPurchaseResult) -> ())? = nil) {
-        guard Purchases.isConfigured else {
-            let result = RCPurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
+    public func restorePurchase(handle: ((_ result: IAPPurchaseResult) -> ())? = nil) {
+        guard isInitialized else {
+            let result = IAPInternalError.configurationError.result
             handle?(result)
             return
         }
-
-        RCManager.shared.restore { [weak self] result in
+        
+        purchaseWrapper.restore { [weak self] result in
             handle?(result)
 
             guard let self = self else { return }
+            let sub_id = self.purchaseWrapper.profile.profileId
             if let error = result.error {
                 var params = [FIREvents.IAPManager_Custom.Parameter : Any]()
-                params[.subID] = Purchases.shared.appUserID.replacingOccurrences(of: "$RCAnonymousID:", with: "")
+                params[.subID] = sub_id
                 params[.device] = self.getDevice()
                 params[.space] = self.getSpace()
                 params[.isSubscribe] = self.lastActiveState
                 params[.error] = error.localizedDescription
-                params[.code] = error.code
+                params[.code] = error.errorCode
                 FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
             }
         }
     }
     
     /// 获取指定offer的产品列表
-    ///   - offeringID: 外界传递的offeringID
+    ///   - offerOrPaywall: 外界传递的offeringID 或者 paywallID
     ///   - completion: 获取的Products callback
-    public func getProducts(offeringID: String) -> [Package] {
-        return RCManager.shared.getPackges(offerID: offeringID)
+    public func getProducts(offerOrPaywall: String) -> [IAPProduct] {
+        return purchaseWrapper.getProducts(offerOrPaywall: offerOrPaywall)
     }
     
     /// 获取指定placement的产品列表
     ///   - placementID: 外界传递的placementID
-    public func getProducts(placementID: String) -> [Package] {
-        return RCManager.shared.getPackges(forPlacement: placementID)
+    public func getProducts(placementID: String) -> [IAPProduct] {
+        return purchaseWrapper.getProducts(placementID: placementID)
     }
     
     /// 获取产品信息
     /// - Parameter productID: 外界传递的offeringID
     /// - Returns: 获取的Product
-    public func getProduct(productID: String) -> Package? {
+    public func getProduct(productID: String) -> IAPProduct? {
         return nil
-    }
-    ///   - productID: 购买的产品ID
-    ///   - per: 对应的平均数。以年平均价格为例，平均数对应周，就是52周。 平均数对应月，就是12月
-    /// - Returns: 平均价格字符串
-    public func getAveragePrice(productID: String, per: Float) -> String {
-        return RCManager.shared.getAveragePrice(pruductID: productID, per: per)
-    }
-    /// 获取订阅价格
-    /// - Parameter productID: 购买的产品ID
-    /// - Returns: 产品价格信息，类型是Double和String构成的元祖，即既包含价格的纯数字，也包含字符串
-    public func getSubscriptionPrice(productID: String) -> (num: Double, str: String) {
-        return RCManager.shared.getSubscriptionPrice(productId: productID)
-    }
-    
-    /// 获取免费试用天数
-    /// - Parameter productId: 订阅类型的产品ID
-    /// - Returns: 免费试用天数
-    public func getFreeTrailDayCount(productId: String) -> Int {
-        return RCManager.shared.getFreeTrailDayCount(productId: productId)
     }
     
     public func login(uid: String, completion: ((Bool) -> Void)?) {
-        RCManager.shared.login(uid: uid, completion: completion)
+        purchaseWrapper.login(uid: uid, completion: completion)
     }
     
     public func logout(completion: ((Bool) -> Void)?) {
-        RCManager.shared.logout(completion: completion)
+        purchaseWrapper.logout(completion: completion)
     }
     
-}
-
-///公开接口
-extension IAPManager {
-    public var notificationType: any IAPNotification.Type {
-        return purchaseWrapper.iapNotificationType
-    }
 }

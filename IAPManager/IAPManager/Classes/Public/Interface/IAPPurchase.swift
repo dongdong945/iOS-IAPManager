@@ -17,19 +17,19 @@ import Adpt
 public struct IAPPurchaseSDK {
     let sdk: IAPManagerInterface.Type
 
-    static let empty: IAPPurchaseSDK = .init(sdk: EmptyPurchase.self)
+    public static let empty: IAPPurchaseSDK = .init(sdk: EmptyPurchase.self)
     
 #if canImport(RC)
-    static let rc: IAPPurchaseSDK = .init(sdk: RCManager.self)
+    public static let rc: IAPPurchaseSDK = .init(sdk: RCManager.self)
 #endif
     
 #if canImport(Adpt)
-    static let adapty: IAPPurchaseSDK = .init(sdk: AdaptyManager.self)
+    public static let adapty: IAPPurchaseSDK = .init(sdk: AdaptyManager.self)
 #endif
     
     internal var platform: IAPManagerInterface { sdk.instance }
     
     internal var isEmpty: Bool {
-        return sdk is IAPManagerInterface.Type
+        return sdk is EmptyPurchase.Type
     }
 }

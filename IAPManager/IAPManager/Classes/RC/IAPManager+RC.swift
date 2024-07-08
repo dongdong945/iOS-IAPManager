@@ -110,12 +110,16 @@ extension Package: IAPProduct {
 
 extension RCManager: IAPManagerInterface {
     
+    public static var instance: RC.RCManager {
+        return shared
+    }
+    
     public var iapNotificationType: any IAPNotification.Type {
         return NotiType.self
     }
     
     
-    public func iapInitialize(configParams: any IAPConfiguration, completion: ((IAPError?) -> Void)?) -> Self {
+    public func iapInitialize(configParams: any IAPConfiguration, completion: ((Error?) -> Void)?) {
         buildConfig { acInfo in
             acInfo.publicKey = configParams.iapPublicKey
             acInfo.identify = configParams.iapIdentify
@@ -126,8 +130,6 @@ extension RCManager: IAPManagerInterface {
         }
         
         enableRevenueCatIDFA()
-        
-        return self
     }
     
     public func purchase(productID: String, buyHandle: IAPPurchaseBlock?) {

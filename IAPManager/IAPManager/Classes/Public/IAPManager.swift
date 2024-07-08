@@ -16,7 +16,7 @@ import SuperwallKit
 #endif
 
 
-public final class IAPManager: NSObject {
+public final class IAPManager {
 
 #if DEBUG
     //开发时是否直接设置为会员，默认非会员
@@ -91,8 +91,7 @@ public final class IAPManager: NSObject {
     
     private lazy var purchaseWrapper = Self.SDKPlatform.platform
     
-    public override init() {
-        super.init()
+    private init() {
 
         let T = purchaseWrapper.iapNotificationType
         NotificationCenter.add(observer: self, selector: #selector(TrialStarted), noti: T.trialStarted)
@@ -152,6 +151,8 @@ extension IAPManager {
         viewController: UIViewController,
         triger: String,
         paywallSource: PaywallSource,
+        otherParams: [String : Any] = [:],
+        ignoralCache: Bool = false,
         paywallType: PaywallType,
         adaptedJSString: String? = nil,
         userProperty: [String: Any] = [:],
@@ -169,6 +170,8 @@ extension IAPManager {
         setUpPaywall(viewController: viewController,
                      triger: triger,
                      paywallSource: paywallSource,
+                     otherParams: otherParams,
+                     ignoralCache: ignoralCache,
                      paywallType: paywallType,
                      userProperty: userProperty,
                      adaptedJSString: adaptedJSString)?
@@ -312,12 +315,16 @@ extension IAPManager {
     ///   - paywallSource: 触发弹出的页面类型
     ///   - userProperty: 用户自定义收集传递的参数字典
     @discardableResult
-    fileprivate func setUpPaywall(viewController: UIViewController,
-                             triger: String,
-                             paywallSource: PaywallSource,
-                             paywallType: PaywallType,
-                             userProperty: [String: Any],
-                             adaptedJSString: String?) -> Self? {
+    fileprivate func setUpPaywall(
+        viewController: UIViewController,
+        triger: String,
+        paywallSource: PaywallSource,
+        otherParams: [String: Any] = [:],
+        ignoralCache: Bool = false,
+        paywallType: PaywallType,
+        userProperty: [String: Any],
+        adaptedJSString: String?
+    ) -> Self? {
 
         guard checkInitial() else { return nil }
 
@@ -328,10 +335,15 @@ extension IAPManager {
             return nil
         }
 
-        superWall = SuperPaywall.triger(triger,
-                                     source: paywallSource.sourceName,
-                                     in: viewController,
-                                     userProperty: userProperty)
+        var params = otherParams
+        params["paywall_source"] = paywallSource.sourceName
+        superWall = SuperPaywall.triger(
+            triger,
+            params: params,
+            in: viewController,
+            userProperty: userProperty,
+            force: ignoralCache
+        )
         if let js = adaptedJSString {
             superWall?.add(jsVarContent: js)
         }
@@ -540,7 +552,16 @@ extension IAPManager {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.error { [weak self] err in
-            self?.errorHandle?(err)
+            if let skip = err as? PaywallSkippedReason {
+                switch skip {
+                case .holdout(let x):
+                    self?.errorHandle?(IAPSWError.holdout(x.id))
+                default:
+                    self?.errorHandle?(IAPSWError.other)
+                }
+            } else {
+                self?.errorHandle?(err)
+            }
         }
         return self
     }

@@ -19,6 +19,19 @@ public final class IAPManager: NSObject {
     public var debugCloseIap = false
 #endif
     
+    private static var SDKPlatform: IAPPurchaseSDK = .empty
+    /// 是否已经初始化配置
+    private static var isInitialized = false
+    
+    ///配置 sdk 主工程可以切换
+    public static func initialize(sdk: IAPPurchaseSDK) {
+        if isInitialized {
+            return
+        }
+        SDKPlatform = sdk
+        isInitialized = true
+    }
+    
     /// 接收到TrialStarted通知
     internal var trialInfo: SubscriptionTrial?
         
@@ -46,9 +59,6 @@ public final class IAPManager: NSObject {
     /// IAPManager SDK 初始化配置参数
     private var iapSDKParams: any IAPConfigInit = IAPManagerConfig()
 
-    /// 是否已经初始化配置
-    private var isInitialized = false
-
     /// 外部传入的接口，当无法弹出superwall时的预置处理（比如各项目弹出内置paywall单独使用RevenueCat接口完成支付）
     private var errorHandle: ((_ err: Error?) -> Void)?
     
@@ -74,11 +84,7 @@ public final class IAPManager: NSObject {
     ///发送的事件平台
     private(set) var eventsPlatforms: Set<Platform> = []
     
-    private lazy var purchaseWrapper = purchasePlatform.sdk.shared
-    
-    private var purchasePlatform: IAPPurchaseSDK {
-        return .rc
-    }
+    private lazy var purchaseWrapper = Self.SDKPlatform.platform
     
     public override init() {
         super.init()
@@ -102,6 +108,9 @@ public final class IAPManager: NSObject {
         completion: ((Error?) -> Void)? = nil,
         lastSubscribeState: Bool = false
     ) {
+        
+        assert(!Self.SDKPlatform.isEmpty, "IAPManager.initialize() 方法没有调用")
+        
         eventsPlatforms = platforms
         
         block(&iapSDKParams)
@@ -115,8 +124,6 @@ public final class IAPManager: NSObject {
         purchaseWrapper.iapInitialize(configParams: iapSDKParams, completion: completion)
 
         lastActiveState = lastSubscribeState
-
-        isInitialized = true
     }
 
     ///  常规方式触发弹出SuperWall
@@ -544,7 +551,7 @@ extension IAPManager {
     }
     
     func checkInitial(andSuperWall checkSuperWall: Bool = false) -> Bool {
-        guard isInitialized else {
+        guard Self.isInitialized else {
             
             DispatchQueue.main.async {
                 self.errorHandle?(nil)
@@ -584,7 +591,7 @@ extension IAPManager {
                          paywallType: PaywallType,
                          productID: String,
                          buyHandle: IAPPurchaseBlock? = nil) {
-        guard isInitialized else {
+        guard Self.isInitialized else {
             let result = IAPInternalError.configurationError.result
             buyHandle?(result)
             return
@@ -624,7 +631,7 @@ extension IAPManager {
                          paywallType: PaywallType,
                          product: IAPProduct,
                          buyHandle: IAPPurchaseBlock? = nil) {
-        guard isInitialized else {
+        guard Self.isInitialized else {
             let result = IAPInternalError.configurationError.result
             buyHandle?(result)
             return
@@ -660,7 +667,7 @@ extension IAPManager {
     /// - Returns: IAPManager实例
     @discardableResult
     public func restorePurchase(handle: ((_ result: IAPPurchaseResult) -> ())? = nil) {
-        guard isInitialized else {
+        guard Self.isInitialized else {
             let result = IAPInternalError.configurationError.result
             handle?(result)
             return

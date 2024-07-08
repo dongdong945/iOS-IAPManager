@@ -17,7 +17,8 @@ import Adpt
 public struct IAPPurchaseSDK {
     let sdk: IAPManagerInterface.Type
 
-//    static let none: IAPPurchaseSDK = .init(sdk: "none")
+    static let empty: IAPPurchaseSDK = .init(sdk: EmptyPurchase.self)
+    
 #if canImport(RC)
     static let rc: IAPPurchaseSDK = .init(sdk: RCManager.self)
 #endif
@@ -25,4 +26,10 @@ public struct IAPPurchaseSDK {
 #if canImport(Adpt)
     static let adapty: IAPPurchaseSDK = .init(sdk: AdaptyManager.self)
 #endif
+    
+    internal var platform: IAPManagerInterface { sdk.instance }
+    
+    internal var isEmpty: Bool {
+        return sdk is IAPManagerInterface.Type
+    }
 }

@@ -115,7 +115,7 @@ extension RCManager: IAPManagerInterface {
     }
     
     
-    public func iapInitialize(configParams: any IAPConfiguration, completion: ((IAPError?) -> Void)?) {
+    public func iapInitialize(configParams: any IAPConfiguration, completion: ((IAPError?) -> Void)?) -> Self {
         buildConfig { acInfo in
             acInfo.publicKey = configParams.iapPublicKey
             acInfo.identify = configParams.iapIdentify
@@ -127,9 +127,7 @@ extension RCManager: IAPManagerInterface {
         
         enableRevenueCatIDFA()
         
-        PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil)
-        PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil)
-        
+        return self
     }
     
     public func purchase(productID: String, buyHandle: IAPPurchaseBlock?) {

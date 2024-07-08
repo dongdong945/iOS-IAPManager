@@ -13,7 +13,7 @@ public typealias IAPPurchaseBlock = (_ result: IAPPurchaseResult) -> Void
 public protocol IAPManagerInterface {
     
     /// 返回内购SDK的实例
-    static var shared: Self { get }
+    static var instance: Self { get }
     
     ///是否自动续订
     var isRenew: Bool { get }

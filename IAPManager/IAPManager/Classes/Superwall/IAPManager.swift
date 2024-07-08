@@ -12,16 +12,15 @@ import SuperPaywall
 import FIREvents
 import SuperwallKit
 
-public final class IAPManager: NSObject, SubscriptionCommonProtocol, SubscriptionViewEventsProtocol {
+public final class IAPManager: NSObject {
 
+#if DEBUG
     //开发时是否直接设置为会员，默认非会员
     public var debugCloseIap = false
-
-    //不管是否已经订阅，是否每次调用接口都尝试弹出paywall，默认已订阅就不再弹出
-    public var forcePopUp = false
-
+#endif
+    
     /// 接收到TrialStarted通知
-    public var trialInfo: SubscriptionTrial?
+    internal var trialInfo: SubscriptionTrial?
         
     public static let shared = IAPManager()
 
@@ -306,7 +305,6 @@ extension IAPManager {
                              paywallType: PaywallType,
                              userProperty: [String: Any],
                              adaptedJSString: String?) -> Self? {
-        guard debugCloseIap == false else { return nil }
 
         guard checkInitial() else { return nil }
 
@@ -340,7 +338,6 @@ extension IAPManager {
     public func setUpEventsPaywall<T: FIREventSendable>(name: T,
                                                        params: [T.Parameter: Any],
                                                        userProperty: [String: Any]) -> Self? {
-        guard debugCloseIap == false else { return nil }
 
         guard checkInitial() else { return nil }
 
@@ -398,7 +395,7 @@ extension IAPManager {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.isSubscription{ [weak self] in
-            guard let self = self, self.forcePopUp else { return false }
+            guard let self = self else { return false }
 
             return self.isActive
         }
@@ -576,7 +573,7 @@ extension IAPManager {
     }
 }
 
-//MARK: - Only RevenueCat
+//MARK: - 购买模块
 extension IAPManager {
     /// 执行购买
     /// - Parameters:
@@ -716,3 +713,6 @@ extension IAPManager {
     }
     
 }
+
+
+extension IAPManager: SubscriptionViewEventsProtocol {}

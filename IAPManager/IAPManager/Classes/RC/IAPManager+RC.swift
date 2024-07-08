@@ -110,7 +110,7 @@ extension Package: IAPProduct {
 
 extension RCManager: IAPManagerInterface {
     
-    public static var instance: RC.RCManager {
+    public static var instance: IAPManagerInterface {
         return shared
     }
     
@@ -147,7 +147,7 @@ extension RCManager: IAPManagerInterface {
         restore(completion: block)
     }
     
-    public var profile: any IAPProfile {
+    public var iapUserProfile: IAPProfile? {
         return RCCustonInfo(uid: Purchases.shared.appUserID)
     }
     

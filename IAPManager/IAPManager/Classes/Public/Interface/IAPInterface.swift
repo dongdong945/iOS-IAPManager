@@ -13,7 +13,7 @@ public typealias IAPPurchaseBlock = (_ result: IAPPurchaseResult) -> Void
 public protocol IAPManagerInterface {
     
     /// 返回内购SDK的实例
-    static var instance: Self { get }
+    static var instance: IAPManagerInterface { get }
     
     ///是否自动续订
     var isRenew: Bool { get }
@@ -25,7 +25,7 @@ public protocol IAPManagerInterface {
     var isActive: Bool { get }
     
     /// 个人信息
-    var profile: IAPProfile { get }
+    var iapUserProfile: IAPProfile? { get }
     
     /// 登录
     func login(uid: String, completion: ((Bool) -> Void)?)

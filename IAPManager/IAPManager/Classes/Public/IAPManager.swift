@@ -703,7 +703,7 @@ extension IAPManager {
             handle?(result)
 
             guard let self = self else { return }
-            let sub_id = self.purchaseWrapper.profile.profileId
+            let sub_id = self.purchaseWrapper.iapUserProfile?.profileId ?? ""
             if let error = result.error {
                 var params = [FIREvents.IAPManager_Custom.Parameter : Any]()
                 params[.subID] = sub_id

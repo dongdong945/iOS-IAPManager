@@ -47,11 +47,17 @@ TODO: A IapManager component for internal use.
       rc.dependency 'IAPManager/Core'
       rc.dependency 'RC', '~> 10.0.26'
   end
+  
+  s.subspec 'adpt' do |adpt|
+    adpt.source_files = "#{sourceDir}/Adpt/**/*"
+    adpt.dependency 'IAPManager/Core'
+    adpt.dependency 'Adpt', '~> 21.0.21'
+  end
 
   s.subspec 'superwall' do | sw |
     sw.source_files = "#{sourceDir}/Superwall/**/*"
     sw.dependency 'IAPManager/Core'
-    sw.dependency 'SuperPaywall', '~> 8.2.4'
+    sw.dependency 'SuperPaywall', '~> 8.2.6'
   end
 
   s.default_subspec = 'Core'

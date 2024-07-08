@@ -22,7 +22,7 @@ final class EmptyPurchase: IAPManagerInterface {
         case needUpdatePurchaseState
     }
     
-    static var instance: EmptyPurchase {
+    static var instance: IAPManagerInterface {
         return EmptyPurchase()
     }
     
@@ -32,7 +32,7 @@ final class EmptyPurchase: IAPManagerInterface {
     
     var isActive: Bool = false
     
-    var profile: any IAPProfile {
+    var iapUserProfile: IAPProfile? {
         return CustomInfo(uid: "empty")
     }
     

@@ -86,11 +86,14 @@ PODS:
     - GoogleUtilities/Privacy
   - IAPManager/Core (11.4.0):
     - FIREvents (>= 6.2.12)
-  - IAPManager/superwall (11.4.0):
+  - IAPManager/rc (11.4.0):
     - FIREvents (>= 6.2.12)
     - IAPManager/Core
     - RC (~> 10.0.26)
-    - SuperPaywall (~> 8.2.4)
+  - IAPManager/superwall (11.4.0):
+    - FIREvents (>= 6.2.12)
+    - IAPManager/Core
+    - SuperPaywall (~> 8.2.6)
   - nanopb (2.30910.0):
     - nanopb/decode (= 2.30910.0)
     - nanopb/encode (= 2.30910.0)
@@ -107,6 +110,7 @@ PODS:
 DEPENDENCIES:
   - FIREvents/Core (>= 6.1.7)
   - FIREvents/FirebaseAdapter (>= 6.1.7)
+  - IAPManager/rc (from `../`)
   - IAPManager/superwall (from `../`)
 
 SPEC REPOS:
@@ -140,7 +144,7 @@ SPEC CHECKSUMS:
   FIREvents: c50badd9e22c6937df39db59ada3eca79e937cfe
   GoogleAppMeasurement: f3abf08495ef2cba7829f15318c373b8d9226491
   GoogleUtilities: d053d902a8edaa9904e1bd00c37535385b8ed152
-  IAPManager: 7b7b57db7ef70344a9e762fe066734a65d83f94e
+  IAPManager: 9a541399c35c8fbace8566e23c64457972ee30ea
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RC: 2b0c3b5fd15e2651d142beaf73027f756df18cd8
@@ -148,6 +152,6 @@ SPEC CHECKSUMS:
   SuperPaywall: b58374e81cb30d1bf73e3376a0b440ceea7444ef
   SuperwallKit: 6ce914fbaa2d7a5cc47bd5699da53165e847514f
 
-PODFILE CHECKSUM: a9da0adba6ca0b9c4472c061b93e7775fad73366
+PODFILE CHECKSUM: 19ba546de6e81ccc37eed618fcce3a0063539caf
 
 COCOAPODS: 1.15.2

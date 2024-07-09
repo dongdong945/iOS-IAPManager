@@ -25,6 +25,9 @@ public protocol IAPPaywallConfiguration {
 /// IAPManager 初始化需要的配置
 public protocol IAPConfiguration {
     
+    /// 项目所有的placement
+    var iapPlacements: [String] { set get }
+    
     /// 各个平台配置的apiKey
     var iapPublicKey: String { set get }
     

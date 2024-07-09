@@ -27,15 +27,6 @@ public final class IAPManager {
     /// 是否已经初始化配置
     private static var isInitialized = false
     
-    ///配置 sdk 主工程可以切换
-    public static func initialize(sdk: IAPPurchaseSDK) {
-        if isInitialized {
-            return
-        }
-        SDKPlatform = sdk
-        isInitialized = true
-    }
-    
     /// 接收到TrialStarted通知
     internal var trialInfo: SubscriptionTrial?
         
@@ -60,8 +51,13 @@ public final class IAPManager {
         #endif
     }
     
+    /// 用户的订阅平台ID
+    public var iapSubID: String? {
+        return purchaseWrapper.iapSubID
+    }
+    
     /// IAPManager SDK 初始化配置参数
-    private var iapSDKParams: any IAPConfigInit = IAPManagerConfig()
+    private(set) var iapSDKParams: any IAPConfigInit = IAPManagerConfig()
 
     /// 外部传入的接口，当无法弹出superwall时的预置处理（比如各项目弹出内置paywall单独使用RevenueCat接口完成支付）
     private var errorHandle: ((_ err: Error?) -> Void)?
@@ -72,10 +68,11 @@ public final class IAPManager {
 #if canImport(SuperPaywall)
     /// 初始化的superwall临时缓存
     private var superWall: SuperPaywall.Interface?
-
+    /// 初始化superwall非主动触发
+    private var superWallPassiveConfig = false
+#endif
     /// 监听网络状态变化后再次缓存superwall
     private var hasReloadSuperwall: Bool = false
-#endif
     /// events paywallSource 参数缓存
     private var paywallSource: PaywallSource?
     /// events paywallType 参数
@@ -91,6 +88,10 @@ public final class IAPManager {
     
     private lazy var purchaseWrapper = Self.SDKPlatform.platform
     
+    private var offerMap = [String: IAPOfferOrPaywall]()
+    
+    private var productsMap = [String: [IAPProduct]]()
+    
     private init() {
 
         let T = purchaseWrapper.iapNotificationType
@@ -102,34 +103,42 @@ public final class IAPManager {
 
     /// 优先级最高的基础配置，初始化时必须优先调用
     /// - Parameters:
+    ///   - sdk: 主工程指定
     ///   - block: 各自的配置信息，必须实现
-    ///   - completion: 配置时可能出现的RevenueCat出错信息
-    public func config(
-        platforms: Set<Platform> = [.firebase],
-        block: (
-            (_ iapConfig: inout IAPConfigInit) -> Void
-        ),
+    ///   - completion: 配置完成的回调
+    public static func config(
+        sdk: IAPPurchaseSDK,
+        eventsPlatforms: Set<Platform> = [.firebase],
+        param: (_ iapConfig: inout IAPConfigInit) -> Void,
         completion: ((Error?) -> Void)? = nil,
         lastSubscribeState: Bool = false
     ) {
         
-        assert(!Self.SDKPlatform.isEmpty, "IAPManager.initialize() 方法没有调用")
+        SDKPlatform = sdk
+        isInitialized = !sdk.isEmpty
+        assert(!sdk.isEmpty, "没有指定有效的内购平台")
         
-        eventsPlatforms = platforms
+        let iap = IAPManager.shared
+        iap.eventsPlatforms = eventsPlatforms
+        iap.lastActiveState = lastSubscribeState
         
-        block(&iapSDKParams)
+        param(&iap.iapSDKParams)
         
+        assert(iap.iapSDKParams.iapPlacements.count > 0, "iapPlacements为空")
 #if canImport(SuperPaywall)
         SuperPaywall.configAPI(
-            key: iapSDKParams.iapPaywallPublicKey,
-            dataCollectionEnabled: iapSDKParams.iapPaywallDataCollectionEnable,
-            language: iapSDKParams.iapPaywallLocaleIdentifier
+            key: iap.iapSDKParams.iapPaywallPublicKey,
+            dataCollectionEnabled: iap.iapSDKParams.iapPaywallDataCollectionEnable,
+            language: iap.iapSDKParams.iapPaywallLocaleIdentifier
         )
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            assert(iap.superWallPassiveConfig, "IAPManager.enablePassivePaywall没有初始化")
+        }
 #endif
-
-        purchaseWrapper.iapInitialize(configParams: iapSDKParams, completion: completion)
-
-        lastActiveState = lastSubscribeState
+        iap.purchaseWrapper.iapInitialize(configParams: iap.iapSDKParams) { err in
+            completion?(err)
+            iap.cacheAllPaywallAndProducts()
+        }
     }
 
 }
@@ -177,8 +186,8 @@ extension IAPManager {
                      adaptedJSString: adaptedJSString)?
         .configPaywallUI()?
         .checkSubscriptionState()?
-        .purchase(buyHandle: buyHandle)?
-        .restore(restoreHandle: restoreHandle)?
+        .paywallPurchase(buyHandle: buyHandle)?
+        .paywallRestore(restoreHandle: restoreHandle)?
         .show(showHandle: showHandle)?
         .dismiss(dismissHandle: dismissHandle)?
         .error(errorHandle: errorHandle)?
@@ -210,8 +219,8 @@ extension IAPManager {
                           userProperty: userProperty)?
         .configPaywallUI()?
         .checkSubscriptionState()?
-        .purchase(buyHandle: buyHandle)?
-        .restore(restoreHandle: restoreHandle)?
+        .paywallPurchase(buyHandle: buyHandle)?
+        .paywallRestore(restoreHandle: restoreHandle)?
         .show(showHandle: showHandle)?
         .dismiss(dismissHandle: dismissHandle)?
         .error(errorHandle: errorHandle)
@@ -226,6 +235,7 @@ extension IAPManager {
         restoreHandler: @escaping (_ result: IAPPurchaseResult) -> Void,
         isSubscribedHandler: @escaping () -> Bool
     ) {
+        superWallPassiveConfig = true
         SuperPaywall.configPassivePaywall { product, complete in
             guard let buyProduct = product else {
                 let err = IAPInternalError.productNotAvailable
@@ -252,7 +262,7 @@ extension IAPManager {
                         buyHandler(result)
                         return
                     }
-                    if let resultError = result.error, resultError.localizedDescription.count > 0 {
+                    if let resultError = result.iapError, resultError.localizedDescription.count > 0 {
                         complete?(.failed(resultError))
                         buyHandler(result)
                         return
@@ -267,13 +277,13 @@ extension IAPManager {
                 }
             }
         } restore: { complete in
-            self.restorePurchase { [weak self] result in
+            self.restore { [weak self] result in
                 DispatchQueue.main.async {
                     let err: Error?
                     if result.isActive {
                         err = nil
                     } else {
-                        err = result.error ?? IAPInternalError.unknownError
+                        err = result.iapError ?? IAPInternalError.unknownError
                     }
                     complete?(err)
                     restoreHandler(result)
@@ -431,7 +441,7 @@ extension IAPManager {
     /// - Parameter buyHandle: 点击paywall进行购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    fileprivate func purchase(buyHandle: ((_ result: IAPPurchaseResult) -> ())? = nil) -> Self? {
+    fileprivate func paywallPurchase(buyHandle: ((_ result: IAPPurchaseResult) -> ())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.buyProduct({ paywall, product, complete in
@@ -461,7 +471,7 @@ extension IAPManager {
                         return
                     }
                     guard result.isBuySucess || result.isActive else {
-                        let err = result.error ?? IAPInternalError.productNotAvailable
+                        let err = result.iapError ?? IAPInternalError.productNotAvailable
                         complete?(.failed(err))
                         return
                     }
@@ -477,16 +487,16 @@ extension IAPManager {
     /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
     /// - Returns: IAPManager实例
     @discardableResult
-    fileprivate func restore(restoreHandle: ((_ result: IAPPurchaseResult) -> ())? = nil) -> Self? {
+    fileprivate func paywallRestore(restoreHandle: ((_ result: IAPPurchaseResult) -> ())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
         superWall?.restored{ [weak self] paywall, complete in
-            self?.restorePurchase { result in
+            self?.restore { result in
                 let err: Error?
                 if result.isActive {
                     err = nil
                 } else {
-                    err = result.error ?? IAPInternalError.unknownError
+                    err = result.iapError ?? IAPInternalError.unknownError
                 }
                 complete?(err)
                 restoreHandle?(result)
@@ -598,18 +608,23 @@ extension IAPManager {
 
         return true
     }
-    
-    public func preLoadAllPaywall() {
-        guard hasReloadSuperwall == false else { return }
-        Superwall.shared.preloadAllPaywalls()
-        hasReloadSuperwall = true
-    }
 }
 #endif
-//MARK: - 购买模块
+//MARK: - 购买模块 public
 extension IAPManager {
+    public func reoad() {
+        guard hasReloadSuperwall == false else { return }
+#if canImport(SuperPaywall)
+        Superwall.shared.preloadAllPaywalls()
+#endif
+        cacheAllPaywallAndProducts()
+        hasReloadSuperwall = true
+    }
     /// 执行购买
     /// - Parameters:
+    ///   - designId: paywall的设计id发事件使用
+    ///   - paywallSource: paywall弹出节点
+    ///   - paywallType: paywall类型
     ///   - productID: 购买所需Product ID
     ///   - buyHandle: 点击paywall进行购买操作的callback
     public func purchase(designId: String,
@@ -628,7 +643,7 @@ extension IAPManager {
                                     paywallSource: paywallSource,
                                     paywallType: paywallType,
                                     eventsType: .purchase_continued)
-        purchaseWrapper.purchase(productID: productID) { [weak self] result in
+        self.purchase(productID: productID) { [weak self] result in
             buyHandle?(result)
 
             if result.isActive {
@@ -648,9 +663,10 @@ extension IAPManager {
 
     /// 执行购买
     /// - Parameters:
+    ///   - designId: paywall的设计id发事件使用
     ///   - paywallSource: paywall弹出节点
     ///   - paywallType: paywall类型
-    ///   - package: 购买所需package
+    ///   - product: 购买所需product
     ///   - buyHandle: 点击paywall进行购买操作的callback
     public func purchase(designId: String,
                          paywallSource: PaywallSource,
@@ -672,7 +688,8 @@ extension IAPManager {
                                     eventsType: .purchase_continued)
 
         purchaseWrapper.purchase(product: product) { [weak self] result in
-
+            buyHandle?(result)
+            
             if result.isBuySucess || result.isActive {
                 guard let self = self else { return }
 
@@ -689,10 +706,8 @@ extension IAPManager {
     }
     
     ///  执行恢复购买
-    /// - Parameter restoreHandle: 点击paywall进行恢复购买操作的callback
-    /// - Returns: IAPManager实例
-    @discardableResult
-    public func restorePurchase(handle: ((_ result: IAPPurchaseResult) -> ())? = nil) {
+    /// - Parameter handle: 点击恢复购买操作的callback
+    public func restore(handle: ((_ result: IAPPurchaseResult) -> ())? = nil) {
         guard Self.isInitialized else {
             let result = IAPInternalError.configurationError.result
             handle?(result)
@@ -703,8 +718,8 @@ extension IAPManager {
             handle?(result)
 
             guard let self = self else { return }
-            let sub_id = self.purchaseWrapper.iapUserProfile?.profileId ?? ""
-            if let error = result.error {
+            let sub_id = self.purchaseWrapper.iapSubID ?? ""
+            if let error = result.iapError {
                 var params = [FIREvents.IAPManager_Custom.Parameter : Any]()
                 params[.subID] = sub_id
                 params[.device] = self.getDevice()
@@ -717,24 +732,8 @@ extension IAPManager {
         }
     }
     
-    /// 获取指定offer的产品列表
-    ///   - offerOrPaywall: 外界传递的offeringID 或者 paywallID
-    ///   - completion: 获取的Products callback
-    public func getProducts(offerOrPaywall: String) -> [IAPProduct] {
-        return purchaseWrapper.getProducts(offerOrPaywall: offerOrPaywall)
-    }
-    
-    /// 获取指定placement的产品列表
-    ///   - placementID: 外界传递的placementID
-    public func getProducts(placementID: String) -> [IAPProduct] {
-        return purchaseWrapper.getProducts(placementID: placementID)
-    }
-    
-    /// 获取产品信息
-    /// - Parameter productID: 外界传递的offeringID
-    /// - Returns: 获取的Product
-    public func getProduct(productID: String) -> IAPProduct? {
-        return nil
+    public func getOfferingOrPaywall(placementID: String, completion: (( IAPOfferOrPaywall?) -> Void)?) {
+        purchaseWrapper.getOfferingOrPaywall(placementID: placementID, completion: completion)
     }
     
     public func login(uid: String, completion: ((Bool) -> Void)?) {
@@ -745,7 +744,119 @@ extension IAPManager {
         purchaseWrapper.logout(completion: completion)
     }
     
+    public func setAttribution(_ name: IAPAttribution, value: String?) {
+        purchaseWrapper.setAttribution(name, value: value)
+    }
+    
+    public func updateProfile(_ name: IAPProfileCategory, value: String?) {
+        purchaseWrapper.updateProfile(name, value: value)
+    }
 }
 
+extension IAPManager {
+    private func cacheAllPaywallAndProducts() {
+        let placements = iapSDKParams.iapPlacements
+        Task {
+            var offerDict = [String: IAPOfferOrPaywall]()
+            var productsDict = [String: [IAPProduct]]()
+            for place in placements {
+                guard let offer = await self.getOfferingOrPaywall(placementID: place) else {
+                    continue
+                }
+                offerDict[place] = offer
+                let arr = await offer.getProductList()
+                productsDict[place] = arr
+            }
+            DispatchQueue.main.async {
+                self.offerMap = offerDict
+                self.productsMap = productsDict
+            }
+        }
+    }
+}
 
-extension IAPManager: SubscriptionViewEventsProtocol {}
+extension IAPManager: SubscriptionViewEventsProtocol {
+    
+    /// 根据 product id 购买
+    /// - Parameters:
+    ///   - productID: 外部传入的 产品ID
+    ///   - buyHandle: 购买结果回调
+    fileprivate func purchase(productID: String, buyHandle: IAPPurchaseBlock?) {
+        
+        if let product = productsMap.values.flatMap{$0}.first(where: {$0.productId == productID}) {
+            purchaseWrapper.purchase(product: product, buyHandle: buyHandle)
+            return
+        }
+        
+        let placements = iapSDKParams.iapPlacements
+
+        Task {
+            var product: IAPProduct?
+            for place in placements {
+                guard let paywall = await self.getOfferingOrPaywall(placementID: place)  else {
+                    continue
+                }
+                let products = await paywall.getProductList()
+                if let p = products.first(where: { $0.productId ==  productID}) {
+                    product = p
+                    break
+                }
+            }
+            if let p = product {
+                purchaseWrapper.purchase(product: p, buyHandle: buyHandle)
+            } else {
+                DispatchQueue.main.async {
+                    let result = IAPInternalError.productNotAvailable.result
+                    buyHandle?(result)
+                }
+            }
+        }
+    }
+    
+    
+    /// 获取指定 placement的 offer或者paywall
+    /// - Parameter placementID: 指定的placement
+    /// - Returns: [offer/paywall]
+    public func getOfferingOrPaywall(placementID: String) async -> IAPOfferOrPaywall? {
+        return await withCheckedContinuation { continuation in
+            self.getOfferingOrPaywall(placementID: placementID) { result in
+                continuation.resume(returning: result)
+            }
+        }
+    }
+    
+    ///购买指定产品id的异步方法
+    public func purchase(
+        designId: String,
+        paywallSource: PaywallSource,
+        paywallType: PaywallType,
+        productID: String
+    ) async -> IAPPurchaseResult {
+        return await withCheckedContinuation { continuation in
+            self.purchase(designId: designId, paywallSource: paywallSource, paywallType: paywallType, productID: productID) { result in
+                continuation.resume(returning: result)
+            }
+        }
+    }
+    
+    ///购买指定产品的异步方法
+    public func purchase(
+        designId: String,
+        paywallSource: PaywallSource,
+        paywallType: PaywallType,
+        product: IAPProduct
+    ) async -> IAPPurchaseResult {
+        return await withCheckedContinuation { continuation in
+            self.purchase(designId: designId, paywallSource: paywallSource, paywallType: paywallType, product: product) { result in
+                continuation.resume(returning: result)
+            }
+        }
+    }
+    
+    /// 获取指定placement配置的产品列表
+    /// - Parameter placementID: 指定的placement
+    /// - Returns: 产品列表
+    public func getProducts(placementID: String) -> [IAPProduct] {
+        return productsMap[placementID] ?? []
+    }
+}

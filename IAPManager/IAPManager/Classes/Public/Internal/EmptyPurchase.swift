@@ -8,11 +8,22 @@
 import Foundation
 
 final class EmptyPurchase: IAPManagerInterface {
+    var iapSubID: String? { nil }
     
-    struct CustomInfo: IAPProfile {
-        var profileId: String { uid }
+    func getProducts(placementID: String, completion: (([any IAPProduct]) -> Void)?) {
         
-        let uid: String
+    }
+    
+    func getOfferingOrPaywall(placementID: String, completion: (((any IAPOfferOrPaywall)?) -> Void)?) {
+        
+    }
+
+    
+    func updateProfile(_ name: IAPProfileCategory, value: String?) {
+        
+    }
+    
+    func setAttribution(_ name: IAPAttribution, value: String?) {
     }
     
     enum EmptyPurchaseNotiType: String, IAPNotification {
@@ -31,10 +42,6 @@ final class EmptyPurchase: IAPManagerInterface {
     var isTrial: Bool = false
     
     var isActive: Bool = false
-    
-    var iapUserProfile: IAPProfile? {
-        return CustomInfo(uid: "empty")
-    }
     
     func login(uid: String, completion: ((Bool) -> Void)?) { }
     
@@ -58,18 +65,6 @@ final class EmptyPurchase: IAPManagerInterface {
     
     func restore(handle: IAPPurchaseBlock?) {
         
-    }
-    
-    func getProducts(offerOrPaywall: String) -> [any IAPProduct] {
-        return []
-    }
-    
-    func getProducts(placementID: String) -> [any IAPProduct] {
-        return []
-    }
-    
-    func getProduct(productID: String) -> (any IAPProduct)? {
-        return nil
     }
     
 }

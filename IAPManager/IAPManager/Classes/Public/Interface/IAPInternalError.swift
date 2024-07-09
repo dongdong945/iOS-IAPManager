@@ -30,7 +30,7 @@ public enum IAPInternalError: Int, CustomNSError, CustomStringConvertible {
 public extension IAPInternalError {
     
     var result: PurchaseResult {
-        return .init(error: self)
+        return .init(iapError: self)
     }
     
     /// IAPManager框架内的使用
@@ -40,7 +40,7 @@ public extension IAPInternalError {
         
         public var isActive: Bool = false
         
-        public var error: CustomNSError?
+        public var iapError: CustomNSError?
         
         public var userCancel: Bool = false
         
@@ -48,6 +48,6 @@ public extension IAPInternalError {
         
         public var transactionIdentifier: String? = nil
         
-        public var transaction: (any IAPTranscation)? = nil
+        public var transaction: IAPTranscation? = nil
     }
 }

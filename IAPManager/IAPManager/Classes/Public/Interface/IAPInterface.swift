@@ -24,8 +24,8 @@ public protocol IAPManagerInterface {
     ///是否处于订阅有效期
     var isActive: Bool { get }
     
-    /// 个人信息
-    var iapUserProfile: IAPProfile? { get }
+    /// 用户的订阅平台ID
+    var iapSubID: String? { get }
     
     /// 登录
     func login(uid: String, completion: ((Bool) -> Void)?)
@@ -38,13 +38,6 @@ public protocol IAPManagerInterface {
     
     ///初始化
     func iapInitialize(configParams: IAPConfiguration, completion: ((Error?) -> Void)?)
-    
-    /// 购买方法
-    /// - Parameters:
-    ///   - productID: 指定购买的产品 ID
-    ///   - buyHandle: 购买结果的回调
-    func purchase(productID: String, buyHandle: IAPPurchaseBlock?)
-    
     /// 购买方法
     /// - Parameters:
     ///   - productID: 指定购买的产品
@@ -55,21 +48,19 @@ public protocol IAPManagerInterface {
     /// - Parameters:
     ///   - handle: 恢复结果的回调
     func restore(handle: IAPPurchaseBlock?)
+    /// 获取指定placement的[offer/paywall]
+    /// - Parameter placementID: 外界传递的placementID
+    /// - Parameter completion: 结果回调
+    func getOfferingOrPaywall(
+        placementID: String,
+        completion: ((IAPOfferOrPaywall?) -> Void)?
+    )
     
-    /// 获取产品列表
-    /// - Parameter offerOrPaywall: offerID 或者 paywallID
-    /// - Returns: 获取的Product 列表
-    func getProducts(offerOrPaywall: String) -> [IAPProduct]
+    /// 属性归因设置
+    func setAttribution(_ name: IAPAttribution, value: String?)
     
-    /// 获取指定placement的产品列表
-    ///   - placementID: 外界传递的placementID
-    /// - Returns: 获取的Product 列表
-    func getProducts(placementID: String) -> [IAPProduct]
-    
-    /// 获取产品信息
-    /// - Parameter productID: 外界传递的offeringID
-    /// - Returns: 获取的Product
-    func getProduct(productID: String) -> IAPProduct?
+    /// 个人信息数据收集
+    func updateProfile(_ name: IAPProfileCategory, value: String?)
 }
 
 

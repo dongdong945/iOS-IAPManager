@@ -65,3 +65,13 @@ extension IAPManager {
 }
 
 
+extension NotificationCenter {
+    
+    static func add(
+        observer: Any,
+        selector: Selector,
+        noti: any IAPNotification
+    ) {
+        NotificationCenter.default.addObserver(observer, selector: selector, name: .init(noti.rawValue), object: nil)
+    }
+}

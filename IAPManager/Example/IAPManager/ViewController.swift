@@ -47,19 +47,17 @@ class ViewController: UIViewController {
             //
         }
 
-         
-
-//        IAPManager.shared.popUpByEvent(name: .paywall_viewed, params: [.product_id:""], userProperty: [:]) { err in
-//            //
-//        } buyHandle: { result in
-//            //
-//        } restoreHandle: { result in
-//            //
-//        } showHandle: { paywall in
-//            //
-//        } dismissHandle: {
-//            //
+//        let produs = IAPManager.shared.getProducts(placementID: "onboarding")
+//        if produs.count > 0 {
+//            IAPManager.shared.purchase(designId: "obpaywall", paywallSource: .onloading, paywallType: .onboarding, product: produs[0]) { res in
+//                if res.userCancel {
+//                    print("用户取消")
+//                } else {
+//                    print("订阅", res.isActive ? "成功" : "失败")
+//                }
+//            }
 //        }
+
 
     }
 

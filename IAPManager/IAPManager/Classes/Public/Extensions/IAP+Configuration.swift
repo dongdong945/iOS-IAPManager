@@ -10,6 +10,8 @@ import Foundation
 extension IAPManager {
     internal struct IAPManagerConfig: IAPConfigInit{
         
+        var iapPlacements: [String] = []
+        
         var iapPublicKey: String = ""
         
         var iapIdentify: String = ""

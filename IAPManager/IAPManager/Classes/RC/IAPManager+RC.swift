@@ -13,21 +13,25 @@ import RC
 
 extension RCManager.NotiType: IAPNotification { }
 
+extension Offering: IAPOfferOrPaywall {
+    
+    public func getProductList() async -> [IAPProduct] {
+        return availablePackages
+    }
+    
+}
+
+extension PublicError: CustomNSError { }
+
 extension RC.PurchaseResult: IAPPurchaseResult {
     
-    public var error: (any CustomNSError)? {
+    public var iapError: CustomNSError? {
         return self.error
     }
     
-    public var transaction: (any IAPTranscation)? {
+    public var transaction: IAPTranscation? {
         return transaction
     }
-}
-
-struct RCCustonInfo: IAPProfile {
-    var profileId: String { uid }
-    
-    let uid: String
 }
 
 extension Package: IAPProduct {
@@ -118,6 +122,9 @@ extension RCManager: IAPManagerInterface {
         return NotiType.self
     }
     
+    public var iapSubID: String? {
+        return Purchases.shared.appUserID
+    }
     
     public func iapInitialize(configParams: any IAPConfiguration, completion: ((Error?) -> Void)?) {
         buildConfig { acInfo in
@@ -132,10 +139,6 @@ extension RCManager: IAPManagerInterface {
         enableRevenueCatIDFA()
     }
     
-    public func purchase(productID: String, buyHandle: IAPPurchaseBlock?) {
-        purchases(productID: productID, completion: buyHandle)
-    }
-    
     public func purchase(product: IAPProduct, buyHandle: IAPPurchaseBlock?) {
         purchases(package: product as! Package, completion: buyHandle)
     }
@@ -147,20 +150,43 @@ extension RCManager: IAPManagerInterface {
         restore(completion: block)
     }
     
-    public var iapUserProfile: IAPProfile? {
-        return RCCustonInfo(uid: Purchases.shared.appUserID)
+    public func getOfferingOrPaywall(placementID: String, completion: (((any IAPOfferOrPaywall)?) -> Void)?) {
+        Purchases.shared.getOfferings { offers, error in
+            let res = offers?.currentOffering(forPlacement: placementID)
+            completion?(res)
+        }
     }
     
-    public func getProducts(offerOrPaywall: String) -> [any IAPProduct] {
-        return getPackges(offerID: offerOrPaywall)
-    }
-
-    public func getProducts(placementID: String) -> [any IAPProduct] {
-        return self.getPackges(forPlacement: placementID)
+    public func setAttribution(_ name: IAPAttribution, value: String?) {
+        let att = Purchases.shared.attribution
+        switch name {
+            case .adjustID:
+                att.setAdjustID(value)
+            case .appsFlyerID:
+                att.setAppsflyerID(value)
+            case .fBAnonID:
+                att.setFBAnonymousID(value)
+            case .mpParticleID:
+                att.setMparticleID(value)
+            case .oneSignalID:
+                att.setOnesignalID(value)
+            case .oneSignalUserID:
+                att.setOnesignalUserID(value)
+            case .airshipChannelID:
+                att.setAirshipChannelID(value)
+            case .cleverTapID:
+                att.setCleverTapID(value)
+            case .mixpanelDistinctID:
+                att.setMixpanelDistinctID(value)
+            case .firebaseAppInstanceID:
+                att.setFirebaseAppInstanceID(value)
+            default:
+                break
+        }
     }
     
-    public func getProduct(productID: String) -> (any IAPProduct)? {
-        return nil
+    public func updateProfile(_ name: IAPProfileCategory, value: String?) {
+        
     }
     
 }

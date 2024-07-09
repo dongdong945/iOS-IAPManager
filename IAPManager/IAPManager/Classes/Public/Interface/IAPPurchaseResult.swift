@@ -18,7 +18,7 @@ public protocol IAPPurchaseResult {
     /// 是否处于订阅有效期
     var isActive: Bool { get }
     /// 购买过程中出现的错误
-    var error: CustomNSError? { get }
+    var iapError: CustomNSError? { get }
     /// 是否是用户手动取消购买操作
     var userCancel: Bool { get }
     /// 用户第一次使用RevenueCat的日期

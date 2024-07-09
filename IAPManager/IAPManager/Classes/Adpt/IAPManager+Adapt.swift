@@ -7,185 +7,49 @@
 import Foundation
 import Adpt
 import Adapty
+import StoreKit
 
-extension AdaptyManager.NotiType: IAPNotification {}
+extension AdaptyPaywallProduct: IAPProduct {
+        
+    public var productId: String { return vendorProductId }
 
-extension AdaptyManager: IAPManagerInterface {
+    public var priceLocal: String? { return localizedPrice }
     
-    public static var instance: IAPManagerInterface {
-        return shared
-    }
-    
-    public var iapUserProfile: IAPProfile? {
-        guard let profile = AdaptyManager.shared.profile else { return nil }
-        return AdaptyIapProfile(profile: profile)
-    }
-    
-    public func login(uid: String, completion: ((Bool) -> Void)?) {
-        
-    }
-    
-    public func logout(completion: ((Bool) -> Void)?) {
-        
-    }
-    
-    public var iapNotificationType: any IAPNotification.Type {
-        return NotiType.self
-    }
-    
-    public func iapInitialize(configParams: any IAPConfiguration, completion: (((any Error)?) -> Void)?) {
-        
-    }
-    
-    public func purchase(productID: String, buyHandle: IAPPurchaseBlock?) {
-        
-    }
-    
-    public func purchase(product: any IAPProduct, buyHandle: IAPPurchaseBlock?) {
-        
-    }
-    
-    public func restore(handle: IAPPurchaseBlock?) {
-        
-    }
-    
-    public func getProducts(offerOrPaywall: String) -> [any IAPProduct] {
-        return []
-    }
-    
-    public func getProducts(placementID: String) -> [any IAPProduct] {
-        return []
-    }
-    
-    public func getProduct(productID: String) -> (any IAPProduct)? {
-        return nil
-    }
-    
-    
-}
-
-extension IAPManager {
-    public func logShow(placementId: String, local: String = Locale.current.identifier) async {
-        await AdaptyManager.shared.logShow(placementId: placementId, local: local)
-    }
-    
-    public func updateProfile(amplitudeDeviceId: String?) {
-        AdaptyManager.shared.updateAdaptyProfile(amplitudeDeviceId: amplitudeDeviceId)
-    }
-    public func updateProfile(mixpanelUserId: String?) {
-        AdaptyManager.shared.updateAdaptyProfile(mixpanelUserId: mixpanelUserId)
-    }
-    public func updateProfile(oneSignalSubscriptionId: String?) {
-        AdaptyManager.shared.updateAdaptyProfile(oneSignalSubscriptionId: oneSignalSubscriptionId)
-    }
-    public func updateProfile(customProperty: String, key: String) throws {
-        try AdaptyManager.shared.updateAdaptyProfile(customProperty: customProperty, key: key)
-    }
-}
-
-extension IAPManager {
-    
-    public struct AdaptyRemoteConfig: Codable {
-        let paywallDesigns: [PaywallDesigns]?
-        enum CodingKeys: String, CodingKey {
-            case paywallDesigns = "paywall_designs"
-        }
-    }
-    
-    public struct PaywallDesigns: Codable {
-        public let design: String?
-        public let products: [String]?
-        public let title: String?
-        public let subTitle: String?
-        public let button: String?
-        enum CodingKeys: String, CodingKey {
-            case products = "proucts"        // JSON中单词写错了。只能在这儿做兼容。。
-            case design = "design"
-            case title = "title"
-            case subTitle = "sub-title"
-            case button = "button"
-        }
-        
-        public init?(dict: [String: Any]) {
-            self.design = dict["design"] as? String
-            self.products = dict["products"] as? [String]
-            self.title = dict["title"] as? String
-            self.subTitle = dict["sub-title"] as? String
-            self.button = dict["button"] as? String
-        }
-    }
-    
-    public func getPaywallDesigns(placementId: String, local: String = Locale.current.identifier) async -> [PaywallDesigns] {
-        let paywall = try? await AdaptyManager.shared.asyncGetPaywall(placementId: placementId, local: local)
-        guard let paywall else { return [] }
-        guard let config = paywall.remoteConfig?.jsonString else { return [] }
-        let configString = config.replacingOccurrences(of: "\\", with: "")
-        guard let jsonData = configString.data(using: .utf8) else { return [] }
-        let modelObject = try? JSONDecoder().decode(AdaptyRemoteConfig.self, from: jsonData)
-        guard let designs = modelObject?.paywallDesigns else { return [] }
-        return designs
-    }
-    
-    public func getPaywallProducts(placementId: String, local: String = Locale.current.identifier) async throws -> [IapProduct] {
-        let adaptyProducts = try await AdaptyManager.shared.asyncGetProducts(placementId: placementId, local: local)
-        return adaptyProducts.map { AdaptyIapProduct(product: $0) }
-    }
-    
-    public func getPaywallProduct(placementId: String, productId: String, local: String = Locale.current.identifier) async throws -> IapProduct? {
-        let adaptyProducts = try await AdaptyManager.shared.getProduct(placementId: placementId, productId: productId, local: local)
-        return adaptyProducts.map { AdaptyIapProduct(product: $0) }
-    }
-    
-    public func getProfile() -> IapProfile? {
-        guard let profile = AdaptyManager.shared.profile else { return nil }
-        return AdaptyIapProfile(profile: profile)
-    }
-}
-
-
-
-struct AdaptyIapProduct: IapProduct {
-        
-    var productId: String { product.vendorProductId }
-    var price: Decimal { product.price }
-    var priceLocal: String? { product.localizedPrice }
-    var unit: IapUnit {
-        guard let adaptyUnit = product.subscriptionPeriod?.unit else { return .unknown }
+    public var unit: IAPUnit {
+        guard let adaptyUnit = subscriptionPeriod?.unit else { return .unknown }
         return convertAdaptyPeriodUnit(adaptyUnit: adaptyUnit)
     }
-    var numberOfUnits: Int {
-        var value = product.subscriptionPeriod?.numberOfUnits ?? 0
-        if product.subscriptionPeriod?.unit == .day, value == 7 {
+    
+    public var numberOfUnits: Int {
+        var value = subscriptionPeriod?.numberOfUnits ?? 0
+        if subscriptionPeriod?.unit == .day, value == 7 {
             value = 1
-        } else if product.subscriptionPeriod?.unit == .month, value == 3 {
+        } else if subscriptionPeriod?.unit == .month, value == 3 {
             value = 1
         }
         return value
     }
-    var currencyCode: String? { product.currencyCode }
-    var currencySymbol: String? { product.currencySymbol }
-    var freeUnit: IapUnit {
-        if let free = product.introductoryDiscount, free.paymentMode == .freeTrial {
+    
+    public var freeUnit: IAPUnit {
+        if let free = introductoryDiscount, free.paymentMode == .freeTrial {
             return convertAdaptyPeriodUnit(adaptyUnit: free.subscriptionPeriod.unit)
         }
         return .unknown
     }
-    var freePrice: Decimal {
-        if let free = product.introductoryDiscount, free.paymentMode == .freeTrial {
+    public var freePrice: Decimal {
+        if let free = introductoryDiscount, free.paymentMode == .freeTrial {
             return free.price
         }
         return 0
     }
-    var numberOfFreeUnits: Int {
-        if let free = product.introductoryDiscount, free.paymentMode == .freeTrial {
+    public var numberOfFreeUnits: Int {
+        if let free = introductoryDiscount, free.paymentMode == .freeTrial {
             return free.subscriptionPeriod.numberOfUnits
         }
         return 0
     }
     
-    var product: AdaptyPaywallProduct
-    
-    func convertAdaptyPeriodUnit(adaptyUnit: AdaptyPeriodUnit) -> IapUnit {
+    private func convertAdaptyPeriodUnit(adaptyUnit: AdaptyPeriodUnit) -> IAPUnit {
         switch adaptyUnit {
         case .day:
             return .day
@@ -201,9 +65,122 @@ struct AdaptyIapProduct: IapProduct {
     }
 }
 
-struct AdaptyIapProfile: IAPProfile {
-    var profileId: String {
-        profile.profileId
+extension AdaptyManager.NotiType: IAPNotification {}
+
+extension AdaptyPurchasedInfo: IAPTranscation {
+    public var sk1Transaction: SKPaymentTransaction? {
+        return self.transaction
     }
-    var profile: AdaptyProfile
+}
+
+extension Adpt.PurchasedResult: IAPPurchaseResult {
+    
+    public var iapError: CustomNSError? {
+        return self.error
+    }
+    
+    public var transaction: IAPTranscation? {
+        return purchasedInfo
+    }
+    
+}
+
+extension AdaptyPaywall: IAPOfferOrPaywall {
+    
+    public func getProductList() async -> [IAPProduct] {
+        let res = try? await Adapty.getPaywallProducts(paywall: self)
+        return res ?? []
+    }
+    
+    public func logShow() {
+        Adapty.logShowPaywall(self)
+    }
+    
+    public var remoteConfigString: String? {
+        return remoteConfig?.jsonString
+    }
+    
+}
+
+extension AdaptyManager: IAPManagerInterface {
+    
+    
+    
+    public static var instance: IAPManagerInterface {
+        return shared
+    }
+    
+    public var iapSubID: String? {
+        return AdaptyManager.shared.profile?.profileId
+    }
+    
+    public func login(uid: String, completion: ((Bool) -> Void)?) {
+        Adapty.identify(uid) { err in
+            completion?(err == nil)
+        }
+    }
+    
+    public func logout(completion: ((Bool) -> Void)?) {
+        Adapty.logout { err in
+            completion?(err == nil)
+        }
+    }
+    
+    public var iapNotificationType: any IAPNotification.Type {
+        return NotiType.self
+    }
+    
+    public func iapInitialize(configParams: any IAPConfiguration, completion: (((any Error)?) -> Void)?) {
+        AdaptyManager.shared.activate(
+            key: configParams.iapPublicKey,
+            level: configParams.iapIdentify
+        ) { profile, isActive, autoRenew in
+                completion?(nil)
+        }
+    }
+    
+    public func purchase(product: any IAPProduct, buyHandle: IAPPurchaseBlock?) {
+        AdaptyManager.shared.makePurchase(product: product as! AdaptyPaywallProduct) { purchasedResult in
+            buyHandle?(purchasedResult)
+        }
+    }
+    
+    public func restore(handle: IAPPurchaseBlock?) {
+        AdaptyManager.shared.restorePurchases { purchasedResult in
+            handle?(purchasedResult)
+        }
+    }
+    
+    public func getOfferingOrPaywall(
+        placementID: String,
+        completion: ((IAPOfferOrPaywall?) -> Void)?
+    ) {
+        AdaptyManager.shared.getPaywall(placementId: placementID) { res in
+            switch res {
+                case .success(let success):
+                    completion?(success)
+                case .failure:
+                    completion?(nil)
+            }
+        }
+    }
+    
+    public func setAttribution(_ name: IAPAttribution, value: String?) {
+       
+    }
+    
+    public func updateProfile(_ name: IAPProfileCategory, value: String?) {
+        switch name {
+            case .amplitudeDeviceId:
+                updateAdaptyProfile(amplitudeDeviceId: value)
+            case .mixpanelUserId:
+                updateAdaptyProfile(mixpanelUserId: value)
+            case .oneSignalSubscriptionId:
+                updateAdaptyProfile(oneSignalSubscriptionId: value)
+            case .custom(let k):
+                if let v = value {
+                    try? updateAdaptyProfile(customProperty: v, key: k)
+                }
+        }
+    }
 }

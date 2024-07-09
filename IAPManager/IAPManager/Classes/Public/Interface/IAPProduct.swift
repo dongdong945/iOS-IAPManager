@@ -7,8 +7,6 @@
 
 import Foundation
 
-public typealias IapUnit = IAPUnit
-
 public enum IAPUnit: String {
     case day
     case week
@@ -35,8 +33,6 @@ public enum IAPUnit: String {
     }
 }
 
-public typealias IapProduct = IAPProduct
-
 public protocol IAPProduct {
     var productId: String { get }
     var price: Decimal { get }
@@ -50,3 +46,38 @@ public protocol IAPProduct {
     var numberOfFreeUnits: Int { get }
 }
 
+public extension IAPProduct {
+    /// 获取平均价格带货币符
+    /// - Parameter denominator: 除法的分母
+    /// - Returns: 返回指定平均分的价格
+    func getAveragePrice(divide denominator: Float) -> String {
+        let totalPriceStr = priceLocal
+        let currencySymble = currencySymbol ?? "$"
+        let value = (price as NSDecimalNumber).floatValue
+        let perPrice = floor(value / denominator * 100.0) / 100.0
+        if totalPriceStr?.hasSuffix(currencySymble) == true {
+            return String(format: "%.2f%@", perPrice, currencySymble)
+        } else {
+            return String(format: "%@%.2f", currencySymble, perPrice)
+        }
+    }
+    
+    /// 返回价格的浮点数值
+    var doublePriceValue: Double {
+        return (price as NSDecimalNumber).doubleValue
+    }
+    
+    /// 返回产品的免费试用天数
+    var freeTrailDays: Int {
+        let count: Int
+        switch freeUnit {
+            case .unknown: count = 0
+            case .day: count = 1
+            case .week: count = 7
+            case .month: count = 30
+            case .quarter: count = 90
+            case .year: count = 365
+        }
+        return numberOfFreeUnits * count
+    }
+}

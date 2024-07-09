@@ -31,9 +31,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 //        } completion: { err in
 //            //
 //        }
-        
-        //使用rc模块
-        IAPManager.shared.config { iapConfig in
+        IAPManager.config(sdk: .rc) { iapConfig in
+            iapConfig.iapPlacements = ["onboarding", "standard", "banner"]
+            
             iapConfig.iapPublicKey = "appl_xZUmFwKXrdogbmaQkRmZcRcjPtU"
             iapConfig.iapIdentify = "premium_access"
             iapConfig.iapWebIdentify = "premium_access_stripe"
@@ -44,6 +44,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         } completion: { err in
             //
         }
+        
+        IAPManager.shared.enablePassivePaywall { result in
+            
+        } restoreHandler: { result in
+            
+        } isSubscribedHandler: {
+            return false
+        }
+
 
 //        IAPManager.shared.enablePassivePaywall { result in
 //            

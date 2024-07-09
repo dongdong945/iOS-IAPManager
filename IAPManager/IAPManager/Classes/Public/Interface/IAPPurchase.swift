@@ -27,6 +27,10 @@ public struct IAPPurchaseSDK {
     public static let adapty: IAPPurchaseSDK = .init(sdk: AdaptyManager.self)
 #endif
     
+    public static func create(_ type: IAPManagerInterface.Type) -> Self {
+        return .init(sdk: type)
+    }
+    
     internal var platform: IAPManagerInterface { sdk.instance }
     
     internal var isEmpty: Bool {

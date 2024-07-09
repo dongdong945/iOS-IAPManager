@@ -34,22 +34,22 @@ TODO: A IapManager component for internal use.
   sourceDir = "Sources"
   
   s.subspec 'Core' do | core |
-    core.source_files = "#{sourceDir}/IAPManager/**/*"
+    core.source_files = "#{sourceDir}/Core/**/*"
   end
 
-  s.subspec 'rc' do |rc|
+  s.subspec 'RC' do |rc|
       rc.source_files = "#{sourceDir}/RC/**/*"
       rc.dependency 'IAPManager/Core'
       rc.dependency 'RC', '~> 10.0.26'
   end
   
-  s.subspec 'adpt' do |adpt|
+  s.subspec 'Adpt' do |adpt|
     adpt.source_files = "#{sourceDir}/Adpt/**/*"
     adpt.dependency 'IAPManager/Core'
     adpt.dependency 'Adpt', '~> 21.0.21'
   end
 
-  s.subspec 'superwall' do | sw |
+  s.subspec 'Superwall' do | sw |
     sw.source_files = "#{sourceDir}/Superwall/**/*"
     sw.dependency 'IAPManager/Core'
     sw.dependency 'SuperPaywall', '~> 8.2.6'

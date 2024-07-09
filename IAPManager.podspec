@@ -28,18 +28,13 @@ TODO: A IapManager component for internal use.
   s.source           = { :git => 'https://github.com/retro-labs/optional-ios-swift.git', :tag => s.version.to_s }
   # s.social_media_url = 'https://twitter.com/<TWITTER_USERNAME>'
 
-  s.ios.deployment_target = '13.0'
+  s.ios.deployment_target = '14.0'
   s.static_framework = true
   
-  sourceDir = ""
-  if ENV['IAPManager_LocalPath'] == 'true'
-    sourceDir = 'IAPManager/Classes'
-  else
-    sourceDir = 'IAPManager/IAPManager/Classes'
-  end
+  sourceDir = "Sources"
   
   s.subspec 'Core' do | core |
-    core.source_files = "#{sourceDir}/Public/**/*"
+    core.source_files = "#{sourceDir}/IAPManager/**/*"
   end
 
   s.subspec 'rc' do |rc|

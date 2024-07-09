@@ -3,7 +3,7 @@ source ‘https://github.com/CocoaPods/Specs.git’
 
 use_frameworks!
 
-platform :ios, '13.0'
+platform :ios, '14.0'
 
 ENV['IAPManager_LocalPath'] = 'true'
 

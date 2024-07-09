@@ -125,7 +125,10 @@ public final class IAPManager {
         param(&iap.iapSDKParams)
         
         assert(iap.iapSDKParams.iapPlacements.count > 0, "iapPlacements为空")
+        assert(iap.iapSDKParams.iapPublicKey.count > 0, "apiPublicKey没有配置")
+        assert(iap.iapSDKParams.iapIdentify.count > 0, "Entitlement或者Access level没有配置")
 #if canImport(SuperPaywall)
+        assert(iap.iapSDKParams.iapPaywallPublicKey.count > 0, "superwall api key没有配置")
         SuperPaywall.configAPI(
             key: iap.iapSDKParams.iapPaywallPublicKey,
             dataCollectionEnabled: iap.iapSDKParams.iapPaywallDataCollectionEnable,

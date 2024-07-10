@@ -47,7 +47,7 @@ TODO: A IapManager component for internal use.
   s.subspec 'Adpt' do |adpt|
     adpt.source_files = "#{sourceDir}/Adpt/**/*"
     adpt.dependency 'IAPManager/Core'
-    adpt.dependency 'Adpt', '~> 21.0.21'
+    adpt.dependency 'Adapty', '~> 2.11.0'
   end
 
   s.subspec 'Superwall' do | sw |

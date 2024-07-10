@@ -5,7 +5,6 @@
 //  Created by chai chai on 2024/7/8.
 //
 import Foundation
-import Adpt
 import Adapty
 import StoreKit
 
@@ -104,10 +103,12 @@ extension AdaptyPaywall: IAPOfferOrPaywall {
 
 extension AdaptyManager: IAPManagerInterface {
     
-    
-    
     public static var instance: IAPManagerInterface {
         return shared
+    }
+    
+    public static var iapNotificationType: any IAPNotification.Type {
+        return NotiType.self
     }
     
     public var iapSubID: String? {
@@ -124,10 +125,6 @@ extension AdaptyManager: IAPManagerInterface {
         Adapty.logout { err in
             completion?(err == nil)
         }
-    }
-    
-    public var iapNotificationType: any IAPNotification.Type {
-        return NotiType.self
     }
     
     public func iapInitialize(configParams: any IAPConfiguration, completion: (((any Error)?) -> Void)?) {

@@ -17,7 +17,7 @@ public struct IAPPurchaseSDK {
 #endif
     
 #if canImport(Adapty)
-    public static let adapty: IAPPurchaseSDK = .init(sdk: AdaptyManager.self)
+    public static let adapty: IAPPurchaseSDK = .init(sdk: Adpt.self)
 #endif
     
     public static func create(_ type: IAPManagerInterface.Type) -> Self {

@@ -9,9 +9,9 @@ import Foundation
 import Adapty
 
 
-public typealias PurchasedResultBlock = (_ purchasedResult: PurchasedResult) -> Void
-public typealias PaywallResultBlock = (_ paywall: AdaptyPaywall?, _ error: AdaptyError?) -> Void
-public typealias ProductsResultBlock = (_ products: [AdaptyPaywallProduct], _ error: AdaptyError?) -> Void
+public typealias PurchasedResultBlock = (_ purchasedResult: Adpt.PurchasedResult) -> Void
+
+public typealias Adpt = AdaptyManager
 
 public class AdaptyManager {
     
@@ -378,6 +378,8 @@ extension AdaptyManager {
         case subscriptionConverted = "subscriptionConverted"
         /// 交易完成
         case needUpdatePurchaseState = "needUpdatePurchaseState"
+        /// 交易完成
+        case purchaseCompleted = "purchaseCompleted"
     }
     
     internal enum PurchasInfo: String {
@@ -402,19 +404,32 @@ extension AdaptyManager {
 
 
 extension NotificationCenter {
-    public static func add(_ observer: Any, _ selector: Selector, _ type: AdaptyManager.NotiType, _ object:Any? = nil){
-         NotificationCenter.default.addObserver(observer, selector: selector, name: NSNotification.Name(type.rawValue), object: object)
-    }
 
-    public static func remove(_ observer:Any, _ type: AdaptyManager.NotiType? = nil, _ object:Any? = nil){
-        if let notiName = type {
-            NotificationCenter.default.removeObserver(observer, name: NSNotification.Name(notiName.rawValue), object: object)
-        }else {
-            NotificationCenter.default.removeObserver(observer)
-        }
-    }
-
-    public static func send(_ type: AdaptyManager.NotiType, _ object:Any? = nil, _ userInfo: [AnyHashable : Any]? = nil){
+    fileprivate static func send(_ type: AdaptyManager.NotiType, _ object:Any? = nil, _ userInfo: [AnyHashable : Any]? = nil){
         NotificationCenter.default.post(name: NSNotification.Name(type.rawValue), object: object, userInfo: userInfo)
+    }
+}
+//MARK: - 购买结果
+extension AdaptyManager {
+    /// 交易结果
+    public struct PurchasedResult {
+        public var isBuySucess: Bool /// 购买操作是否执行成功；
+        public var isActive: Bool /// 是否处于订阅有效期；
+        public var error: AdaptyError? /// 购买过程中出现的错误；
+        public var userCancel:Bool /// 是否是用户手动取消购买操作；
+        public var firstDate:Date? /// 用户第一次使用的日期
+        
+        ///购买成功的交易id
+        public var transactionIdentifier: String?
+        ///购买成功的信息
+        public var purchasedInfo: AdaptyPurchasedInfo?
+        
+        public init(isBuySucess: Bool, isActive: Bool, error: AdaptyError? = nil, userCancel: Bool, firstDate: Date? = nil) {
+            self.isBuySucess = isBuySucess
+            self.isActive = isActive
+            self.error = error
+            self.userCancel = userCancel
+            self.firstDate = firstDate
+        }
     }
 }

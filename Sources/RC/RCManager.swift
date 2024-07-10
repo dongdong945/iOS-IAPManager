@@ -9,34 +9,13 @@
 import Foundation
 import StoreKit
 import RevenueCat
+import AppTrackingTransparency
+import AdSupport
 
-/// 交易结果
-public struct PurchaseResult {
-    public var isBuySucess: Bool /// 购买操作是否执行成功；
-    public var isActive:Bool /// 是否处于订阅有效期；
-    public var error: PublicError? /// 购买过程中出现的错误；
-    public var userCancel:Bool /// 是否是用户手动取消购买操作；
-    public var firstDate:Date? /// 用户第一次使用RevenueCat的日期
+public typealias RCErrorBlock = (_ error: Error?) -> Void
+public typealias RCResultBlock = (_ result: RC.PurchaseResult) -> ()
 
-    ///购买成功的交易id
-    public var transactionIdentifier: String?
-    ///购买成功的交易
-    public var transaction: StoreTransaction?
-    
-    public init(isBuySucess: Bool, isActive: Bool, error: PublicError? = nil, userCancel: Bool, firstDate: Date? = nil) {
-        self.isBuySucess = isBuySucess
-        self.isActive = isActive
-        self.error = error
-        self.userCancel = userCancel
-        self.firstDate = firstDate
-    }
-}
-
-public let RCStoreNotification = "RCManager_Purchase_Transaction_Noti"
-
-public typealias RCErrorBlock = (_ error: PublicError?) -> Void
-public typealias RCResultBlock = (_ result: PurchaseResult) -> ()
-public typealias RCProductsBlock = (_ products: [StoreProduct], _ error: PublicError?) -> Void
+public typealias RC = RCManager
 
 public final class RCManager: NSObject {
 
@@ -126,8 +105,10 @@ extension RCManager {
         case subscriptionRenewed = "subscriptionRenewed"
         /// 试用转化会员
         case subscriptionConverted = "subscriptionConverted"
-        /// 交易完成
+        /// 订阅状态改变
         case needUpdatePurchaseState = "needUpdatePurchaseState"
+        /// 交易完成
+        case purchaseCompleted = "purchaseCompleted"
     }
 
     internal enum PurchasInfo: String {
@@ -171,12 +152,51 @@ extension RCManager {
         syncPurchases(completionBlock: completion)
 
         isInitialized = true
+        
+        enableRevenueCatIDFA()
     }
 
+    ///开启RC的 idfa
+    private func enableRevenueCatIDFA() {
+        if #available(iOS 14, *) {
+            if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+                ATTrackingManager.requestTrackingAuthorization { status in
+                    // 不管最终授权状态如何，直接设置属性
+                    Purchases.shared.attribution.setAttributes([
+                        "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
+                    ])
+                    if #available(iOS 14.3, *) {
+                        Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
+                    } else {
+                        // Fallback on earlier versions
+                    }
+                    Purchases.shared.attribution.collectDeviceIdentifiers()
+                }
+            } else {
+                // 不管最终授权状态如何，直接设置属性
+                Purchases.shared.attribution.setAttributes([
+                    "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
+                ])
+                if #available(iOS 14.3, *) {
+                    Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
+                } else {
+                    // Fallback on earlier versions
+                }
+                Purchases.shared.attribution.collectDeviceIdentifiers()
+            }
+        } else {
+            Purchases.shared.attribution.setAttributes([
+                "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
+            ])
+            Purchases.shared.attribution.collectDeviceIdentifiers()
+        }
+
+    }
+    
     /// 启动app时同步订阅状态
     /// - Parameter completion: 调用方法后返回的block回调，相关参数：
     /// error：同步过程中出现的错误
-    public func syncPurchases(completionBlock completion: RCErrorBlock? = nil) {
+    private func syncPurchases(completionBlock completion: RCErrorBlock? = nil) {
         let synKey = "RC.Syn." + apiKey
         if UserDefaults.standard.bool(forKey: synKey) {
             getOfferings(completionBlock: completion)
@@ -209,33 +229,10 @@ extension RCManager {
     }
 
 
-
-    /// 获取Packages，得到订阅类型等信息
-    /// - Parameters:
-    ///   - offerID: 外界传递的offering ID
-    ///   - completion: 调用方法后返回的block回调
-    /// - Returns:  所需的Package数组
-    public func getPackges(offerID: String, _ completion: RCErrorBlock? = nil) -> [Package] {
-        guard Purchases.isConfigured else {
-            let publicError = PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil)
-            completion?(publicError)
-            return []
-        }
-
-        guard offeringPackgesDict.count > 0 else {
-            let publicError = PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 32) as? NSError)?.code ?? 0, userInfo: nil)
-            completion?(publicError)
-            return []
-        }
-
-        return offeringPackgesDict[offerID] ?? []
-    }
-
-
     /// 获取Offerings，得到订阅类型等信息
     /// - Parameter completion: 调用方法后返回的block回调，相关参数：
     /// error：同步过程中出现的错误
-    public func getOfferings(completionBlock completion: RCErrorBlock? = nil) {
+    fileprivate func getOfferings(completionBlock completion: RCErrorBlock? = nil) {
         guard Purchases.isConfigured else {
             let publicError = PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil)
             completion?(publicError)
@@ -260,85 +257,12 @@ extension RCManager {
         }
     }
 
-    ///  获取产品信息数组
-    /// - Parameters:
-    ///   - offeringID: 外界传递的offeringID
-    ///   - block: 调用后传递StoreProduct数组的callback
-    public func getProducts(withOfferingID offeringID: String, completion block: RCProductsBlock?) {
-        guard Purchases.isConfigured else {
-            let publicError = PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil)
-            block?([], publicError)
-            return
-        }
-
-        Purchases.shared.getOfferings { offerings, error in
-            var products = [StoreProduct]()
-
-            if let offering = offerings?.offering(identifier: offeringID) {
-                offering.availablePackages.forEach { package in
-                    products.append(package.storeProduct)
-                }
-            }else if let offering = offerings?.current {
-                offering.availablePackages.forEach { package in
-                    products.append(package.storeProduct)
-                }
-            }
-
-            block?(products, error)
-        }
-    }
-
-    /// 购买操作
-    /// - Parameters:
-    ///   - product: 购买所需的SKProduct实例
-    ///   - completion: 购买完成后的callback
-    public func purchases(product: SKProduct, completion: RCResultBlock?) {
-        purchases(productID: product.productIdentifier, completion: completion)
-    }
-
-    /// 购买操作
-    /// - Parameters:
-    ///   - product: 购买所需的SKProductID
-    ///   - completion: 购买完成后的callback
-    public func purchases(productID: String, completion: RCResultBlock?) {
-
-        guard isInitialized else {
-            let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
-            completion?(result)
-            return
-        }
-
-        if packages.count > 0 {
-            if let package = packages.filter({ $0.storeProduct.productIdentifier == productID }).first {
-                purchases(package: package, completion: completion)
-            }else {
-                let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 5) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
-                completion?(result)
-            }
-        }else {
-            getOfferings { [weak self] error in
-                guard let self = self, error == nil else {
-                    let result = PurchaseResult(isBuySucess: false, isActive: false, error: error, userCancel: false, firstDate: nil)
-                    completion?(result)
-                    return
-                }
-
-                if self.packages.count > 0 {
-                    self.purchases(productID: productID, completion: completion)
-                }else {
-                    let result = PurchaseResult(isBuySucess: false, isActive: false, error: error, userCancel: false, firstDate: nil)
-                    completion?(result)
-                }
-            }
-        }
-    }
-
 
     /// 购买操作
     /// - Parameters:
     ///   - package: 外界传入的package
     ///   - completion: 购买完成后的callback
-    public func purchases(package: Package, completion: RCResultBlock?) {
+    public func makePurchase(package: Package, completion: RCResultBlock?) {
         let expDate = self.latestExpireDate
 
         Purchases.shared.purchase(package: package) { [weak self] (transaction, purchaserInfo, error, userCancelled) in
@@ -385,7 +309,7 @@ extension RCManager {
                 var result = PurchaseResult(isBuySucess: true, isActive: true, error: nil, userCancel: false, firstDate: purchaserInfo?.firstSeen)
                 result.transactionIdentifier = transaction?.transactionIdentifier
                 result.transaction = transaction
-                NotificationCenter.default.post(name: .init(RCStoreNotification), object: transaction?.sk1Transaction)
+                NotificationCenter.send(.purchaseCompleted, transaction?.sk1Transaction)
                 completion?(result)
                 return
             }
@@ -397,17 +321,17 @@ extension RCManager {
 
     /// 恢复购买
     /// - Parameter completion: 执行恢复购买后的callback
-    public func restore(completion: @escaping RCResultBlock) {
+    public func doRestore(completion: RCResultBlock?) {
         guard isInitialized else {
             let result = PurchaseResult(isBuySucess: false, isActive: false, error: PublicError(domain: ErrorCode.errorDomain, code: (ErrorCode(rawValue: 23) as? NSError)?.code ?? 0, userInfo: nil), userCancel: false, firstDate: nil)
-            completion(result)
+            completion?(result)
             return
         }
 
         Purchases.shared.restorePurchases { [weak self] (purchaserInfo, error) in
             guard let self = self else {
                 let result = PurchaseResult(isBuySucess: false, isActive: false, error: error, userCancel: false, firstDate: nil)
-                completion(result)
+                completion?(result)
                 return
             }
 
@@ -417,12 +341,12 @@ extension RCManager {
                 }
 
                 let result = PurchaseResult(isBuySucess: self.isActive, isActive: self.isActive, error: error, userCancel: false, firstDate: nil)
-                completion(result)
+                completion?(result)
                 return
             }
 
             let result = PurchaseResult(isBuySucess: false, isActive: false, error: error, userCancel: false, firstDate: nil)
-            completion(result)
+            completion?(result)
         }
     }
 
@@ -521,152 +445,34 @@ extension RCManager: PurchasesDelegate {
             //}
         }
     }
-
-}
-
-//MARK: - Private Method
-extension RCManager {
-    private func getSubscriptionPeriod(product: StoreProduct) -> (type: ProductItem.Period, length: String, freeTrailDayCount: Int) {
-        guard let period = product.subscriptionPeriod else { return (.daily, "", 0) }
-
-        var type: ProductItem.Period = .daily
-
-        switch period.unit {
-        case .year:
-            type = .yearly
-        case .month:
-            type = (period.value == 3) ? .quarterly : .monthly
-        case .week:
-            type = .weekly
-        case .day:
-            type = (period.value == 7) ? .weekly : .daily
-        default:
-            type = .daily
-        }
-
-        var count: Int = 0
-
-        guard let introDiscount = product.introductoryDiscount,
-              introDiscount.paymentMode == .freeTrial else { return (type, type.title, count) }
-
-        switch introDiscount.subscriptionPeriod.unit {
-        case .day: count = introDiscount.subscriptionPeriod.value
-        case .year: count = 365
-        case .month: count = 31
-        case .week: count = 7
-        default: count = 0
-        }
-
-        return (type, type.title, count)
-    }
-
-    public func getProduct(productID: String) -> StoreProduct? {
-        guard Purchases.isConfigured else { return nil }
-        guard let package = packages.filter({ $0.storeProduct.productIdentifier == productID }).first else { return nil }
-        return package.storeProduct
-    }
-
-    private func fectchProductItem(_ productID: String) -> ProductItem? {
-        guard Purchases.isConfigured else { return nil }
-        guard let product = getProduct(productID: productID) else { return nil }
-
-        let price = product.localizedPriceString
-
-        let subscriptionPeriod: (type: ProductItem.Period, length: String, freeTrailDayCount: Int) = self.getSubscriptionPeriod(product: product)
-
-        let productItem: ProductItem = .init(
-            id: product.productIdentifier,
-            price: product.priceDecimalNumber.doubleValue,
-            priceString: price,
-            period: subscriptionPeriod.type,
-            freeTrialDays: subscriptionPeriod.freeTrailDayCount,
-            isBestValue: false,
-            currencyCode: NSLocale(localeIdentifier: product.currencyCode ?? "USD").displayName(forKey: .currencySymbol, value: product.currencyCode ?? "USD") ?? "$"
-            )
-
-        return productItem
-    }
-}
-
-// MARK: - Events 相关
-extension RCManager {
-    /// 获取平均价格
-    /// - Parameter productId: 订阅类型的产品ID
-    /// - Parameter per: 对应的平均数。以年平均价格为例，平均数对应周，就是52周。 平均数对应月，就是12月
-    /// - Returns:平均价格字符串
-    public func getAveragePrice(pruductID: String, per: Float) -> String {
-        var perPriceStr = ""
-        if let product = getProduct(productID: pruductID) {
-            let totalPriceStr = product.localizedPriceString
-            let currencySymble = product.priceFormatter?.currencySymbol ?? ""
-            let perPrice = floor(((product.price as NSDecimalNumber).floatValue/per) * 100)/100
-
-            if totalPriceStr.hasPrefix(currencySymble) {
-                perPriceStr = String(format: "%@%.2f", currencySymble, perPrice)
-            }else if totalPriceStr.hasSuffix(currencySymble) {
-                perPriceStr = String(format: "%.2f%@", perPrice, currencySymble)
-            }else {
-                perPriceStr = String(format: "%.2f%@", perPrice, NSLocale(localeIdentifier: product.currencyCode ?? "USD").displayName(forKey: .currencySymbol, value: product.currencyCode ?? "USD") ?? "$")
-            }
-        }
-        return perPriceStr
-    }
-
-    /// 获取后台订阅价格
-    /// - Parameter productId: 订阅类型的产品ID
-    /// - Returns: 订阅价格，元祖类型，包含纯数字和字符串
-    public func getSubscriptionPrice(productId: String) -> (num: Double, str: String) {
-        if let product = fectchProductItem(productId) {
-            return (product.price, product.priceString)
-        }
-        return (0, "")
-    }
-
-    /// 获取免费试用天数
-    /// - Parameter productId: 订阅类型的产品ID
-    /// - Returns: 免费试用天数
-    public func getFreeTrailDayCount(productId: String) -> Int {
-        guard let product = getProduct(productID: productId) else { return 0 }
-        return getSubscriptionPeriod(product: product).freeTrailDayCount
-    }
 }
 
 extension NotificationCenter {
-    public static func add(_ observer: Any, _ selector: Selector, _ type: RCManager.NotiType, _ object:Any? = nil){
-         NotificationCenter.default.addObserver(observer, selector: selector, name: NSNotification.Name(type.rawValue), object: object)
-    }
-
-    public static func remove(_ observer:Any, _ type: RCManager.NotiType? = nil, _ object:Any? = nil){
-        if let notiName = type {
-            NotificationCenter.default.removeObserver(observer, name: NSNotification.Name(notiName.rawValue), object: object)
-        }else {
-            NotificationCenter.default.removeObserver(observer)
-        }
-    }
-
-    public static func send(_ type: RCManager.NotiType, _ object:Any? = nil, _ userInfo: [AnyHashable : Any]? = nil){
+    fileprivate static func send(_ type: RCManager.NotiType, _ object:Any? = nil, _ userInfo: [AnyHashable : Any]? = nil){
         NotificationCenter.default.post(name: NSNotification.Name(type.rawValue), object: object, userInfo: userInfo)
     }
 }
-
-public extension RCManager {
-    
-    /// 根据传入的Placement返回对应的offer上配置的产品列表
-    /// - Parameter place:外界传递的指定的placement
-    /// - Returns:  Package数组
-    func getPackges(forPlacement place: String) -> [Package] {
+//MARK: - 购买结果
+extension RCManager {
+    /// 交易结果
+    public struct PurchaseResult {
+        public var isBuySucess: Bool /// 购买操作是否执行成功；
+        public var isActive:Bool /// 是否处于订阅有效期；
+        public var error: PublicError? /// 购买过程中出现的错误；
+        public var userCancel:Bool /// 是否是用户手动取消购买操作；
+        public var firstDate:Date? /// 用户第一次使用RevenueCat的日期
         
-        guard let offer = getOffer(forPlacement: place) else {
-            return []
+        ///购买成功的交易id
+        public var transactionIdentifier: String?
+        ///购买成功的交易
+        public var transaction: StoreTransaction?
+        
+        public init(isBuySucess: Bool, isActive: Bool, error: PublicError? = nil, userCancel: Bool, firstDate: Date? = nil) {
+            self.isBuySucess = isBuySucess
+            self.isActive = isActive
+            self.error = error
+            self.userCancel = userCancel
+            self.firstDate = firstDate
         }
-        
-        return offer.availablePackages
-    }
-    
-    /// 根据传入的Placement返回对应的offer
-    /// - Parameter place: 指定的placement
-    /// - Returns: 对应的offer
-    func getOffer(forPlacement place: String) -> Offering? {
-        return offerings?.currentOffering(forPlacement: place)
     }
 }

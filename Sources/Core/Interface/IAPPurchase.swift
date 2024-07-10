@@ -6,9 +6,6 @@
 //
 
 import Foundation
-#if canImport(RC)
-import RC
-#endif
 
 #if canImport(Adpt)
 import Adpt
@@ -19,8 +16,8 @@ public struct IAPPurchaseSDK {
 
     public static let empty: IAPPurchaseSDK = .init(sdk: EmptyPurchase.self)
     
-#if canImport(RC)
-    public static let rc: IAPPurchaseSDK = .init(sdk: RCManager.self)
+#if canImport(RevenueCat)
+    public static let rc: IAPPurchaseSDK = .init(sdk: RC.self)
 #endif
     
 #if canImport(Adpt)

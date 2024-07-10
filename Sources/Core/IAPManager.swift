@@ -32,6 +32,11 @@ public final class IAPManager {
         
     public static let shared = IAPManager()
 
+    ///获取通知
+    public static var notificationType: any IAPNotification.Type {
+        return SDKPlatform.sdk.iapNotificationType
+    }
+    
     //是否自动续订
     public var isRenew: Bool {
         return purchaseWrapper.isRenew
@@ -94,7 +99,7 @@ public final class IAPManager {
     
     private init() {
 
-        let T = purchaseWrapper.iapNotificationType
+        let T = Self.notificationType
         NotificationCenter.add(observer: self, selector: #selector(TrialStarted), noti: T.trialStarted)
         NotificationCenter.add(observer: self, selector: #selector(sendSubscriptionRenewedEvent), noti: T.subscriptionRenewed)
         NotificationCenter.add(observer: self, selector: #selector(sendSubscriptionConvertedEvent), noti: T.subscriptionConverted)

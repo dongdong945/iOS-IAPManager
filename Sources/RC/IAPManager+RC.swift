@@ -6,11 +6,9 @@
 //
 
 import Foundation
-import AppTrackingTransparency
-import AdSupport
 import RevenueCat
 
-extension RCManager.NotiType: IAPNotification { }
+extension RC.NotiType: IAPNotification { }
 
 extension Offering: IAPOfferOrPaywall {
     
@@ -119,7 +117,7 @@ extension RCManager: IAPManagerInterface {
         return shared
     }
     
-    public var iapNotificationType: any IAPNotification.Type {
+    public static var iapNotificationType: any IAPNotification.Type {
         return NotiType.self
     }
     
@@ -136,19 +134,14 @@ extension RCManager: IAPManagerInterface {
         } completion: { error in
             completion?(error)
         }
-        
-        enableRevenueCatIDFA()
     }
     
     public func purchase(product: IAPProduct, buyHandle: IAPPurchaseBlock?) {
-        purchases(package: product as! Package, completion: buyHandle)
+        makePurchase(package: product as! Package, completion: buyHandle)
     }
     
     public func restore(handle: IAPPurchaseBlock?) {
-        guard let block = handle else {
-            return
-        }
-        restore(completion: block)
+        doRestore(completion: handle)
     }
     
     public func getOfferingOrPaywall(placementID: String, completion: (((any IAPOfferOrPaywall)?) -> Void)?) {
@@ -191,47 +184,5 @@ extension RCManager: IAPManagerInterface {
     public func updateProfile(_ name: IAPProfileCategory, value: String?) {
         
     }
-    
-}
-
-
-extension RCManager {
-    ///开启RC的 idfa
-    private func enableRevenueCatIDFA() {
-        if #available(iOS 14, *) {
-            if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
-                ATTrackingManager.requestTrackingAuthorization { status in
-                    // 不管最终授权状态如何，直接设置属性
-                    Purchases.shared.attribution.setAttributes([
-                        "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
-                    ])
-                    if #available(iOS 14.3, *) {
-                        Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
-                    } else {
-                        // Fallback on earlier versions
-                    }
-                    Purchases.shared.attribution.collectDeviceIdentifiers()
-                }
-            } else {
-                // 不管最终授权状态如何，直接设置属性
-                Purchases.shared.attribution.setAttributes([
-                    "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
-                ])
-                if #available(iOS 14.3, *) {
-                    Purchases.shared.attribution.enableAdServicesAttributionTokenCollection()
-                } else {
-                    // Fallback on earlier versions
-                }
-                Purchases.shared.attribution.collectDeviceIdentifiers()
-            }
-        } else {
-            Purchases.shared.attribution.setAttributes([
-                "$idfa": ASIdentifierManager.shared().advertisingIdentifier.uuidString
-            ])
-            Purchases.shared.attribution.collectDeviceIdentifiers()
-        }
-
-    }
-    
     
 }

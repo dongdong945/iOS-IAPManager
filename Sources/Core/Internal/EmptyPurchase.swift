@@ -31,6 +31,7 @@ final class EmptyPurchase: IAPManagerInterface {
         case subscriptionRenewed
         case subscriptionConverted
         case needUpdatePurchaseState
+        case purchaseCompleted
     }
     
     static var instance: IAPManagerInterface {
@@ -47,7 +48,7 @@ final class EmptyPurchase: IAPManagerInterface {
     
     func logout(completion: ((Bool) -> Void)?) { }
     
-    var iapNotificationType: any IAPNotification.Type {
+    static var iapNotificationType: any IAPNotification.Type {
         return EmptyPurchaseNotiType.self
     }
     

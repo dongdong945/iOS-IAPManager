@@ -15,6 +15,9 @@ public protocol IAPManagerInterface {
     /// 返回内购SDK的实例
     static var instance: IAPManagerInterface { get }
     
+    /// 内购SDK必须要有的几个通知
+    static var iapNotificationType: any IAPNotification.Type { get }
+    
     ///是否自动续订
     var isRenew: Bool { get }
 
@@ -32,9 +35,6 @@ public protocol IAPManagerInterface {
     
     /// 登出
     func logout(completion: ((Bool) -> Void)?)
-    
-    /// 内购SDK必须要有的几个通知
-    var iapNotificationType: any IAPNotification.Type { get }
     
     ///初始化
     func iapInitialize(configParams: IAPConfiguration, completion: ((Error?) -> Void)?)

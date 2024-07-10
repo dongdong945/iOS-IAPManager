@@ -710,7 +710,7 @@ extension IAPManager {
     
     ///  执行恢复购买
     /// - Parameter handle: 点击恢复购买操作的callback
-    public func restore(handle: ((_ result: IAPPurchaseResult) -> ())? = nil) {
+    public func restore(handle: ((_ result: IAPPurchaseResult) -> ())?) {
         guard Self.isInitialized else {
             let result = IAPInternalError.configurationError.result
             handle?(result)
@@ -856,6 +856,14 @@ extension IAPManager: SubscriptionViewEventsProtocol {
         }
     }
     
+    ///恢复购买的异步方法
+    public func restore() async -> IAPPurchaseResult {
+        return await withCheckedContinuation { continuation in
+            self.restore { result in
+                continuation.resume(returning: result)
+            }
+        }
+    }
     /// 获取指定placement配置的产品列表
     /// - Parameter placementID: 指定的placement
     /// - Returns: 产品列表

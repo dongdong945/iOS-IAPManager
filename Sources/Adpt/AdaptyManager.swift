@@ -20,7 +20,13 @@ public class AdaptyManager {
     
     var accessLevel: String = ""
 
-    public var profile: AdaptyProfile?
+    public var profile: AdaptyProfile? {
+        didSet {
+            DispatchQueue.main.async {
+                NotificationCenter.send(.needUpdatePurchaseState)
+            }
+        }
+    }
     
     public typealias UpdateProfileBlock = (_ profile: AdaptyProfile?, _ isActive: Bool, _ autoRenew: Bool) -> Void
     var updateProfileBlock: UpdateProfileBlock?
@@ -190,6 +196,11 @@ public class AdaptyManager {
                 purchasedResult.firstDate = purchasedInfo.transaction.transactionDate
                 purchasedResult.transactionIdentifier = purchasedInfo.transaction.transactionIdentifier
                 purchasedResult.purchasedInfo = purchasedInfo
+                
+                /// 购买成功发送purchaseCompleted通知
+                if purchasedResult.isActive {
+                    NotificationCenter.send(.purchaseCompleted, purchasedInfo.transaction)
+                }
             }
             
             // send Notification: trialStarted
@@ -376,7 +387,7 @@ extension AdaptyManager {
         case subscriptionRenewed = "subscriptionRenewed"
         /// 试用转化会员
         case subscriptionConverted = "subscriptionConverted"
-        /// 交易完成
+        /// 订阅状态可能发生改变
         case needUpdatePurchaseState = "needUpdatePurchaseState"
         /// 交易完成
         case purchaseCompleted = "purchaseCompleted"

@@ -23,13 +23,15 @@ extension Offering: IAPOfferOrPaywall {
 
 extension PublicError: CustomNSError { }
 
+extension StoreTransaction: IAPTranscation {  }
+
 extension RC.PurchaseResult: IAPPurchaseResult {
     
-    public var iapError: CustomNSError? {
+    public var iapError: IAPPurchaseError? {
         return self.error
     }
     
-    public var transaction: IAPTranscation? {
+    public var iapTransaction: IAPTranscation? {
         return transaction
     }
 }

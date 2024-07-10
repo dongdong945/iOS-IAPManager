@@ -40,7 +40,7 @@ public extension IAPInternalError {
         
         public var isActive: Bool = false
         
-        public var iapError: CustomNSError?
+        public var iapError: IAPPurchaseError?
         
         public var userCancel: Bool = false
         
@@ -48,6 +48,6 @@ public extension IAPInternalError {
         
         public var transactionIdentifier: String? = nil
         
-        public var transaction: IAPTranscation? = nil
+        public var iapTransaction: IAPTranscation? = nil
     }
 }

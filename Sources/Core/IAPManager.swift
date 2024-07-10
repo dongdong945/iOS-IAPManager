@@ -71,8 +71,8 @@ public final class IAPManager {
     /// 初始化superwall非主动触发
     private var superWallPassiveConfig = false
 #endif
-    /// 监听网络状态变化后再次缓存superwall
-    private var hasReloadSuperwall: Bool = false
+    /// 监听网络状态变化后再次缓存配置
+    private var hasReloaded: Bool = false
     /// events paywallSource 参数缓存
     private var paywallSource: PaywallSource?
     /// events paywallType 参数
@@ -615,13 +615,13 @@ extension IAPManager {
 #endif
 //MARK: - 购买模块 public
 extension IAPManager {
-    public func reoad() {
-        guard hasReloadSuperwall == false else { return }
+    public func reload() {
+        guard hasReloaded == false else { return }
 #if canImport(SuperPaywall)
         Superwall.shared.preloadAllPaywalls()
 #endif
         cacheAllPaywallAndProducts()
-        hasReloadSuperwall = true
+        hasReloaded = true
     }
     /// 执行购买
     /// - Parameters:

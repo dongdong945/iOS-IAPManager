@@ -7,10 +7,6 @@
 
 import Foundation
 
-#if canImport(Adpt)
-import Adpt
-#endif
-
 public struct IAPPurchaseSDK {
     let sdk: IAPManagerInterface.Type
 
@@ -20,7 +16,7 @@ public struct IAPPurchaseSDK {
     public static let rc: IAPPurchaseSDK = .init(sdk: RC.self)
 #endif
     
-#if canImport(Adpt)
+#if canImport(Adapty)
     public static let adapty: IAPPurchaseSDK = .init(sdk: AdaptyManager.self)
 #endif
     

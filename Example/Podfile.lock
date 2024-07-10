@@ -96,7 +96,7 @@ PODS:
   - IAPManager/RC (11.4.0):
     - FIREvents (>= 6.2.12)
     - IAPManager/Core
-    - RC (~> 10.0.26)
+    - RevenueCat (~> 4.40.0)
   - IAPManager/Superwall (11.4.0):
     - FIREvents (>= 6.2.12)
     - IAPManager/Core
@@ -107,8 +107,6 @@ PODS:
   - nanopb/decode (2.30910.0)
   - nanopb/encode (2.30910.0)
   - PromisesObjC (2.4.0)
-  - RC (10.0.29):
-    - RevenueCat (~> 4.40.0)
   - RevenueCat (4.40.1)
   - SuperPaywall (8.2.6):
     - SuperwallKit (= 3.4.4)
@@ -138,7 +136,6 @@ SPEC REPOS:
   https://github.com/retro-labs/specs-ios-swift.git:
     - Adpt
     - FIREvents
-    - RC
     - SuperPaywall
 
 EXTERNAL SOURCES:
@@ -156,10 +153,9 @@ SPEC CHECKSUMS:
   FIREvents: c50badd9e22c6937df39db59ada3eca79e937cfe
   GoogleAppMeasurement: 55a4a3c8000c1280d68bf4c084adbfef20c49db1
   GoogleUtilities: ea963c370a38a8069cc5f7ba4ca849a60b6d7d15
-  IAPManager: 6843706dfe971a6f1c881452a20f69f07b91c980
+  IAPManager: 3e5259afe318fb2a5606c7d0c91ed8caf174a6f1
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
-  RC: 2b0c3b5fd15e2651d142beaf73027f756df18cd8
   RevenueCat: 9f6b84da3f00953b2eeaaa6fc4710c1d280a5710
   SuperPaywall: b58374e81cb30d1bf73e3376a0b440ceea7444ef
   SuperwallKit: 6ce914fbaa2d7a5cc47bd5699da53165e847514f

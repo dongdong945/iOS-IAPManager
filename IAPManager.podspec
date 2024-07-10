@@ -29,6 +29,7 @@ TODO: A IapManager component for internal use.
   # s.social_media_url = 'https://twitter.com/<TWITTER_USERNAME>'
 
   s.ios.deployment_target = '14.0'
+  s.swift_version = '5.0'
   s.static_framework = true
   
   sourceDir = "Sources"
@@ -40,7 +41,7 @@ TODO: A IapManager component for internal use.
   s.subspec 'RC' do |rc|
       rc.source_files = "#{sourceDir}/RC/**/*"
       rc.dependency 'IAPManager/Core'
-      rc.dependency 'RC', '~> 10.0.26'
+      rc.dependency 'RevenueCat', '~> 4.40.0'
   end
   
   s.subspec 'Adpt' do |adpt|

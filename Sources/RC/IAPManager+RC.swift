@@ -9,7 +9,6 @@ import Foundation
 import AppTrackingTransparency
 import AdSupport
 import RevenueCat
-import RC
 
 extension RCManager.NotiType: IAPNotification { }
 

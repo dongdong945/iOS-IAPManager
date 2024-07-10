@@ -1,7 +1,5 @@
 PODS:
   - Adapty (2.11.0)
-  - Adpt (21.0.21):
-    - Adapty (~> 2.11.0)
   - FirebaseAnalytics (10.28.0):
     - FirebaseAnalytics/AdIdSupport (= 10.28.0)
     - FirebaseCore (~> 10.0)
@@ -88,7 +86,7 @@ PODS:
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
   - IAPManager/Adpt (11.4.0):
-    - Adpt (~> 21.0.21)
+    - Adapty (~> 2.11.0)
     - FIREvents (>= 6.2.12)
     - IAPManager/Core
   - IAPManager/Core (11.4.0):
@@ -134,7 +132,6 @@ SPEC REPOS:
     - RevenueCat
     - SuperwallKit
   https://github.com/retro-labs/specs-ios-swift.git:
-    - Adpt
     - FIREvents
     - SuperPaywall
 
@@ -144,7 +141,6 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   Adapty: 15fe29cec23af3967efaa843941afb61ca592d2a
-  Adpt: 0ee194b4257bd9f30a2ed6387a92c5ec1d1a9ff3
   FirebaseAnalytics: 1e06fe7d246af7230b08d1d9cdca54a4624dd461
   FirebaseAnalyticsSwift: ed442e7b2e330a69cdb43dad8d78f963fb2ee8cb
   FirebaseCore: dfc33f0dffba05f76181da9cc0151171ebb3bd10
@@ -153,7 +149,7 @@ SPEC CHECKSUMS:
   FIREvents: c50badd9e22c6937df39db59ada3eca79e937cfe
   GoogleAppMeasurement: 55a4a3c8000c1280d68bf4c084adbfef20c49db1
   GoogleUtilities: ea963c370a38a8069cc5f7ba4ca849a60b6d7d15
-  IAPManager: 3e5259afe318fb2a5606c7d0c91ed8caf174a6f1
+  IAPManager: d5fec9e0c09753b212a923b9b9d07f27a0ea0c3f
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RevenueCat: 9f6b84da3f00953b2eeaaa6fc4710c1d280a5710

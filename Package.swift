@@ -21,7 +21,13 @@ let package = Package(
     targets: [
         .target(
             name: "IAPManager",
-            dependencies: ["FIREvents"]
+            dependencies: [
+                .product(
+                    name: "FIREvents",
+                    package: "optional-ios-swift"
+                )
+            ],
+            path: "Sources/Core"
         )
     ]
 )

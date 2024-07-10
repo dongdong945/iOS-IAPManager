@@ -6,7 +6,7 @@
 //
 
 import Foundation
-
+import UIKit
 extension IAPManager {
     internal struct IAPManagerConfig: IAPConfigInit{
         

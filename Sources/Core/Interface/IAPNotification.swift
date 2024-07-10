@@ -35,6 +35,22 @@ public extension IAPNotification {
         )
     }
     
+    /// 移除注册的通知
+    /// - Parameters:
+    ///   - observer: 观察者
+    public static func removeObserver(_ observer: Any) {
+        let list = [
+            trialStarted,
+            subscriptionRenewed,
+            subscriptionConverted,
+            needUpdatePurchaseState,
+            purchaseCompleted
+        ]
+        list.forEach { noti in
+            NotificationCenter.default.removeObserver(observer, name: .init(noti.rawValue), object: nil)
+        }
+    }
+    
     /// 注册trialStarted通知
     /// - Parameters:
     ///   - observer: 观察者

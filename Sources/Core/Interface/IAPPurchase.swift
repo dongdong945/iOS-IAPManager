@@ -12,14 +12,6 @@ public struct IAPPurchaseSDK {
 
     public static let empty: IAPPurchaseSDK = .init(sdk: EmptyPurchase.self)
     
-#if canImport(RevenueCat)
-    public static let rc: IAPPurchaseSDK = .init(sdk: RC.self)
-#endif
-    
-#if canImport(Adapty)
-    public static let adapty: IAPPurchaseSDK = .init(sdk: Adpt.self)
-#endif
-    
     public static func create(_ type: IAPManagerInterface.Type) -> Self {
         return .init(sdk: type)
     }

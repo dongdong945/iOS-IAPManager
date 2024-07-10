@@ -7,20 +7,27 @@ let package = Package(
     name: "IAPManager",
     platforms: [.macOS(.v10_15), .iOS(.v14), .tvOS(.v14), .watchOS(.v6), .macCatalyst(.v14)],
     products: [
-        .library(
-            name: "IAPManager",
-            targets: ["IAPManager"]
-        )
+        .library(name: "IAPManagerCore", targets: ["IAPManagerCore"]),
+        .library(name: "IAPManagerRC", targets: ["IAPManagerRC"]),
+        .library(name: "IAPManagerAdpt", targets: ["IAPManagerAdpt"])
     ],
     dependencies: [
         .package(
             url: "https://github.com/retro-labs/optional-ios-swift.git",
             branch: "FIREvents"
+        ),
+        .package(
+            url: "https://github.com/RevenueCat/purchases-ios.git",
+            .upToNextMinor(from: "4.40.0")
+        ),
+        .package(
+            url: "https://github.com/adaptyteam/AdaptySDK-iOS.git",
+            .upToNextMinor(from: "2.11.0")
         )
     ],
     targets: [
         .target(
-            name: "IAPManager",
+            name: "IAPManagerCore",
             dependencies: [
                 .product(
                     name: "FIREvents",
@@ -28,6 +35,22 @@ let package = Package(
                 )
             ],
             path: "Sources/Core"
+        ),
+        .target(
+            name: "IAPManagerRC",
+            dependencies: [
+                "IAPManagerCore",
+                .product(name: "RevenueCat", package: "purchases-ios")
+            ],
+            path: "Sources/RC"
+        ),
+        .target(
+            name: "IAPManagerAdpt",
+            dependencies: [
+                "IAPManagerCore",
+                .product(name: "Adapty", package: "AdaptySDK-iOS")
+            ],
+            path: "Sources/Adpt"
         )
     ]
 )

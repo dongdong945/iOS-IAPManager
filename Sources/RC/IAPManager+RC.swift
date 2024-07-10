@@ -7,6 +7,9 @@
 
 import Foundation
 import RevenueCat
+#if canImport(IAPManagerCore)
+import IAPManagerCore
+#endif
 
 extension RC.NotiType: IAPNotification { }
 

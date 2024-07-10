@@ -7,6 +7,9 @@
 import Foundation
 import Adapty
 import StoreKit
+#if canImport(IAPManagerCore)
+import IAPManagerCore
+#endif
 
 extension AdaptyPaywallProduct: IAPProduct {
         

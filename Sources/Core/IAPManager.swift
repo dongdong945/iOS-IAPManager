@@ -33,7 +33,7 @@ public final class IAPManager {
     public static let shared = IAPManager()
 
     ///获取通知
-    public static var notificationType: any IAPNotification.Type {
+    public static var notificationCenter: any IAPNotification.Type {
         return SDKPlatform.sdk.iapNotificationType
     }
     
@@ -99,7 +99,7 @@ public final class IAPManager {
     
     private init() {
 
-        let T = Self.notificationType
+        let T = Self.notificationCenter
         NotificationCenter.add(observer: self, selector: #selector(TrialStarted), noti: T.trialStarted)
         NotificationCenter.add(observer: self, selector: #selector(sendSubscriptionRenewedEvent), noti: T.subscriptionRenewed)
         NotificationCenter.add(observer: self, selector: #selector(sendSubscriptionConvertedEvent), noti: T.subscriptionConverted)

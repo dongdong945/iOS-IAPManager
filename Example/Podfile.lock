@@ -1,4 +1,7 @@
 PODS:
+  - Adapty (2.11.0)
+  - Adpt (21.0.21):
+    - Adapty (~> 2.11.0)
   - FirebaseAnalytics (10.28.0):
     - FirebaseAnalytics/AdIdSupport (= 10.28.0)
     - FirebaseCore (~> 10.0)
@@ -84,6 +87,10 @@ PODS:
   - GoogleUtilities/UserDefaults (7.13.3):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
+  - IAPManager/Adpt (11.4.0):
+    - Adpt (~> 21.0.21)
+    - FIREvents (>= 6.2.12)
+    - IAPManager/Core
   - IAPManager/Core (11.4.0):
     - FIREvents (>= 6.2.12)
   - IAPManager/RC (11.4.0):
@@ -110,11 +117,13 @@ PODS:
 DEPENDENCIES:
   - FIREvents/Core (>= 6.1.7)
   - FIREvents/FirebaseAdapter (>= 6.1.7)
+  - IAPManager/Adpt (from `../`)
   - IAPManager/RC (from `../`)
   - IAPManager/Superwall (from `../`)
 
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
+    - Adapty
     - FirebaseAnalytics
     - FirebaseAnalyticsSwift
     - FirebaseCore
@@ -127,6 +136,7 @@ SPEC REPOS:
     - RevenueCat
     - SuperwallKit
   https://github.com/retro-labs/specs-ios-swift.git:
+    - Adpt
     - FIREvents
     - RC
     - SuperPaywall
@@ -136,6 +146,8 @@ EXTERNAL SOURCES:
     :path: "../"
 
 SPEC CHECKSUMS:
+  Adapty: 15fe29cec23af3967efaa843941afb61ca592d2a
+  Adpt: 0ee194b4257bd9f30a2ed6387a92c5ec1d1a9ff3
   FirebaseAnalytics: 1e06fe7d246af7230b08d1d9cdca54a4624dd461
   FirebaseAnalyticsSwift: ed442e7b2e330a69cdb43dad8d78f963fb2ee8cb
   FirebaseCore: dfc33f0dffba05f76181da9cc0151171ebb3bd10
@@ -144,7 +156,7 @@ SPEC CHECKSUMS:
   FIREvents: c50badd9e22c6937df39db59ada3eca79e937cfe
   GoogleAppMeasurement: 55a4a3c8000c1280d68bf4c084adbfef20c49db1
   GoogleUtilities: ea963c370a38a8069cc5f7ba4ca849a60b6d7d15
-  IAPManager: 0b0c59be74e928c3f3b33b5de2d59b7575aadf86
+  IAPManager: 6843706dfe971a6f1c881452a20f69f07b91c980
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RC: 2b0c3b5fd15e2651d142beaf73027f756df18cd8
@@ -152,6 +164,6 @@ SPEC CHECKSUMS:
   SuperPaywall: b58374e81cb30d1bf73e3376a0b440ceea7444ef
   SuperwallKit: 6ce914fbaa2d7a5cc47bd5699da53165e847514f
 
-PODFILE CHECKSUM: c7fdc438c7e9ff704534093154243a4017c02656
+PODFILE CHECKSUM: dc5b0dfffba58c23525882c64f212d2c78f01951
 
 COCOAPODS: 1.15.2

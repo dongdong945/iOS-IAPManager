@@ -180,8 +180,10 @@ extension RCManager: IAPManagerInterface {
                 att.setMixpanelDistinctID(value)
             case .firebaseAppInstanceID:
                 att.setFirebaseAppInstanceID(value)
-            default:
-                break
+            case .custom(let k):
+                if let v = value {
+                    att.setAttributes([k: v])
+                }
         }
     }
     

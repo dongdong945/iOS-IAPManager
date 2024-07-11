@@ -77,10 +77,6 @@ extension AdaptyPurchasedInfo: IAPTranscation {
 
 extension Adpt.PurchasedResult: IAPPurchaseResult {
     
-    public var iapError: IAPPurchaseError? {
-        return self.error
-    }
-    
     public var iapTransaction: IAPTranscation? {
         return purchasedInfo
     }

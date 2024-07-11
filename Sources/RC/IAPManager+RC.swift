@@ -21,15 +21,9 @@ extension Offering: IAPOfferOrPaywall {
     
 }
 
-extension PublicError: CustomNSError { }
-
 extension StoreTransaction: IAPTranscation {  }
 
 extension RC.PurchaseResult: IAPPurchaseResult {
-    
-    public var iapError: IAPPurchaseError? {
-        return self.error
-    }
     
     public var iapTransaction: IAPTranscation? {
         return transaction

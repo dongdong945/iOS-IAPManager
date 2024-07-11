@@ -81,3 +81,6 @@ public extension IAPProduct {
         return numberOfFreeUnits * count
     }
 }
+//MARK: - 添加别名兼容
+public typealias IapUnit = IAPUnit
+public typealias IapProduct = IAPProduct

@@ -7,7 +7,9 @@
 
 import Foundation
 
-public enum IAPSWError: Error {
-    case other
-    case holdout(String)
+extension IAPManager {
+    public enum IAPSWError: Error {
+        case other
+        case holdout(String)
+    }   
 }

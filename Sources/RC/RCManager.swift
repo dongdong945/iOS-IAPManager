@@ -458,7 +458,7 @@ extension RCManager {
     public struct PurchaseResult {
         public var isBuySucess: Bool /// 购买操作是否执行成功；
         public var isActive:Bool /// 是否处于订阅有效期；
-        public var error: PublicError? /// 购买过程中出现的错误；
+        public var error: CustomNSError? /// 购买过程中出现的错误；
         public var userCancel:Bool /// 是否是用户手动取消购买操作；
         public var firstDate:Date? /// 用户第一次使用RevenueCat的日期
         
@@ -474,5 +474,17 @@ extension RCManager {
             self.userCancel = userCancel
             self.firstDate = firstDate
         }
+    }
+}
+
+extension PublicError: CustomNSError {
+    
+    public var errorCode: Int {
+        return code
+    }
+
+    /// The user-info dictionary.
+    public var errorUserInfo: [String : Any] {
+        return userInfo
     }
 }

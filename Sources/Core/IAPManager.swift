@@ -30,7 +30,12 @@ public final class IAPManager {
     /// 接收到TrialStarted通知
     internal var trialInfo: SubscriptionTrial?
         
-    public static let shared = IAPManager()
+    private static var singleInstance = IAPManager()
+    
+    public static var shared: IAPManager {
+        assert(isInitialized, "没有初始化")
+        return singleInstance
+    }
 
     ///获取通知
     public static var notificationCenter: any IAPNotification.Type {
@@ -113,7 +118,7 @@ public final class IAPManager {
     ///   - completion: 配置完成的回调
     public static func config(
         sdk: IAPPurchaseSDK,
-        eventsPlatforms: Set<Platform> = [.firebase],
+        platforms: Set<Platform> = [.firebase],
         param: (_ iapConfig: inout IAPConfigInit) -> Void,
         completion: ((Error?) -> Void)? = nil,
         lastSubscribeState: Bool = false
@@ -124,7 +129,7 @@ public final class IAPManager {
         assert(!sdk.isEmpty, "没有指定有效的内购平台")
         
         let iap = IAPManager.shared
-        iap.eventsPlatforms = eventsPlatforms
+        iap.eventsPlatforms = platforms
         iap.lastActiveState = lastSubscribeState
         
         param(&iap.iapSDKParams)
@@ -270,7 +275,7 @@ extension IAPManager {
                         buyHandler(result)
                         return
                     }
-                    if let resultError = result.iapError, resultError.localizedDescription.count > 0 {
+                    if let resultError = result.error, resultError.localizedDescription.count > 0 {
                         complete?(.failed(resultError))
                         buyHandler(result)
                         return
@@ -291,7 +296,7 @@ extension IAPManager {
                     if result.isActive {
                         err = nil
                     } else {
-                        err = result.iapError ?? IAPInternalError.unknownError
+                        err = result.error ?? IAPInternalError.unknownError
                     }
                     complete?(err)
                     restoreHandler(result)
@@ -479,7 +484,7 @@ extension IAPManager {
                         return
                     }
                     guard result.isBuySucess || result.isActive else {
-                        let err = result.iapError ?? IAPInternalError.productNotAvailable
+                        let err = result.error ?? IAPInternalError.productNotAvailable
                         complete?(.failed(err))
                         return
                     }
@@ -504,7 +509,7 @@ extension IAPManager {
                 if result.isActive {
                     err = nil
                 } else {
-                    err = result.iapError ?? IAPInternalError.unknownError
+                    err = result.error ?? IAPInternalError.unknownError
                 }
                 complete?(err)
                 restoreHandle?(result)
@@ -727,7 +732,7 @@ extension IAPManager {
 
             guard let self = self else { return }
             let sub_id = self.purchaseWrapper.iapSubID ?? ""
-            if let error = result.iapError {
+            if let error = result.error {
                 var params = [FIREvents.IAPManager_Custom.Parameter : Any]()
                 params[.subID] = sub_id
                 params[.device] = self.getDevice()
@@ -874,5 +879,41 @@ extension IAPManager: SubscriptionViewEventsProtocol {
     /// - Returns: 产品列表
     public func getProducts(placementID: String) -> [IAPProduct] {
         return productsMap[placementID] ?? []
+    }
+    
+    public func setAttribution(customAttribution value: String?, key: String) {
+        purchaseWrapper.setAttribution(.custom(key: key), value: value)
+    }
+    
+    public func updateProfile(customProperty value: String?, key: String) {
+        purchaseWrapper.updateProfile(.custom(key: key), value: value)
+    }
+}
+
+//MARK: - 弃用的方法
+public extension IAPManager {
+    
+    @available(*, deprecated, message: "使用getOfferingOrPaywall(),然后使用paywall.getProductList()")
+    func getPaywallProducts(placementId: String) async -> [IAPProduct] {
+        guard let paywall = await getOfferingOrPaywall(placementID: placementId) else {
+            return []
+        }
+        return await paywall.getProductList()
+    }
+    
+    @available(*, deprecated, message: "使用getOfferingOrPaywall(),然后使用paywall.paywallDesigns")
+    func getPaywallDesigns(placementId: String) async -> [PaywallDesigns]? {
+        guard let paywall = await getOfferingOrPaywall(placementID: placementId) else {
+            return nil
+        }
+        return paywall.paywallDesigns
+    }
+    
+    @available(*, deprecated, message: "使用getOfferingOrPaywall(),然后使用paywall.logShow()方法")
+    func logShow(placementId: String) async {
+        guard let paywall = await getOfferingOrPaywall(placementID: placementId) else {
+            return
+        }
+        paywall.logShow()
     }
 }

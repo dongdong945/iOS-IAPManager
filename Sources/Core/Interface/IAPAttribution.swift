@@ -19,12 +19,12 @@ public enum IAPAttribution {
     case mixpanelDistinctID
     case firebaseAppInstanceID
     
-    case custom(k: String)
+    case custom(key: String)
 }
 
 public enum IAPProfileCategory {
     case amplitudeDeviceId
     case mixpanelUserId
     case oneSignalSubscriptionId
-    case custom(k: String)
+    case custom(key: String)
 }

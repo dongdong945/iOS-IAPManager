@@ -10,8 +10,7 @@ import Foundation
 import StoreKit
 import FIREvents
 
-#if canImport(SuperPaywall)
-import SuperPaywall
+#if canImport(SuperwallKit)
 import SuperwallKit
 #endif
 
@@ -75,7 +74,7 @@ public final class IAPManager {
     /// 外部传入的接口，当与弹出的superwall交互时的自定义事件处理
     private var customHandle: ((_ eventsName: String?) -> Void)?
 
-#if canImport(SuperPaywall)
+#if canImport(SuperwallKit)
     /// 初始化的superwall临时缓存
     private var superWall: SuperPaywall.Interface?
     /// 初始化superwall非主动触发
@@ -137,7 +136,7 @@ public final class IAPManager {
         assert(iap.iapSDKParams.iapPlacements.count > 0, "iapPlacements为空")
         assert(iap.iapSDKParams.iapPublicKey.count > 0, "apiPublicKey没有配置")
         assert(iap.iapSDKParams.iapIdentify.count > 0, "Entitlement或者Access level没有配置")
-#if canImport(SuperPaywall)
+#if canImport(SuperwallKit)
         assert(iap.iapSDKParams.iapPaywallPublicKey.count > 0, "superwall api key没有配置")
         SuperPaywall.configAPI(
             key: iap.iapSDKParams.iapPaywallPublicKey,
@@ -155,7 +154,7 @@ public final class IAPManager {
     }
 
 }
-#if canImport(SuperPaywall)
+#if canImport(SuperwallKit)
 //MARK: - SuperWall处理
 extension IAPManager {
     ///  常规方式触发弹出SuperWall
@@ -627,7 +626,7 @@ extension IAPManager {
 extension IAPManager {
     public func reload() {
         guard hasReloaded == false else { return }
-#if canImport(SuperPaywall)
+#if canImport(SuperwallKit)
         Superwall.shared.preloadAllPaywalls()
 #endif
         cacheAllPaywallAndProducts()

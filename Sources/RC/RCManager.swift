@@ -12,14 +12,14 @@ import RevenueCat
 import AppTrackingTransparency
 import AdSupport
 
-public typealias RCErrorBlock = (_ error: Error?) -> Void
-public typealias RCResultBlock = (_ result: RC.PurchaseResult) -> ()
+internal typealias RCErrorBlock = (_ error: Error?) -> Void
+internal typealias RCResultBlock = (_ result: RC.PurchaseResult) -> ()
 
-public typealias RC = RCManager
+internal typealias RC = RCManager
 
-public final class RCManager: NSObject {
+internal final class RCManager: NSObject {
 
-    public static let shared = RCManager()
+    static let shared = RCManager()
 
     ///最近一次订阅过期的时间
     private var latestExpireDate: Date?

@@ -9,13 +9,13 @@ import Foundation
 import Adapty
 
 
-public typealias PurchasedResultBlock = (_ purchasedResult: Adpt.PurchasedResult) -> Void
+internal typealias PurchasedResultBlock = (_ purchasedResult: Adpt.PurchasedResult) -> Void
 
-public typealias Adpt = AdaptyManager
+internal typealias Adpt = AdaptyManager
 
-public class AdaptyManager {
+internal class AdaptyManager {
     
-    public static let shared = AdaptyManager()
+    static let shared = AdaptyManager()
     private init() {}
     
     var accessLevel: String = ""

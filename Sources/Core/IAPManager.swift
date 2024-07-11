@@ -881,6 +881,13 @@ extension IAPManager: SubscriptionViewEventsProtocol {
         return productsMap[placementID] ?? []
     }
     
+    /// 获取指定productID的商品
+    /// - Parameter productID: 指定的商品ID
+    /// - Returns: 商品
+    public func getProduct(productID: String) -> IAPProduct? {
+        return productsMap.values.flatMap{$0}.first { $0.productId == productID }
+    }
+    
     public func setAttribution(customAttribution value: String?, key: String) {
         purchaseWrapper.setAttribution(.custom(key: key), value: value)
     }

@@ -9,7 +9,8 @@ let package = Package(
     products: [
         .library(name: "IAPManagerCore", targets: ["IAPManagerCore"]),
         .library(name: "IAPManagerRC", targets: ["IAPManagerRC"]),
-        .library(name: "IAPManagerAdpt", targets: ["IAPManagerAdpt"])
+        .library(name: "IAPManagerAdpt", targets: ["IAPManagerAdpt"]),
+        .library(name: "IAPManagerSuperwall", targets: ["IAPManagerSuperwall"])
     ],
     dependencies: [
         .package(
@@ -23,6 +24,10 @@ let package = Package(
         .package(
             url: "https://github.com/adaptyteam/AdaptySDK-iOS.git",
             .upToNextMinor(from: "2.11.0")
+        ),
+        .package(
+            url: "https://github.com/superwall/Superwall-iOS.git",
+            from: "3.4.4"
         )
     ],
     targets: [
@@ -51,6 +56,13 @@ let package = Package(
                 .product(name: "Adapty", package: "AdaptySDK-iOS")
             ],
             path: "Sources/Adpt"
+        ),
+        .target(
+            name: "IAPManagerSuperwall",
+            dependencies: [
+                .product(name: "SuperwallKit", package: "Superwall-iOS")
+            ],
+            path: "Sources/Superwall"
         )
     ]
 )

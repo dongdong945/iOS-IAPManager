@@ -12,6 +12,9 @@ import FIREvents
 
 #if canImport(SuperwallKit)
 import SuperwallKit
+#if canImport(IAPManagerSuperwall)
+import IAPManagerSuperwall
+#endif
 #endif
 
 

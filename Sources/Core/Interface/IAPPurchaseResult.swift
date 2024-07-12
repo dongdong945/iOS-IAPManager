@@ -12,7 +12,7 @@ public protocol IAPTranscation {
     var sk1Transaction: SKPaymentTransaction? { get }
 }
 
-public typealias IAPPurchaseError = CustomNSError
+public typealias IAPPurchaseError = NSError
 
 public protocol IAPPurchaseResult {
     /// 购买操作是否执行成功
@@ -29,14 +29,4 @@ public protocol IAPPurchaseResult {
     var transactionIdentifier: String? { get }
     ///购买成功的交易
     var iapTransaction: IAPTranscation? { get }
-}
-
-public extension IAPPurchaseError {
-    ///转换NSError的便捷方法
-    var asNSError: NSError {
-        guard let e = self as? NSError else {
-            return .init(domain: Self.errorDomain, code: errorCode, userInfo: errorUserInfo)
-        }
-        return e
-    }
 }

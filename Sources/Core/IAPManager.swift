@@ -255,7 +255,7 @@ extension IAPManager {
         superWallPassiveConfig = true
         SuperPaywall.configPassivePaywall { product, complete in
             guard let buyProduct = product else {
-                let err = IAPInternalError.productNotAvailable
+                let err = IAPInternalError(.productNotAvailable)
                 let result = err.result
                  complete?(.failed(err))
                 buyHandler(result)
@@ -285,7 +285,7 @@ extension IAPManager {
                         return
                     }
                     guard result.isBuySucess || result.isActive else {
-                        complete?(.failed(IAPInternalError.productNotAvailable))
+                        complete?(.failed(IAPInternalError(.productNotAvailable)))
                         buyHandler(result)
                         return
                     }
@@ -300,7 +300,7 @@ extension IAPManager {
                     if result.isActive {
                         err = nil
                     } else {
-                        err = result.error ?? IAPInternalError.unknownError
+                        err = result.error ?? IAPInternalError(.unknownError)
                     }
                     complete?(err)
                     restoreHandler(result)
@@ -463,7 +463,7 @@ extension IAPManager {
 
         superWall?.buyProduct({ paywall, product, complete in
             guard let buyProduct = product else {
-                let err = IAPInternalError.productNotAvailable
+                let err = IAPInternalError(.productNotAvailable)
                 let result = err.result
                 complete?(.failed(err))
                 buyHandle?(result)
@@ -488,7 +488,7 @@ extension IAPManager {
                         return
                     }
                     guard result.isBuySucess || result.isActive else {
-                        let err = result.error ?? IAPInternalError.productNotAvailable
+                        let err = result.error ?? IAPInternalError(.productNotAvailable)
                         complete?(.failed(err))
                         return
                     }
@@ -513,7 +513,7 @@ extension IAPManager {
                 if result.isActive {
                     err = nil
                 } else {
-                    err = result.error ?? IAPInternalError.unknownError
+                    err = result.error ?? IAPInternalError(.unknownError)
                 }
                 complete?(err)
                 restoreHandle?(result)
@@ -650,7 +650,7 @@ extension IAPManager {
                          productID: String,
                          buyHandle: IAPPurchaseBlock? = nil) {
         guard Self.isInitialized else {
-            let result = IAPInternalError.configurationError.result
+            let result = IAPInternalError(.configurationError).result
             buyHandle?(result)
             return
         }
@@ -691,7 +691,7 @@ extension IAPManager {
                          product: IAPProduct,
                          buyHandle: IAPPurchaseBlock? = nil) {
         guard Self.isInitialized else {
-            let result = IAPInternalError.configurationError.result
+            let result = IAPInternalError(.configurationError).result
             buyHandle?(result)
             return
         }
@@ -726,7 +726,7 @@ extension IAPManager {
     /// - Parameter handle: 点击恢复购买操作的callback
     public func restore(handle: ((_ result: IAPPurchaseResult) -> ())?) {
         guard Self.isInitialized else {
-            let result = IAPInternalError.configurationError.result
+            let result = IAPInternalError(.configurationError).result
             handle?(result)
             return
         }
@@ -743,7 +743,7 @@ extension IAPManager {
                 params[.space] = self.getSpace()
                 params[.isSubscribe] = self.lastActiveState
                 params[.error] = error.localizedDescription
-                params[.code] = error.errorCode
+                params[.code] = error.code
                 FIREvents.sendCustomEvents(event: .restoreReceiptKVO, param: params)
             }
         }
@@ -823,7 +823,7 @@ extension IAPManager: SubscriptionViewEventsProtocol {
                 purchaseWrapper.purchase(product: p, buyHandle: buyHandle)
             } else {
                 DispatchQueue.main.async {
-                    let result = IAPInternalError.productNotAvailable.result
+                    let result = IAPInternalError(.productNotAvailable).result
                     buyHandle?(result)
                 }
             }

@@ -101,7 +101,10 @@ IAPManager.shared.setAttribution()
 ```swift
 IAPManager.shared.updateProfile()
 ```
-
+### 7. 获取用户的订阅ID
+```swift
+IAPManager.shared.iapSubID
+```
 
 ## Author
 

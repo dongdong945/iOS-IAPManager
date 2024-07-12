@@ -146,9 +146,11 @@ public final class IAPManager {
             dataCollectionEnabled: iap.iapSDKParams.iapPaywallDataCollectionEnable,
             language: iap.iapSDKParams.iapPaywallLocaleIdentifier
         )
+#if DEBUG
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
             assert(iap.superWallPassiveConfig, "IAPManager.enablePassivePaywall没有初始化")
         }
+#endif
 #endif
         iap.purchaseWrapper.iapInitialize(configParams: iap.iapSDKParams) { err in
             completion?(err)

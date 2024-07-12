@@ -36,6 +36,7 @@ TODO: A IapManager component for internal use.
   
   s.subspec 'Core' do | core |
     core.source_files = "#{sourceDir}/Core/**/*"
+    core.dependency 'FIREvents', '>= 6.2.12'
   end
 
   s.subspec 'RC' do |rc|
@@ -52,10 +53,8 @@ TODO: A IapManager component for internal use.
 
   s.subspec 'Superwall' do | sw |
     sw.source_files = "#{sourceDir}/Superwall/**/*"
-    sw.dependency 'IAPManager/Core'
     s.dependency 'SuperwallKit', '< 4.0.0'
   end
 
   s.default_subspec = 'Core'
-  s.dependency 'FIREvents', '>= 6.2.12'
 end

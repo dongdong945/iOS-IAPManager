@@ -98,12 +98,19 @@ IAPManager.shared.setAttribution()
 ```
 
 ### 6. 第三方SDK集成，主要针对Adapty平台
+
 ```swift
 IAPManager.shared.updateProfile()
 ```
 ### 7. 获取用户的订阅ID
+
 ```swift
 IAPManager.shared.iapSubID
+```
+### 8. 订阅通知，外部想要注册iap的通知可以使用下边的方法，不要直接使用字符串，防止库里边修改导致外部不能接受到通知
+
+```swift
+IAPManager.notificationCenter.addObserver()
 ```
 
 ## Author

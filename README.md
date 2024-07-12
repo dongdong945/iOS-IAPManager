@@ -80,6 +80,11 @@ paywall.getProductList()
 IAPManager.shared.getProducts(placementID: "placementid")
 ```
 
+#### 3. Adapty平台独有的paywall功能
+```swift
+paywall.logShow()
+```
+
 ### 3. 购买方法,支持 IAPProduct 和 productID两种。
 
 ```swift
@@ -107,7 +112,7 @@ IAPManager.shared.updateProfile()
 ```swift
 IAPManager.shared.iapSubID
 ```
-### 8. 订阅通知，外部想要注册iap的通知可以使用下边的方法，不要直接使用字符串，防止库里边修改导致外部不能接受到通知
+### 8. 订阅通知，外部想要监听的iap通知。可以使用下边的方法，不要直接使用字符串，防止库里边修改导致外部不能接收到通知
 
 ```swift
 IAPManager.notificationCenter.addObserver()

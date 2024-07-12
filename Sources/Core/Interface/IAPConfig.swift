@@ -8,6 +8,7 @@
 import Foundation
 import UIKit
 
+#if canImport(SuperwallKit)
 public typealias IAPConfigInit = IAPConfiguration & IAPPaywallConfiguration
 
 public protocol IAPPaywallConfiguration {
@@ -22,6 +23,9 @@ public protocol IAPPaywallConfiguration {
     ///点击购买时处理交易过程的loading风火轮颜色
     var iapPaywallLoadingColor: UIColor? { set get }
 }
+#else
+public typealias IAPConfigInit = IAPConfiguration
+#endif
 
 /// IAPManager 初始化需要的配置
 public protocol IAPConfiguration {

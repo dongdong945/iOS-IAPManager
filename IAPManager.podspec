@@ -53,7 +53,7 @@ TODO: A IapManager component for internal use.
 
   s.subspec 'Superwall' do | sw |
     sw.source_files = "#{sourceDir}/Superwall/**/*"
-    s.dependency 'SuperwallKit', '< 4.0.0'
+    sw.dependency 'SuperwallKit', '< 4.0.0'
   end
 
   s.default_subspec = 'Core'

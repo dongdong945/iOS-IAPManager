@@ -64,7 +64,7 @@ IAPManager.config(sdk: .rc) { iapConfig in
 }
 ```
 
-### 2. 获取Offer或者Paywall。只支持[Callback/异步]，不自持同步获取
+### 2. 获取Offer或者Paywall。只支持[Callback/异步]，不支持同步获取
 
 ```swift
  IAPManager.shared.getOfferingOrPaywall(placementID: "placementid")

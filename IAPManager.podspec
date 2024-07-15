@@ -57,4 +57,5 @@ TODO: A IapManager component for internal use.
   end
 
   s.default_subspec = 'Core'
+  s.dependency 'Alamofire', '~> 5.0'
 end

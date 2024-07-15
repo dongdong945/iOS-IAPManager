@@ -14,8 +14,8 @@ let package = Package(
     ],
     dependencies: [
         .package(
-            url: "https://github.com/retro-labs/optional-ios-swift.git",
-            branch: "FIREvents"
+            url: "https://github.com/retro-labs/iOS-FIREvents.git",
+            .upToNextMajor(from: "6.3.0")
         ),
         .package(
             url: "https://github.com/RevenueCat/purchases-ios.git",
@@ -27,17 +27,19 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/superwall/Superwall-iOS.git",
-            from: "3.4.4"
+            from: "3.6.6"
+        ),
+        .package(
+            url: "https://github.com/Alamofire/Alamofire.git",
+            .upToNextMajor(from: "5.0.0")
         )
     ],
     targets: [
         .target(
             name: "IAPManagerCore",
             dependencies: [
-                .product(
-                    name: "FIREvents",
-                    package: "optional-ios-swift"
-                )
+                .product(name: "FIREvents", package: "iOS-FIREvents"),
+                "Alamofire"
             ],
             path: "Sources/Core"
         ),

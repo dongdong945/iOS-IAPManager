@@ -1,5 +1,6 @@
 PODS:
   - Adapty (2.11.0)
+  - Alamofire (5.9.1)
   - FirebaseAnalytics (10.28.0):
     - FirebaseAnalytics/AdIdSupport (= 10.28.0)
     - FirebaseCore (~> 10.0)
@@ -87,13 +88,17 @@ PODS:
     - GoogleUtilities/Privacy
   - IAPManager/Adpt (11.4.0):
     - Adapty (~> 2.11.0)
+    - Alamofire
     - IAPManager/Core
   - IAPManager/Core (11.4.0):
+    - Alamofire
     - FIREvents (>= 6.2.12)
   - IAPManager/RC (11.4.0):
+    - Alamofire
     - IAPManager/Core
     - RevenueCat (~> 4.40.0)
   - IAPManager/Superwall (11.4.0):
+    - Alamofire
     - SuperwallKit (< 4.0.0)
   - nanopb (2.30910.0):
     - nanopb/decode (= 2.30910.0)
@@ -114,6 +119,7 @@ DEPENDENCIES:
 SPEC REPOS:
   https://github.com/CocoaPods/Specs.git:
     - Adapty
+    - Alamofire
     - FirebaseAnalytics
     - FirebaseAnalyticsSwift
     - FirebaseCore
@@ -134,6 +140,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   Adapty: 15fe29cec23af3967efaa843941afb61ca592d2a
+  Alamofire: f36a35757af4587d8e4f4bfa223ad10be2422b8c
   FirebaseAnalytics: 1e06fe7d246af7230b08d1d9cdca54a4624dd461
   FirebaseAnalyticsSwift: ed442e7b2e330a69cdb43dad8d78f963fb2ee8cb
   FirebaseCore: dfc33f0dffba05f76181da9cc0151171ebb3bd10
@@ -142,7 +149,7 @@ SPEC CHECKSUMS:
   FIREvents: c50badd9e22c6937df39db59ada3eca79e937cfe
   GoogleAppMeasurement: 55a4a3c8000c1280d68bf4c084adbfef20c49db1
   GoogleUtilities: ea963c370a38a8069cc5f7ba4ca849a60b6d7d15
-  IAPManager: abf28112e7b3b2fbacde95e34fb047205c677d51
+  IAPManager: 31e7c3f1cd94ffc6d62c09c3d70f733309f00490
   nanopb: 438bc412db1928dac798aa6fd75726007be04262
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RevenueCat: 9f6b84da3f00953b2eeaaa6fc4710c1d280a5710

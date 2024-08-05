@@ -231,64 +231,75 @@ extension SuperPaywall.Interface {
     }
     
     ///是否已经是订阅状态，如果是订阅状态就返回true
+    @discardableResult
     public func isSubscription(_ block: (() -> Bool)?) -> Self {
         self.isSubscribed = block
         return self
     }
 
+    @discardableResult
     public func buyProduct(_ block: ((_ paywall: PaywallModel?, _ product: SKProduct?,_ complete: ((PurchaseResult) -> Void)?) -> Void)?) -> Self {
         self.paywallBuy = block
         return self
     }
     
+    @discardableResult
     public func loadingConfig(_ block: ((_ cfg: inout PaywallLockConfig) -> Void)?) -> Self {
         self.loadingStyle = block
         return self
     }
     
     ///发生错误的处理
+    @discardableResult
     public func error(_ block: ((_ err: Error?) -> Void)?) -> Self {
         self.paywallError = block
         return self
     }
     
     //Paywall展示时候的回调
+    @discardableResult
     public func show(_ block: ((_ paywall: PaywallModel?) -> Void)?) -> Self {
         self.paywallShow = block
         return self
     }
     
     ///Paywall关闭的回调 force: (true: 手动点击关闭按钮，false: 购买成功或者离开App打开链接等等其他情况的关闭)
+    @discardableResult
     public func hide(_ block: ((_ paywall: PaywallModel?, _ force: Bool) -> Void)?) -> Self {
         self.paywallHide = block
         return self
     }
     
     ///Paywall关闭的回调 force: (true: 手动点击关闭按钮，false: 购买成功或者离开App打开链接等等其他情况的关闭)
+    @discardableResult
     public func didHide(_ block: ((_ paywall: PaywallModel?, _ force: Bool) -> Void)?) -> Self {
         self.paywallDidHide = block
         return self
     }
     
     ///点击恢复 成功以后务必调用complete()
+    @discardableResult
     public func restored(_ block: ((_ paywall: PaywallModel?, _ complete: ((Error?) -> Void)?) -> Void)?) -> Self {
         self.paywallRestored = block
         return self
     }
     
     ///打开URL链接 url: 网页链接
+    @discardableResult
     public func openLink(_ block: ((_ url: URL) -> Void)?) -> Self {
         self.paywallOpenLink = block
         return self
     }
     
     /// 打开深链接 url: 深链接地址
+    @discardableResult
     public func openScheme(_ block: ((_ url: URL) -> Void)?) -> Self {
         self.paywallOpenScheme = block
         return self
     }
     
     /// 自定义的动作处理
+    @discardableResult
     public func handleCustom(_ block: ((_ name: String) -> Void)?) -> Self {
         self.paywallCustomAction = block
         return self

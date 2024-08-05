@@ -296,7 +296,7 @@ extension IAPManager {
                 }
             }
         } restore: { complete in
-            self.restore { [weak self] result in
+            self.restore { result in
                 DispatchQueue.main.async {
                     let err: Error?
                     if result.isActive {
@@ -477,8 +477,7 @@ extension IAPManager {
                 paywallSource: self.paywallSource ?? .other(name: "emptySource"),
                 paywallType: self.paywallType ?? .other(name: "emptyType"),
                 productID: buyProduct.productIdentifier
-            ) { [weak self] result in
-                guard let self = self else { return }
+            ) { result in
                 
                 DispatchQueue.main.async {
                     defer {
@@ -579,8 +578,7 @@ extension IAPManager {
     fileprivate func didDismiss(dismissHandle: ((String?)->())? = nil) -> Self? {
         guard checkInitial(andSuperWall: true) else { return self }
 
-        superWall?.didHide{ [weak self] paywall, force in
-            guard let self = self else { return }
+        superWall?.didHide{ paywall, force in
 
             dismissHandle?(paywall?.nextTrigger)
         }
@@ -795,7 +793,7 @@ extension IAPManager {
     
     private func cacheAllPaywallAndProducts() {
         let placements = iapSDKParams.iapPlacements
-        Task {
+        Task { @MainActor in
             var offerDict = [String: IAPOfferOrPaywall]()
             var productsDict = [String: [IAPProduct]]()
             for place in placements {
@@ -806,10 +804,8 @@ extension IAPManager {
                 let arr = await offer.getProductList()
                 productsDict[place] = arr
             }
-            DispatchQueue.main.async {
-                self.offerMap = offerDict
-                self.productsMap = productsDict
-            }
+            self.offerMap = offerDict
+            self.productsMap = productsDict
         }
     }
     private func reload() {
@@ -832,7 +828,7 @@ extension IAPManager: SubscriptionViewEventsProtocol {
     ///   - buyHandle: 购买结果回调
     fileprivate func purchase(productID: String, buyHandle: IAPPurchaseBlock?) {
         
-        if let product = productsMap.values.flatMap{$0}.first(where: {$0.productId == productID}) {
+        if let product = productsMap.values.flatMap({$0}).first(where: {$0.productId == productID}) {
             purchaseWrapper.purchase(product: product, buyHandle: buyHandle)
             return
         }

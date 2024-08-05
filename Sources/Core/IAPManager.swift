@@ -187,7 +187,8 @@ extension IAPManager {
         buyHandle: ((_ result: IAPPurchaseResult) -> ())? = nil,
         restoreHandle: ((_ result: IAPPurchaseResult) -> ())? = nil,
         showHandle: ((_ paywall: SuperPaywall.Interface.PaywallModel?) -> Void)? = nil,
-        dismissHandle: ((String?)->())? = nil
+        dismissHandle: ((String?)->())? = nil,
+        didDismissHandle: ((String?)->())? = nil
     ) {
 
         self.errorHandle = errorHandle
@@ -207,6 +208,7 @@ extension IAPManager {
         .paywallRestore(restoreHandle: restoreHandle)?
         .show(showHandle: showHandle)?
         .dismiss(dismissHandle: dismissHandle)?
+        .didDismiss(dismissHandle: didDismissHandle)?
         .error(errorHandle: errorHandle)?
         .custom()
     }
@@ -569,7 +571,21 @@ extension IAPManager {
         }
         return self
     }
+    
+    ///  paywall消失后的设置
+    /// - Parameter dismissHandle: paywall消失后的callback
+    /// - Returns: IAPManager实例
+    @discardableResult
+    fileprivate func didDismiss(dismissHandle: ((String?)->())? = nil) -> Self? {
+        guard checkInitial(andSuperWall: true) else { return self }
 
+        superWall?.didHide{ [weak self] paywall, force in
+            guard let self = self else { return }
+
+            dismissHandle?(paywall?.nextTrigger)
+        }
+        return self
+    }
     ///  弹出paywall过程中的错误处理
     /// - Parameter errorHandle: 弹出paywall过程中出错的callback
     ///  - err：弹出时的错误信息

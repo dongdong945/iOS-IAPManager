@@ -264,6 +264,12 @@ extension SuperPaywall.Interface {
         return self
     }
     
+    ///Paywall关闭的回调 force: (true: 手动点击关闭按钮，false: 购买成功或者离开App打开链接等等其他情况的关闭)
+    public func didHide(_ block: ((_ paywall: PaywallModel?, _ force: Bool) -> Void)?) -> Self {
+        self.paywallDidHide = block
+        return self
+    }
+    
     ///点击恢复 成功以后务必调用complete()
     public func restored(_ block: ((_ paywall: PaywallModel?, _ complete: ((Error?) -> Void)?) -> Void)?) -> Self {
         self.paywallRestored = block

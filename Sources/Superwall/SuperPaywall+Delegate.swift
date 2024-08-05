@@ -162,7 +162,6 @@ extension SuperPaywall.Delegate: SuperwallDelegate {
         
         if let interface = curInterface {
             interface.paywallHide?(interface.model, paywallInfo.closeReason == .manualClose)
-            destroyInterface()
         } else {
             defaultInterface?.paywallHide?(.init(name: paywallInfo.name, products: paywallInfo.productIds), paywallInfo.closeReason == .manualClose)
         }
@@ -174,6 +173,13 @@ extension SuperPaywall.Delegate: SuperwallDelegate {
             return
         }
         web.evaluateJavaScript("web_reload()")
+    }
+    
+    func didDismissPaywall(withInfo paywallInfo: PaywallInfo) {
+        if let interface = curInterface {
+            interface.paywallDidHide?(interface.model, paywallInfo.closeReason == .manualClose)
+            destroyInterface()
+        }
     }
     
     func willPresentPaywall(withInfo paywallInfo: PaywallInfo) {

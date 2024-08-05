@@ -21,6 +21,7 @@ extension SuperPaywall {
         var paywallError: ((_ err: Error?) -> Void)?
         var paywallShow: ((_ paywall: PaywallModel?) -> Void)?
         var paywallHide: ((_ paywall: PaywallModel?, _ force: Bool) -> Void)?
+        var paywallDidHide: ((_ paywall: PaywallModel?, _ force: Bool) -> Void)?
         var paywallBuy: ((_ paywall: PaywallModel?, _ product: SKProduct?, _ cbk: ((PurchaseResult) -> Void)?) -> Void)?
         var paywallRestored: ((_ paywall: PaywallModel?, _ cbk: ((Error?) -> Void)?) -> Void)?
         var paywallOpenLink: ((_ url: URL) -> Void)?
@@ -54,6 +55,7 @@ extension SuperPaywall {
             paywallError = nil
             paywallShow = nil
             paywallHide = nil
+            paywallDidHide = nil
             paywallBuy = nil
             paywallRestored = nil
             paywallOpenLink = nil

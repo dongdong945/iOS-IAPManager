@@ -9,6 +9,7 @@
 import UIKit
 
 import IAPManager
+import SuperwallKit
 
 class ViewController: UIViewController {
 
@@ -44,7 +45,9 @@ class ViewController: UIViewController {
         } showHandle: { paywall in
             //
         } dismissHandle: { custom in
-            //
+            print("will dismiss")
+        } didDismissHandle: { ctm in
+            print("did dismiss")
         }
 
 //        let produs = IAPManager.shared.getProducts(placementID: "onboarding")

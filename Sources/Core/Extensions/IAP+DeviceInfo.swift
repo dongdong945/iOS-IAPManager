@@ -30,12 +30,12 @@ extension IAPManager {
         
         var totalSpaceInBytes: Int64 = 0
         if let space = try? FileManager.default.attributesOfFileSystem(forPath: NSHomeDirectory())[FileAttributeKey.systemSize] as? Int64 {
-            totalSpaceInBytes = space ?? 0
+            totalSpaceInBytes = space
         }
         
         var freeSpaceInBytes: Int64 = 0
         if let space = try? URL(fileURLWithPath: NSHomeDirectory() as String).resourceValues(forKeys: [URLResourceKey.volumeAvailableCapacityForImportantUsageKey]).volumeAvailableCapacityForImportantUsage {
-            freeSpaceInBytes = space ?? 0
+            freeSpaceInBytes = space
         }
         
         let totalSpaceStr = unitFormatter(totalSpaceInBytes, .useMB, .decimal, true)

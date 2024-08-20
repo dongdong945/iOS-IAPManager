@@ -38,7 +38,7 @@ public extension IAPNotification {
     /// 移除注册的通知
     /// - Parameters:
     ///   - observer: 观察者
-    public static func removeObserver(_ observer: Any) {
+    static func removeObserver(_ observer: Any) {
         let list = [
             trialStarted,
             subscriptionRenewed,
@@ -55,35 +55,35 @@ public extension IAPNotification {
     /// - Parameters:
     ///   - observer: 观察者
     ///   - selector: 方法
-    public static func addObserver(trialStarted observer: Any, selector: Selector) {
+    static func addObserver(trialStarted observer: Any, selector: Selector) {
         trialStarted.addObserver(observer, selector: selector)
     }
     /// 注册subscriptionRenewed通知
     /// - Parameters:
     ///   - observer: 观察者
     ///   - selector: 方法
-    public static func addObserver(subscriptionRenewed observer: Any, selector: Selector) {
+    static func addObserver(subscriptionRenewed observer: Any, selector: Selector) {
         subscriptionRenewed.addObserver(observer, selector: selector)
     }
     /// 注册subscriptionConverted通知
     /// - Parameters:
     ///   - observer: 观察者
     ///   - selector: 方法
-    public static func addObserver(subscriptionConverted observer: Any, selector: Selector) {
+    static func addObserver(subscriptionConverted observer: Any, selector: Selector) {
         subscriptionConverted.addObserver(observer, selector: selector)
     }
     /// 注册needUpdatePurchaseState通知
     /// - Parameters:
     ///   - observer: 观察者
     ///   - selector: 方法
-    public static func addObserver(needUpdatePurchaseState observer: Any, selector: Selector) {
+    static func addObserver(needUpdatePurchaseState observer: Any, selector: Selector) {
         needUpdatePurchaseState.addObserver(observer, selector: selector)
     }
     /// 注册purchaseCompleted通知
     /// - Parameters:
     ///   - observer: 观察者
     ///   - selector: 方法
-    public static func addObserver(purchaseCompleted observer: Any, selector: Selector) {
+    static func addObserver(purchaseCompleted observer: Any, selector: Selector) {
         purchaseCompleted.addObserver(observer, selector: selector)
     }
 }

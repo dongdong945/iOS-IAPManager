@@ -12,7 +12,7 @@ public protocol SubscriptionViewEventsProtocol { }
 
 public extension SubscriptionViewEventsProtocol {
     ///发送 paywall 相关事件
-    public func sendPaywallTrigerEvent(
+    func sendPaywallTrigerEvent(
         designId: String,
         productIDs: [String],
         paywallSource: IAPManager.PaywallSource?,
@@ -53,7 +53,7 @@ public extension SubscriptionViewEventsProtocol {
     }
 
     ///发送 购买
-    public func sendSubscriptionEvent(productID: String, eventsType: FIREvents.IAPManager_Revenue) {
+    func sendSubscriptionEvent(productID: String, eventsType: FIREvents.IAPManager_Revenue) {
         var params = [FIREvents.IAPManager_Revenue.Parameter: Any]()
         if let productIdsSuffix = productID.components(separatedBy: ".").last {
             params[.product_id] = [productIdsSuffix]

@@ -31,6 +31,11 @@ extension RC.PurchaseResult: IAPPurchaseResult {
 }
 
 extension Package: IAPProduct {
+    
+    public var priceFormat: NumberFormatter? {
+        return storeProduct.priceFormatter
+    }
+    
     public var productId: String {
         return storeProduct.productIdentifier
     }

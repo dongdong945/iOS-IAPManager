@@ -44,6 +44,8 @@ public protocol IAPProduct {
     var freeUnit: IAPUnit { get }
     var freePrice: Decimal { get }
     var numberOfFreeUnits: Int { get }
+    
+    var priceFormat: NumberFormatter? { get }
 }
 
 public extension IAPProduct {
@@ -55,6 +57,12 @@ public extension IAPProduct {
         let currencySymble = currencySymbol ?? "$"
         let value = (price as NSDecimalNumber).floatValue
         let perPrice = floor(value / denominator * 100.0) / 100.0
+        
+        if let fmt = priceFormat, 
+            let res = fmt.string(from: .init(floatLiteral: Double(perPrice))) {
+             return res
+        }
+        
         if totalPriceStr?.hasSuffix(currencySymble) == true {
             return String(format: "%.2f%@", perPrice, currencySymble)
         } else {

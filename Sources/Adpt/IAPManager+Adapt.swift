@@ -13,6 +13,13 @@ import IAPManagerCore
 
 extension AdaptyPaywallProduct: IAPProduct {
         
+    public var priceFormat: NumberFormatter? {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.locale = skProduct.priceLocale
+        return formatter
+    }
+    
     public var productId: String { return vendorProductId }
 
     public var priceLocal: String? { return localizedPrice }

@@ -16,7 +16,7 @@ IAPManager is available through CocoaPods and SPM
 #### Cocoapods
 
 ```
-pod 'IAPManager', '~> 11.4.0'
+pod 'IAPManager', '~> 11.4.0', :subspecs => ["Superwall", "RC", "Adpt"]
 ```
 
 #### Swift Package Manager

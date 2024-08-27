@@ -270,8 +270,8 @@ extension IAPManager {
             
             self.purchase(
                 designId: m_designId,
-                paywallSource: m_source ?? .other(name: "superwallPassive"),
-                paywallType: m_type ?? .other(name: "superwallPassive"),
+                paywallSource: m_source ?? .other(name: "app_launch"),
+                paywallType: m_type ?? .other(name: "standard"),
                 productID: buyProduct.productIdentifier
             ) { result in
              

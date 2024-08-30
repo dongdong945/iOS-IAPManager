@@ -196,6 +196,9 @@ extension SuperPaywall {
             paywallHide: hide
         )
         Delegate.shared.configPassiveInterface(item)
+        
+        let b = isSubscribed?() ?? false
+        Superwall.shared.subscriptionStatus = b ? .active : .inactive
     }
 }
 

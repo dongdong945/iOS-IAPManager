@@ -41,6 +41,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             iapConfig.iapPaywallPublicKey = "pk_5366e1df4fc4c433af6f715ac2b014826689ce9dc58f5410"
             iapConfig.iapPaywallDataCollectionEnable = true
             iapConfig.iapPaywallLocaleIdentifier = "en"
+            
+            iapConfig.iapPaywallProperty = [
+                "noti": true
+            ]
         } completion: { err in
             //
         }

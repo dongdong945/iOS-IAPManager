@@ -22,6 +22,8 @@ public protocol IAPPaywallConfiguration {
     var iapPaywallBGColor: UIColor? { set get }
     ///点击购买时处理交易过程的loading风火轮颜色
     var iapPaywallLoadingColor: UIColor? { set get }
+    ///paywall初始化的时候需要的属性
+    var iapPaywallProperty: [String: Any]? { set get }
 }
 #else
 public typealias IAPConfigInit = IAPConfiguration

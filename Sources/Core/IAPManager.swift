@@ -144,7 +144,8 @@ public final class IAPManager {
         SuperPaywall.configAPI(
             key: iap.iapSDKParams.iapPaywallPublicKey,
             dataCollectionEnabled: iap.iapSDKParams.iapPaywallDataCollectionEnable,
-            language: iap.iapSDKParams.iapPaywallLocaleIdentifier
+            language: iap.iapSDKParams.iapPaywallLocaleIdentifier,
+            property: iap.iapSDKParams.iapPaywallProperty
         )
 #if DEBUG
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {

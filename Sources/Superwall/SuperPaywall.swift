@@ -17,7 +17,14 @@ public final class SuperPaywall {
     ///   - language: 语言环境，默认nil，使用系统语言
     ///   - autoDismiss: 是否启用Superwall的自动消失
     ///   - autoLoading: 是否启用Superwall在购买的时候自动展示加载动画
-    public static func configAPI(key: String, dataCollectionEnabled: Bool, language: String? = nil, autoDismiss: Bool = false, autoLoading: Bool = false) {
+    public static func configAPI(
+        key: String,
+        dataCollectionEnabled: Bool,
+        language: String? = nil,
+        autoDismiss: Bool = false,
+        autoLoading: Bool = false,
+        property: [String: Any]? = nil
+    ) {
         let opt = SuperwallOptions()
         opt.logging.level = .none
         opt.isExternalDataCollectionEnabled = dataCollectionEnabled
@@ -33,6 +40,7 @@ public final class SuperPaywall {
             options: opt,
             completion: nil
         )
+        Superwall.shared.setUserAttributes(property ?? [:])
         Superwall.shared.delegate = Delegate.shared
     }
     

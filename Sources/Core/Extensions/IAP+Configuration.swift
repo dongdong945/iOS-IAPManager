@@ -31,5 +31,7 @@ extension IAPManager {
         var iapPaywallBGColor: UIColor?
         
         var iapPaywallLoadingColor: UIColor?
+        
+        var iapPaywallProperty: [String: Any]?
     }
 }

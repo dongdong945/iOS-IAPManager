@@ -358,7 +358,7 @@ extension IAPManager {
 
         guard checkInitial() else { return nil }
 
-        guard SuperPaywall.canTrigger() else {
+        guard SuperPaywall.canTrigger(ignore: ignoralCache) else {
             DispatchQueue.main.async {
                 self.errorHandle?(nil)
             }

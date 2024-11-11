@@ -46,7 +46,8 @@ public extension IAPNotification {
             subscriptionRenewed,
             subscriptionConverted,
             needUpdatePurchaseState,
-            purchaseCompleted
+            purchaseCompleted,
+            initialPurchase
         ]
         list.forEach { noti in
             NotificationCenter.default.removeObserver(observer, name: .init(noti.rawValue), object: nil)
@@ -87,5 +88,12 @@ public extension IAPNotification {
     ///   - selector: 方法
     static func addObserver(purchaseCompleted observer: Any, selector: Selector) {
         purchaseCompleted.addObserver(observer, selector: selector)
+    }
+    /// 注册initialPurchase通知
+    /// - Parameters:
+    ///   - observer: 观察者
+    ///   - selector: 方法
+    static func addObserver(initialPurchase observer: Any, selector: Selector) {
+        initialPurchase.addObserver(observer, selector: selector)
     }
 }

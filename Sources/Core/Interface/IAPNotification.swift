@@ -18,6 +18,8 @@ public protocol IAPNotification: RawRepresentable where RawValue == String {
     static var needUpdatePurchaseState: Self { get }
     /// 交易完成
     static var purchaseCompleted: Self { get }
+    /// 首次购买
+    static var initialPurchase: Self { get }
 }
 
 ///给IAP通知添加注册

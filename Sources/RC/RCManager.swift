@@ -109,6 +109,8 @@ extension RCManager {
         case needUpdatePurchaseState = "needUpdatePurchaseState"
         /// 交易完成
         case purchaseCompleted = "purchaseCompleted"
+        /// 首次
+        case initialPurchase = "initialPurchase"
     }
 
     internal enum PurchasInfo: String {
@@ -292,6 +294,30 @@ extension RCManager {
             let activeState = purchaserInfo?.entitlements[self.identify]?.isActive
 
             if activeState == true {
+                
+                var initPurchase = false
+                if let s1 = transaction?.sk1Transaction {
+                    let orid = s1.original?.transactionIdentifier
+                    let transId = transaction?.transactionIdentifier
+                    if orid == nil || transId == orid {
+                        initPurchase = true
+                    }
+                } else if #available(iOS 15.0, *),
+                          let s2 = transaction?.sk2Transaction {
+                    let orid = String(s2.originalID)
+                    let transId = transaction?.transactionIdentifier
+                    if orid == transId {
+                        initPurchase = true
+                    }
+                }
+                if initPurchase {
+                    NotificationCenter.send(
+                        .initialPurchase,
+                        nil,
+                        ["product_id" : transaction?.productIdentifier.components(separatedBy: ".").last ?? ""]
+                    )
+                }
+                
                 if let ent = purchaserInfo?.entitlements[self.identify],
                    ent.periodType == .trial,
                    UserDefaults.standard.bool(forKey: PurchasInfo.isMarkTrial.rawValue) == false {

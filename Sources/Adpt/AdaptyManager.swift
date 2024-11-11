@@ -201,6 +201,16 @@ internal class AdaptyManager {
                 if purchasedResult.isActive {
                     NotificationCenter.send(.purchaseCompleted, purchasedInfo.transaction)
                 }
+                
+                let orginId = purchasedInfo.transaction.original?.transactionIdentifier
+                let tranId = purchasedInfo.transaction.transactionIdentifier
+                if orginId == nil || tranId == orginId {
+                    NotificationCenter.send(
+                        .initialPurchase,
+                        nil,
+                        ["product_id": product.vendorProductId]
+                    )
+                }
             }
             
             // send Notification: trialStarted
@@ -391,6 +401,8 @@ extension AdaptyManager {
         case needUpdatePurchaseState = "needUpdatePurchaseState"
         /// 交易完成
         case purchaseCompleted = "purchaseCompleted"
+        /// 首次购买
+        case initialPurchase = "initialPurchase"
     }
     
     internal enum PurchasInfo: String {

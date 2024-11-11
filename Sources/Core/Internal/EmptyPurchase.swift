@@ -32,6 +32,7 @@ final class EmptyPurchase: IAPManagerInterface {
         case subscriptionConverted
         case needUpdatePurchaseState
         case purchaseCompleted
+        case initialPurchase
     }
     
     static var instance: IAPManagerInterface {

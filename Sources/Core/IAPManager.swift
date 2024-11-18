@@ -163,6 +163,11 @@ public final class IAPManager {
 #if canImport(SuperwallKit)
 //MARK: - SuperWall处理
 extension IAPManager {
+    /// 消失Superwall
+    /// - Parameter completion: 消失过后的回调
+    public func dismissSuperwall(completion: (() -> Void)? = nil) {
+        Superwall.shared.dismiss(completion: completion)
+    }
     ///  常规方式触发弹出SuperWall
     /// - Parameters:
     ///   - viewController: 弹出Superwall的viewController

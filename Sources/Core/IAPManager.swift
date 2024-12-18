@@ -258,7 +258,9 @@ extension IAPManager {
     public func enablePassivePaywall(
         buyHandler: @escaping (_ result: IAPPurchaseResult) -> Void,
         restoreHandler: @escaping (_ result: IAPPurchaseResult) -> Void,
-        isSubscribedHandler: @escaping () -> Bool
+        isSubscribedHandler: @escaping () -> Bool,
+        showHandler: ((_ paywall: String, _ products: [String]) -> Void)? = nil,
+        dismissHandler: ((_ manual: Bool) -> Void)? = nil
     ) {
         superWallPassiveConfig = true
         SuperPaywall.configPassivePaywall { product, complete in
@@ -317,6 +319,7 @@ extension IAPManager {
         } isSubscribed: {
             return isSubscribedHandler()
         } show: { paywall in
+            showHandler?(paywall.name, paywall.products)
             self.sendPaywallTrigerEvent(
                 designId: paywall.name,
                 productIDs: paywall.products,
@@ -325,6 +328,7 @@ extension IAPManager {
                 eventsType: .paywall_viewed
             )
         } hide: { paywall, force in
+            dismissHandler?(force)
             if force {
                 self.sendPaywallTrigerEvent(
                     designId: paywall.name,

@@ -31,7 +31,7 @@ https://github.com/retro-labs/iOS-IAPManager.git
 ```swift
 //sdk 各自工程使用的内购平台[rc, adapty]
 IAPManager.config(sdk: .rc) { iapConfig in
-	//各个工程里边用到的placement, 例如["onboarding", "standard", "banner"]
+	//各个工程里边用到的placement, 例如["onboarding", "standard", "banner", "default"]
     iapConfig.iapPlacements = []
 
     //各个工程里边使用的内购平台的 apiKey
@@ -49,7 +49,7 @@ IAPManager.config(sdk: .rc) { iapConfig in
     //工程里边使用到的Superwall的publickKey
     iapConfig.iapPaywallPublicKey = ""
     //是否启用Superwall的数据收集功能，开发阶段关闭，发布阶段打开
-	#if DEBUG
+    #if DEBUG
     iapConfig.iapPaywallDataCollectionEnable = false
     #else
     iapConfig.iapPaywallDataCollectionEnable = true
@@ -60,6 +60,10 @@ IAPManager.config(sdk: .rc) { iapConfig in
     //iapConfig.iapPaywallBGColor
     //在Superwall中点击购买,处理交易过程的loading加载的风火轮颜色,默认白色
     //iapConfig.iapPaywallLoadingColor
+    //Superwall的初始化属性
+    //iapConfig.iapPaywallProperty = [
+    //            "noti": true
+    //   ]
     /***********************************************/
 }
 ```

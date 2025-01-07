@@ -30,12 +30,7 @@ extension AdaptyPaywallProduct: IAPProduct {
     }
     
     public var numberOfUnits: Int {
-        var value = subscriptionPeriod?.numberOfUnits ?? 0
-        if subscriptionPeriod?.unit == .day, value == 7 {
-            value = 1
-        } else if subscriptionPeriod?.unit == .month, value == 3 {
-            value = 1
-        }
+        let value = subscriptionPeriod?.numberOfUnits ?? 0
         return value
     }
     

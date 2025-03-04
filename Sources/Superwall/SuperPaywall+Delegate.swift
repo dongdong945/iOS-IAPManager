@@ -178,7 +178,9 @@ extension SuperPaywall.Delegate: SuperwallDelegate {
     func didDismissPaywall(withInfo paywallInfo: PaywallInfo) {
         if let interface = curInterface {
             interface.paywallDidHide?(interface.model, paywallInfo.closeReason == .manualClose)
-            destroyInterface()
+            if paywallInfo.closeReason != .forNextPaywall {
+                destroyInterface()
+            }
         }
     }
     

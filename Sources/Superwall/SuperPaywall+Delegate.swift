@@ -235,6 +235,9 @@ pageShow()
         }
     }
     
+    func didPresentPaywall(withInfo paywallInfo: PaywallInfo) {
+        SuperPaywall.clearPrelpadTriggers()
+    }
     /// Called when the user opens a URL by selecting an element on your paywall that has a `data-pw-open-url` tag.
     ///
     /// - Parameter url: The URL to open

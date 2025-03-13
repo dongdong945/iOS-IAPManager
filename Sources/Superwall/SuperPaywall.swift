@@ -9,7 +9,19 @@ import Foundation
 import SuperwallKit
 import StoreKit
 
+public extension String {
+    static let swPreloadTrigger = "IAPSuperPaywallPreloadTriggers"
+}
+
 public final class SuperPaywall {
+    private static var prelpadTriggers: Set<String>?
+    internal static func clearPrelpadTriggers() {
+        if prelpadTriggers == nil {
+            return
+        }
+        Superwall.shared.preloadAllPaywalls()
+        prelpadTriggers = nil
+    }
     /// 初始化SuperWall
     /// - Parameters:
     ///   - key: server API Key
@@ -30,6 +42,21 @@ public final class SuperPaywall {
         opt.isExternalDataCollectionEnabled = dataCollectionEnabled
         opt.paywalls.automaticallyDismiss = autoDismiss
         opt.paywalls.transactionBackgroundView = autoDismiss ? .spinner : .none
+        
+        var editProperty = property
+        let cachedTriggers: [String]
+        if let arr = editProperty?.removeValue(forKey: .swPreloadTrigger) as? [String] {
+            cachedTriggers = arr
+        } else {
+            cachedTriggers = []
+        }
+        if cachedTriggers.count > 0 {
+            opt.paywalls.shouldPreload = false
+            prelpadTriggers = Set(cachedTriggers)
+        } else {
+            opt.paywalls.shouldPreload = true
+        }
+        
         if let lan = language {
             opt.localeIdentifier = lan
         }
@@ -40,8 +67,13 @@ public final class SuperPaywall {
             options: opt,
             completion: nil
         )
-        Superwall.shared.setUserAttributes(property ?? [:])
+        Superwall.shared.setUserAttributes(editProperty ?? [:])
         Superwall.shared.delegate = Delegate.shared
+        if cachedTriggers.count > 0 {
+            Superwall.shared.preloadPaywalls(
+                forEvents: Set(cachedTriggers)
+            )
+        }
     }
     
     

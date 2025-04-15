@@ -785,6 +785,11 @@ extension IAPManager {
         purchaseWrapper.updateProfile(name, value: value)
     }
     
+    /// 以前订阅级别是通过``IAPConfiguration.iapIdentify``传入的，
+    /// ``var isActive: Bool { get }`` 方法只会返回传入的``iapIdentify``是否订阅。
+    /// 订阅级别在RC上被叫做Entitlement，在Adapty上被叫做Access level
+    /// - Parameter accessLevel: 订阅级别
+    /// - Returns: 是否激活
     public func isActive(for accessLevel: String) -> Bool {
         purchaseWrapper.isActive(for: accessLevel)
     }

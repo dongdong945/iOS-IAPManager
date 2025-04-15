@@ -11,3 +11,4 @@ Pods/
 *.xcworkspace
 SuperWall/Example/SuperWall.xcodeproj/xcuserdata
 .swiftpm
+.build/

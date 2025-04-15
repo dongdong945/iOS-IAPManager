@@ -122,6 +122,18 @@ IAPManager.shared.iapSubID
 IAPManager.notificationCenter.addObserver()
 ```
 
+### 9. 查询对应Entitlement/AccessLevel是否激活
+
+因新业务需要，一个APP里不再只有一种订阅。现在一个订阅可能只包含部分功能，所以需要根据`Entitlement/AccessLevel`查询对应订阅是否激活。
+
+方法参数`accessLevel`与IAPManager初始化中的iapIdentify是同一种东西。只是原来只支持一种会员订阅时，iapIdentify代表的订阅等于全局会员。
+
+iapIdentify是否激活由计算属性`isActive: Bool`提供。`func isActive(for accessLevel: String)`则提供查询任意订阅是否激活。
+
+```swift
+let isActiveForMeals = IAMManager.shared.isActive(for: "Meals")
+```
+
 ## Author
 
 chaichai9323, chailintao@laien.io

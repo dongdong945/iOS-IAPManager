@@ -69,4 +69,7 @@ final class EmptyPurchase: IAPManagerInterface {
         
     }
     
+    func isActive(for accessLevel: String) -> Bool {
+        false
+    }
 }

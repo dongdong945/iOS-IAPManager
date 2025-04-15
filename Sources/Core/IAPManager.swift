@@ -788,10 +788,16 @@ extension IAPManager {
     /// 以前订阅级别是通过``IAPConfiguration.iapIdentify``传入的，
     /// ``var isActive: Bool { get }`` 方法只会返回传入的``iapIdentify``是否订阅。
     /// 订阅级别在RC上被叫做Entitlement，在Adapty上被叫做Access level
+    /// Debug环境下与``isActive``一样，使用``debugCloseIap``标记激活，
+    /// 但是标记是全局的，不能针对某一个订阅级别
     /// - Parameter accessLevel: 订阅级别
     /// - Returns: 是否激活
     public func isActive(for accessLevel: String) -> Bool {
-        purchaseWrapper.isActive(for: accessLevel)
+        #if DEBUG
+            return debugCloseIap ? true : purchaseWrapper.isActive(for: accessLevel)
+        #else
+            purchaseWrapper.isActive(for: accessLevel)
+        #endif
     }
 }
 

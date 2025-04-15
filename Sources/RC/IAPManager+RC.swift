@@ -187,4 +187,7 @@ extension RCManager: IAPManagerInterface {
         
     }
     
+    func isActive(for accessLevel: String) -> Bool {
+        Purchases.shared.cachedCustomerInfo?.entitlements[accessLevel]?.isActive ?? false
+    }
 }

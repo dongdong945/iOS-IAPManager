@@ -784,6 +784,10 @@ extension IAPManager {
     public func updateProfile(_ name: IAPProfileCategory, value: String?) {
         purchaseWrapper.updateProfile(name, value: value)
     }
+    
+    public func isActive(for accessLevel: String) -> Bool {
+        purchaseWrapper.isActive(for: accessLevel)
+    }
 }
 
 extension IAPManager {

@@ -61,6 +61,9 @@ public protocol IAPManagerInterface {
     
     /// 个人信息数据收集
     func updateProfile(_ name: IAPProfileCategory, value: String?)
+    
+    /// 返回对应订阅级别是否激活
+    func isActive(for accessLevel: String) -> Bool
 }
 
 

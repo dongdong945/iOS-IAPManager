@@ -181,4 +181,14 @@ extension AdaptyManager: IAPManagerInterface {
                 }
         }
     }
+    
+    public func isActive(for accessLevel: String) -> Bool {
+        let userDefaultsKey = "\(accessLevel).isIapActive"
+        guard let result = self.profile?.accessLevels[accessLevel] else {
+            return UserDefaults.standard.bool(forKey: userDefaultsKey)
+        }
+        
+        UserDefaults.standard.set(result.isActive, forKey: userDefaultsKey)
+        return result.isActive
+    }
 }

@@ -191,8 +191,15 @@ internal class AdaptyManager {
             }
             var purchasedResult = PurchasedResult(isBuySucess: false, isActive: false, error: error, userCancel: isUserCancel)
             if let purchasedInfo {
+                // 通过profile.accessLevels的vendorProductId与product的vendorProductId进行关联，找到对应的accessLevel
+                // 激活状态与accessLevel有关
+                if let match = self?.profile?.accessLevels.first(where: { $0.value.vendorProductId == product.vendorProductId }) {
+                    purchasedResult.isActive = match.value.isActive
+                } else {
+                    purchasedResult.isActive = false
+                }
+                
                 purchasedResult.isBuySucess = true
-                purchasedResult.isActive = self?.isActive ?? false
                 purchasedResult.firstDate = purchasedInfo.transaction.transactionDate
                 purchasedResult.transactionIdentifier = purchasedInfo.transaction.transactionIdentifier
                 purchasedResult.purchasedInfo = purchasedInfo
@@ -235,6 +242,8 @@ internal class AdaptyManager {
     }
     
     /// 恢复购买
+    /// 通过restore回复的购买结果，只与APP启动时传入的accessLevel有关
+    /// 非启动时传入的accessLevel相关的商品，不应该依赖本方法的回调结果
     public func restorePurchases(completion:@escaping PurchasedResultBlock) {
         Adapty.restorePurchases { [weak self] result in
             let error: AdaptyError? = nil

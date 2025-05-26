@@ -11,50 +11,81 @@ import StoreKit
 import IAPManagerCore
 #endif
 
-extension AdaptyPaywallProduct: IAPProduct {
+extension AdaptyManager.NotiType: IAPNotification {}
+
+extension AdaptyPurchaseResult: IAPTranscation {}
+
+extension Adpt.PurchasedResult: IAPPurchaseResult {
+    
+    public var iapTransaction: IAPTranscation? {
+        return purchasedInfo
+    }
+    
+}
+
+struct AdaptyPaywallProductImpl: IAPProduct {
+    var productId: String
+    
+    var price: Decimal
+    
+    var priceLocal: String?
+    
+    var unit: IAPManagerCore.IAPUnit
+    
+    var numberOfUnits: Int
+    
+    var currencyCode: String?
+    
+    var currencySymbol: String?
+    
+    var freeUnit: IAPManagerCore.IAPUnit
+    
+    var freePrice: Decimal
+    
+    var numberOfFreeUnits: Int
+    
+    var priceFormat: NumberFormatter?
+    
+    
+    init(product: AdaptyPaywallProduct) {
+        productId = product.vendorProductId
+        price = product.price
+        priceLocal = product.localizedPrice
+        if let unit = product.subscriptionPeriod?.unit {
+            self.unit = unit.iapUnit
+        } else {
+            self.unit = .unknown
+        }
+        numberOfUnits = product.subscriptionPeriod?.numberOfUnits ?? 0
+        currencyCode = product.currencyCode
+        currencySymbol = product.currencySymbol
+        if let subscriptionOffer = product.subscriptionOffer,
+           subscriptionOffer.paymentMode == .freeTrial {
+            freeUnit = subscriptionOffer.subscriptionPeriod.unit.iapUnit
+            freePrice = subscriptionOffer.price
+            numberOfFreeUnits = subscriptionOffer.numberOfPeriods
+        } else {
+            freeUnit = .unknown
+            freePrice = 0
+            numberOfFreeUnits = 0
+        }
         
-    public var priceFormat: NumberFormatter? {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
-        formatter.locale = skProduct.priceLocale
-        return formatter
+        if let sk1Product = product.sk1Product {
+            formatter.locale = sk1Product.priceLocale
+        } else if #available(iOS 15.0, *), let sk2Product = product.sk2Product {
+            formatter.locale = sk2Product.priceFormatStyle.locale
+        }
+        priceFormat = formatter
     }
     
-    public var productId: String { return vendorProductId }
+}
 
-    public var priceLocal: String? { return localizedPrice }
+extension AdaptySubscriptionPeriod.Unit {
     
-    public var unit: IAPUnit {
-        guard let adaptyUnit = subscriptionPeriod?.unit else { return .unknown }
-        return convertAdaptyPeriodUnit(adaptyUnit: adaptyUnit)
-    }
-    
-    public var numberOfUnits: Int {
-        let value = subscriptionPeriod?.numberOfUnits ?? 0
-        return value
-    }
-    
-    public var freeUnit: IAPUnit {
-        if let free = introductoryDiscount, free.paymentMode == .freeTrial {
-            return convertAdaptyPeriodUnit(adaptyUnit: free.subscriptionPeriod.unit)
-        }
-        return .unknown
-    }
-    public var freePrice: Decimal {
-        if let free = introductoryDiscount, free.paymentMode == .freeTrial {
-            return free.price
-        }
-        return 0
-    }
-    public var numberOfFreeUnits: Int {
-        if let free = introductoryDiscount, free.paymentMode == .freeTrial {
-            return free.subscriptionPeriod.numberOfUnits
-        }
-        return 0
-    }
-    
-    private func convertAdaptyPeriodUnit(adaptyUnit: AdaptyPeriodUnit) -> IAPUnit {
-        switch adaptyUnit {
+    var iapUnit: IAPUnit {
+        switch self {
         case .day:
             return .day
         case .week:
@@ -69,27 +100,11 @@ extension AdaptyPaywallProduct: IAPProduct {
     }
 }
 
-extension AdaptyManager.NotiType: IAPNotification {}
-
-extension AdaptyPurchasedInfo: IAPTranscation {
-    public var sk1Transaction: SKPaymentTransaction? {
-        return self.transaction
-    }
-}
-
-extension Adpt.PurchasedResult: IAPPurchaseResult {
-    
-    public var iapTransaction: IAPTranscation? {
-        return purchasedInfo
-    }
-    
-}
-
 extension AdaptyPaywall: IAPOfferOrPaywall {
     
     public func getProductList() async -> [IAPProduct] {
-        let res = try? await Adapty.getPaywallProducts(paywall: self)
-        return res ?? []
+        let res = (try? await Adapty.getPaywallProducts(paywall: self)) ?? []
+        return res.map { AdaptyPaywallProductImpl(product: $0) }
     }
     
     public func logShow() {
@@ -164,21 +179,29 @@ extension AdaptyManager: IAPManagerInterface {
     }
     
     public func setAttribution(_ name: IAPAttribution, value: String?) {
-       
+        assertionFailure("setAttribution not supported")
     }
     
     public func updateProfile(_ name: IAPProfileCategory, value: String?) {
-        switch name {
-            case .amplitudeDeviceId:
-                updateAdaptyProfile(amplitudeDeviceId: value)
-            case .mixpanelUserId:
-                updateAdaptyProfile(mixpanelUserId: value)
-            case .oneSignalSubscriptionId:
-                updateAdaptyProfile(oneSignalSubscriptionId: value)
-            case .custom(let k):
-                if let v = value {
-                    try? updateAdaptyProfile(customProperty: v, key: k)
+        guard let value else {
+            return
+        }
+        
+        Task {
+            do {
+                switch name {
+                case .amplitudeDeviceId:
+                    try await updateAdaptyProfile(amplitudeDeviceId: value)
+                case .mixpanelUserId:
+                    try await updateAdaptyProfile(mixpanelUserId: value)
+                case .oneSignalSubscriptionId:
+                    try await updateAdaptyProfile(oneSignalSubscriptionId: value)
+                case .custom(let k):
+                    try await updateAdaptyProfile(customProperty: value, key: k)
                 }
+            } catch {
+                print(error)
+            }
         }
     }
     

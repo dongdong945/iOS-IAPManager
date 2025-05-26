@@ -30,8 +30,6 @@ internal class AdaptyManager {
     
     public typealias UpdateProfileBlock = (_ profile: AdaptyProfile?, _ isActive: Bool, _ autoRenew: Bool) -> Void
     var updateProfileBlock: UpdateProfileBlock?
-
-    var introEligibilities: [String: AdaptyEligibility]?
     
     var vendorOriginalTransactionId: String? {
         guard let accessLevel = self.profile?.accessLevels[accessLevel] else { return nil }
@@ -119,19 +117,6 @@ internal class AdaptyManager {
         return nil
     }
     
-    // 确保用户有介绍的优惠资格
-    private func loadIntroductoryOfferEligibilities(_ products: [AdaptyPaywallProduct], completion:@escaping (AdaptyError?)->()) {
-        Adapty.getProductsIntroductoryOfferEligibility(products: products) { [weak self] result in
-            switch result {
-            case let .success(eligibilities):
-                self?.introEligibilities = eligibilities
-                completion(nil)
-            case let .failure(error):
-                completion(error)
-            }
-        }
-    }
-    
     // 当 show paywall时，调用 logShowPaywall() 以便记录相关指标
     func logShowPaywall(paywall: AdaptyPaywall) {
         Adapty.logShowPaywall(paywall)
@@ -141,104 +126,123 @@ internal class AdaptyManager {
         logShowPaywall(paywall: paywall)
     }
     
-    public func updateAdaptyProfile(amplitudeDeviceId: String?) {
-        // Amplitude.instance().deviceId
-        let builder = AdaptyProfileParameters.Builder().with(amplitudeDeviceId: amplitudeDeviceId)
-        Adapty.updateProfile(params: builder.build())
+    func updateAdaptyProfile(amplitudeDeviceId: String) async throws {
+        try await Adapty.setIntegrationIdentifier(
+            key: "amplitude_device_id",
+            value: amplitudeDeviceId
+        )
     }
-    public func updateAdaptyProfile(mixpanelUserId: String?) {
-        let builder = AdaptyProfileParameters.Builder().with(mixpanelUserId: mixpanelUserId)
-        Adapty.updateProfile(params: builder.build())
+    func updateAdaptyProfile(mixpanelUserId: String) async throws {
+        try await Adapty.setIntegrationIdentifier(
+            key: "mixpanel_user_id",
+            value: mixpanelUserId
+        )
     }
-    public func updateAdaptyProfile(oneSignalSubscriptionId: String?) {
-        let builder = AdaptyProfileParameters.Builder().with(oneSignalSubscriptionId: oneSignalSubscriptionId)
-        Adapty.updateProfile(params: builder.build())
+    func updateAdaptyProfile(oneSignalSubscriptionId: String) async throws {
+        try await Adapty.setIntegrationIdentifier(
+            key: "one_signal_subscription_id",
+            value: oneSignalSubscriptionId
+        )
     }
     
-    public func updateAdaptyProfile(customProperty: String, key: String) throws {
-        let builder = try AdaptyProfileParameters.Builder().with(customAttribute: customProperty, forKey: key)
-        Adapty.updateProfile(params: builder.build())
-    }
-    
-    public func asyncMakePurchase(product: AdaptyPaywallProduct) async throws -> PurchasedResult {
-        let purchasedInfo = try await Adapty.makePurchase(product: product)
-        self.profile = purchasedInfo.profile
-        var purchasedResult = PurchasedResult(isBuySucess: true, isActive: self.isActive, error: nil, userCancel: false)
-        purchasedResult.firstDate = purchasedInfo.transaction.transactionDate
-        purchasedResult.transactionIdentifier = purchasedInfo.transaction.transactionIdentifier
-        purchasedResult.purchasedInfo = purchasedInfo
-        
-        self.sendTrialStartedEvent(purchasedInfo: purchasedInfo, vendorProductId: product.vendorProductId)
-        
-        return purchasedResult
+    func updateAdaptyProfile(customProperty value: String, key: String) async throws {
+        try await Adapty.setIntegrationIdentifier(
+            key: key,
+            value: value
+        )
     }
     
     /// 执行购买。 参数product: An AdaptyPaywallProduct object retrieved from the paywall.
     public func makePurchase(product: AdaptyPaywallProduct, completion:@escaping PurchasedResultBlock) {
         Adapty.makePurchase(product: product) { [weak self] result in
-            var error: AdaptyError? = nil
-            var purchasedInfo: AdaptyPurchasedInfo? = nil
+            guard let self else { return }
+            
             switch result {
-            case let .success(info):
-                self?.profile = info.profile
-                purchasedInfo = info
-            case let .failure(err):
-                error = err
-            }
-            var isUserCancel: Bool = false
-            if let error {
-                isUserCancel = error.errorCode == AdaptyError.ErrorCode.paymentCancelled.rawValue
-            }
-            var purchasedResult = PurchasedResult(isBuySucess: false, isActive: false, error: error, userCancel: isUserCancel)
-            if let purchasedInfo {
-                // 通过profile.accessLevels的vendorProductId与product的vendorProductId进行关联，找到对应的accessLevel
-                // 激活状态与accessLevel有关
-                if let match = self?.profile?.accessLevels.first(where: { $0.value.vendorProductId == product.vendorProductId }) {
-                    purchasedResult.isActive = match.value.isActive
-                } else {
-                    purchasedResult.isActive = false
-                }
-                
-                purchasedResult.isBuySucess = true
-                purchasedResult.firstDate = purchasedInfo.transaction.transactionDate
-                purchasedResult.transactionIdentifier = purchasedInfo.transaction.transactionIdentifier
-                purchasedResult.purchasedInfo = purchasedInfo
-                
-                /// 购买成功发送purchaseCompleted通知
-                if purchasedResult.isActive {
-                    NotificationCenter.send(.purchaseCompleted, purchasedInfo.transaction)
-                }
-                
-                let orginId = purchasedInfo.transaction.original?.transactionIdentifier
-                let tranId = purchasedInfo.transaction.transactionIdentifier
-                if orginId == nil || tranId == orginId {
-                    NotificationCenter.send(
-                        .initialPurchase,
-                        nil,
-                        ["product_id": product.vendorProductId]
+            case .failure(let error):
+                let isUserCancelled = error.errorCode == AdaptyError.ErrorCode.paymentCancelled.rawValue
+                let purchasedResult = PurchasedResult(
+                    isBuySucess: false,
+                    isActive: false,
+                    userCancel: isUserCancelled
+                )
+                completion(purchasedResult)
+            case .success(let info):
+                switch info {
+                case .userCancelled:
+                    let purchasedResult = PurchasedResult(
+                        isBuySucess: false,
+                        isActive: false,
+                        userCancel: true
                     )
+                    completion(purchasedResult)
+                case .pending:
+                    break
+                case .success(let profile, let transaction):
+                    self.profile = profile
+                    var isActive: Bool {
+                        if let accessLevel = profile.accessLevels.first(where: { $0.value.vendorProductId == product.vendorProductId }) {
+                            return accessLevel.value.isActive
+                        }
+                        return false
+                    }
+                    var firstDate: Date? {
+                        if let transaction = info.sk1Transaction {
+                            return transaction.transactionDate
+                        } else if #available(iOS 15.0, *), let transaction = info.sk2Transaction {
+                            return transaction.purchaseDate
+                        }
+                        
+                        return nil
+                    }
+                    var transactionIdentifier: String? {
+                        if let transaction = info.sk1Transaction {
+                            return transaction.transactionIdentifier
+                        } else if #available(iOS 15.0, *), let transaction = info.sk2Transaction {
+                            return "\(transaction.id)"
+                        }
+                        
+                        return nil
+                    }
+                    var originalTransactionIdentifier: String? {
+                        if let transaction = info.sk1Transaction {
+                            return transaction.original?.transactionIdentifier
+                        } else if #available(iOS 15.0, *), let transaction = info.sk2Transaction {
+                            return "\(transaction.originalID)"
+                        }
+                        
+                        return nil
+                    }
+                    
+                    if isActive {
+                        NotificationCenter.send(.purchaseCompleted, transaction)
+                    }
+                    
+                    if originalTransactionIdentifier == nil || originalTransactionIdentifier == transactionIdentifier {
+                        NotificationCenter.send(
+                            .initialPurchase,
+                            nil,
+                            ["product_id": product.vendorProductId]
+                        )
+                    }
+                    
+                    sendTrialStartedEvent(
+                        profile: profile,
+                        transactionId: transactionIdentifier,
+                        vendorProductId: product.vendorProductId
+                    )
+                    
+                    let purchasedResult = PurchasedResult(
+                        isBuySucess: true,
+                        isActive: isActive,
+                        userCancel: false,
+                        firstDate: firstDate,
+                        transactionIdentifier: transactionIdentifier,
+                        purchasedInfo: info
+                    )
+                    completion(purchasedResult)
                 }
             }
-            
-            // send Notification: trialStarted
-            if let purchasedInfo {
-                self?.sendTrialStartedEvent(purchasedInfo: purchasedInfo, vendorProductId: product.vendorProductId)
-            }
-            
-            completion(purchasedResult)
         }
-    }
-    
-    public func asyncRestorePurchases() async throws -> PurchasedResult {
-        let profile = try await Adapty.restorePurchases()
-        self.profile = profile
-        self.updateProfileBlock?(profile, self.isActive, false)
-        
-        var purchasedResult = PurchasedResult(isBuySucess: true, isActive: self.isActive, error: nil, userCancel: false)
-        purchasedResult.firstDate = nil
-        purchasedResult.transactionIdentifier = nil
-        purchasedResult.purchasedInfo = nil
-        return purchasedResult
     }
     
     /// 恢复购买
@@ -348,8 +352,11 @@ internal class AdaptyManager {
         }
     }
     
-    private func sendTrialStartedEvent(purchasedInfo: AdaptyPurchasedInfo, vendorProductId: String) {
-        guard let accessLevel = purchasedInfo.profile.accessLevels[self.accessLevel] else { return }
+    private func sendTrialStartedEvent(
+        profile: AdaptyProfile,
+        transactionId: String?,
+        vendorProductId: String) {
+        guard let accessLevel = profile.accessLevels[self.accessLevel] else { return }
         guard accessLevel.activeIntroductoryOfferType == "free_trial"  && accessLevel.isActive else { return }
         
         if let originalTransactionId = self.vendorOriginalTransactionId {
@@ -362,7 +369,7 @@ internal class AdaptyManager {
             "product_id": vendorProductId,
             "activated_time": "\(accessLevel.activatedAt.timeIntervalSince1970 )",
             "expired_time": "\(accessLevel.expiresAt?.timeIntervalSince1970 ?? 0)",
-            "transaction_id": purchasedInfo.transaction.transactionIdentifier ?? "",
+            "transaction_id": transactionId,
             "sub_id": ""
             ])
     }
@@ -370,7 +377,7 @@ internal class AdaptyManager {
     // 设置 兜底Paywall。 当 AdaptyServer连接不畅且本地无缓存时，将使用后备paywall。
     func setFallbackPaywalls() {
         if let url = Bundle.main.url(forResource: "fallback_paywalls", withExtension: "json") {
-            Adapty.setFallbackPaywalls(fileURL: url)
+            Adapty.setFallback(fileURL: url)
         }
     }
     
@@ -454,20 +461,30 @@ extension AdaptyManager {
         ///购买成功的交易id
         public var transactionIdentifier: String?
         ///购买成功的信息
-        public var purchasedInfo: AdaptyPurchasedInfo?
+        public var purchasedInfo: AdaptyPurchaseResult?
         
-        public init(isBuySucess: Bool, isActive: Bool, error: AdaptyError? = nil, userCancel: Bool, firstDate: Date? = nil) {
+        public init(
+            isBuySucess: Bool,
+            isActive: Bool,
+            error: AdaptyError? = nil,
+            userCancel: Bool,
+            firstDate: Date? = nil,
+            transactionIdentifier: String? = nil,
+            purchasedInfo: AdaptyPurchaseResult? = nil
+        ) {
             self.isBuySucess = isBuySucess
             self.isActive = isActive
-            if let e = error {
+            if let error {
                 self.error = NSError(
                     domain: AdaptyError.errorDomain,
-                    code: e.errorCode,
-                    userInfo: e.errorUserInfo
+                    code: error.errorCode,
+                    userInfo: error.errorUserInfo
                 )
             }
             self.userCancel = userCancel
             self.firstDate = firstDate
+            self.transactionIdentifier = transactionIdentifier
+            self.purchasedInfo = purchasedInfo
         }
     }
 }

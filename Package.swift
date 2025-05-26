@@ -23,7 +23,7 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/adaptyteam/AdaptySDK-iOS.git",
-            .upToNextMinor(from: "2.11.0")
+            .upToNextMinor(from: "3.8.0")
         ),
         .package(
             url: "https://github.com/superwall/Superwall-iOS.git",

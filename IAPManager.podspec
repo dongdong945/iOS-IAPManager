@@ -8,7 +8,7 @@
 
 Pod::Spec.new do |s|
   s.name             = 'IAPManager'
-  s.version          = '11.4.16'
+  s.version          = '11.5.0'
   s.summary          = 'A short description of IAPManager.'
 
 # This description is used to generate tags and improve search results.
@@ -28,7 +28,7 @@ TODO: A IapManager component for internal use.
   s.source           = { :git => 'https://github.com/retro-labs/iOS-IAPManager.git', :tag => s.version.to_s }
   # s.social_media_url = 'https://twitter.com/<TWITTER_USERNAME>'
 
-  s.ios.deployment_target = '14.0'
+  s.ios.deployment_target = '15.0'
   s.swift_version = '5.0'
   s.static_framework = true
   
@@ -48,7 +48,7 @@ TODO: A IapManager component for internal use.
   s.subspec 'Adpt' do |adpt|
     adpt.source_files = "#{sourceDir}/Adpt/**/*"
     adpt.dependency 'IAPManager/Core'
-    adpt.dependency 'Adapty', '~> 2.11.0'
+    adpt.dependency 'Adapty', '~> 3.8.0'
   end
 
   s.subspec 'Superwall' do | sw |

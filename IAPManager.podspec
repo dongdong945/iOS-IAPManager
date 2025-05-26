@@ -36,13 +36,13 @@ TODO: A IapManager component for internal use.
   
   s.subspec 'Core' do | core |
     core.source_files = "#{sourceDir}/Core/**/*"
-    core.dependency 'FIREvents', '~> 6.3.0'
+    core.dependency 'FIREvents', '~> 6.3.5'
   end
 
   s.subspec 'RC' do |rc|
-      rc.source_files = "#{sourceDir}/RC/**/*"
-      rc.dependency 'IAPManager/Core'
-      rc.dependency 'RevenueCat', '~> 4.40.0'
+    rc.source_files = "#{sourceDir}/RC/**/*"
+    rc.dependency 'IAPManager/Core'
+    rc.dependency 'RevenueCat', '~> 4.40.0'
   end
   
   s.subspec 'Adpt' do |adpt|

@@ -30,7 +30,7 @@ struct AdaptyPaywallProductImpl: IAPProduct {
     
     var priceLocal: String?
     
-    var unit: IAPManagerCore.IAPUnit
+    var unit: IAPUnit
     
     var numberOfUnits: Int
     
@@ -38,7 +38,7 @@ struct AdaptyPaywallProductImpl: IAPProduct {
     
     var currencySymbol: String?
     
-    var freeUnit: IAPManagerCore.IAPUnit
+    var freeUnit: IAPUnit
     
     var freePrice: Decimal
     

@@ -46,8 +46,10 @@ struct AdaptyPaywallProductImpl: IAPProduct {
     
     var priceFormat: NumberFormatter?
     
+    let product: AdaptyPaywallProduct
     
     init(product: AdaptyPaywallProduct) {
+        self.product = product
         productId = product.vendorProductId
         price = product.price
         priceLocal = product.localizedPrice
@@ -153,7 +155,7 @@ extension AdaptyManager: IAPManagerInterface {
     }
     
     public func purchase(product: any IAPProduct, buyHandle: IAPPurchaseBlock?) {
-        AdaptyManager.shared.makePurchase(product: product as! AdaptyPaywallProduct) { purchasedResult in
+        AdaptyManager.shared.makePurchase(product: (product as! AdaptyPaywallProductImpl).product) { purchasedResult in
             buyHandle?(purchasedResult)
         }
     }

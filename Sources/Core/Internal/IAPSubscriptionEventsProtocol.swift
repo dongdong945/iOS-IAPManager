@@ -32,7 +32,8 @@ public extension SubscriptionViewEventsProtocol {
         FIREvents.sendRevenueEvents(event: eventsType, param: params)
         switch eventsType {
             case .purchase_completed:
-                FIREvents.setIAPUserProperty(name: .purchase_from, value: params[.paywall_source])
+            FIREvents.setIAPUserProperty(name: .purchase_from, value: params[.paywall_source])
+            FIREvents.setIAPUserProperty(name: .purchaseKind, value: params[.paywall_type])
             default:
                 break
         }

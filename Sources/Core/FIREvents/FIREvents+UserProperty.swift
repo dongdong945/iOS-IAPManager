@@ -18,7 +18,8 @@ extension FIREvents {
         
         public static var propertiesTypes: [FIREvents.IAPManager_CommonProperty : Any.Type] = [
             .trial_from: String.self,
-            .purchase_from: String.self
+            .purchase_from: String.self,
+            .purchaseKind: String.self
         ]
         
         public var platforms: Set<Platform> {
@@ -27,5 +28,6 @@ extension FIREvents {
         
         case trial_from
         case purchase_from
+        case purchaseKind = "purchase_kind"
     }
 }

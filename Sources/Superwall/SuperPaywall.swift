@@ -128,6 +128,11 @@ public final class SuperPaywall {
         return triger(name: name, param: params, in: rooter, force: force)
     }
     
+    /// 更新用户属性
+    public static func setUserAttributes(_ attributes: [String: Any?]) {
+        Superwall.shared.setUserAttributes(attributes)
+    }
+    
     /// 触发Paywall
     /// - Parameters:
     ///   - name: 触发Paywall的活动开关

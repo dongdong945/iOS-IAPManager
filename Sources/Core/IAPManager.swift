@@ -347,6 +347,11 @@ extension IAPManager {
         SuperPaywall.trackEvents(handler: eventsHandler)
     }
     
+    /// 更新Superwall用户属性
+    public func setSuperwallUserAttributes(_ attributes: [String: Any?]) {
+        SuperPaywall.setUserAttributes(attributes)
+    }
+    
     ///  常规方式触发弹出SuperWall
     /// - Parameters:
     ///   - viewController: 弹出Superwall的viewController

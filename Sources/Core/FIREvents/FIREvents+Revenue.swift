@@ -17,7 +17,10 @@ extension FIREvents {
         switch event {
             case .ob_paywall_viewed, .ob_paywall_trialed, .ob_paywall_continued, .ob_paywall_purchased:
                 dict?.removeValue(forKey: .paywall_source)
+            if let v = dict?[.paywall_type] as? String,
+               v == IAPManager.PaywallType.onboarding.type {
                 dict?.removeValue(forKey: .paywall_type)
+            }
             default:
                 break
         }

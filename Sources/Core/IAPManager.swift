@@ -179,6 +179,7 @@ extension IAPManager {
     ///   - showHandle: 弹出Superwall后的callback，相关参数：paywall: 展示的Superwall页面
     ///   - dismissHandle: Superwall消失后的callback
     ///   - errorHandle: 弹出Superwall过程中出现的错误，相关参数：error: 错误信息
+    ///   - skipHandle: Superwall跳过的回调
     public func popUpRegular(
         viewController: UIViewController,
         triger: String,
@@ -189,6 +190,7 @@ extension IAPManager {
         adaptedJSString: String? = nil,
         userProperty: [String: Any] = [:],
         errorHandle: @escaping ((_ err: Error?) -> Void),
+        skipHandle: ((_ reason: String) -> Void)? = nil,
         customHandle: ((_ eventsName: String?) -> Void)? = nil,
         buyHandle: ((_ result: IAPPurchaseResult) -> ())? = nil,
         restoreHandle: ((_ result: IAPPurchaseResult) -> ())? = nil,
@@ -216,6 +218,7 @@ extension IAPManager {
         .dismiss(dismissHandle: dismissHandle)?
         .didDismiss(dismissHandle: didDismissHandle)?
         .error(errorHandle: errorHandle)?
+        .skip(skipHandle: skipHandle)?
         .custom()
     }
 
@@ -618,6 +621,16 @@ extension IAPManager {
             } else {
                 self?.errorHandle?(err)
             }
+        }
+        return self
+    }
+    
+    ///  弹出paywall过程中的跳过回调
+    @discardableResult
+    fileprivate func skip(skipHandle: ((_ reason: String) -> Void)? = nil) -> Self? {
+        guard checkInitial(andSuperWall: true) else { return self }
+        superWall?.skip { reason in
+            skipHandle?(reason)
         }
         return self
     }

@@ -169,14 +169,14 @@ public final class SuperPaywall {
             }
         }
         handler.onSkip { reason in
-            switch reason {
-                case .noRuleMatch, .eventNotFound, .holdout:
-                    DispatchQueue.main.async {
-                        let interface = Delegate.shared.curInterface
+            DispatchQueue.main.async {
+                let interface = Delegate.shared.curInterface
+                switch reason {
+                    case .noRuleMatch, .eventNotFound, .holdout:
                         interface?.paywallError?(reason)
-                    }
-                default:
-                    break
+                    case .userIsSubscribed:
+                        interface?.paywallSkip?(reason.description)
+                }
             }
         }
         
@@ -301,6 +301,11 @@ extension SuperPaywall.Interface {
     @discardableResult
     public func error(_ block: ((_ err: Error?) -> Void)?) -> Self {
         self.paywallError = block
+        return self
+    }
+    
+    public func skip(_ block:((_ reason: String) -> Void)?) -> Self {
+        self.paywallSkip = block
         return self
     }
     

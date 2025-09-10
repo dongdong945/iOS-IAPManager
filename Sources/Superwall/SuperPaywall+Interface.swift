@@ -19,6 +19,7 @@ extension SuperPaywall {
         
         var isSubscribed: (() -> Bool)?
         var paywallError: ((_ err: Error?) -> Void)?
+        var paywallSkip: ((_ reason: String) -> Void)?
         var paywallShow: ((_ paywall: PaywallModel?) -> Void)?
         var paywallHide: ((_ paywall: PaywallModel?, _ force: Bool) -> Void)?
         var paywallDidHide: ((_ paywall: PaywallModel?, _ force: Bool) -> Void)?

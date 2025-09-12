@@ -1,5 +1,5 @@
 {
-  "originHash" : "8966c17f2a29f016bb6373ea58a0f6bc32a5d8229333b7dbd2fe6a07dd817903",
+  "originHash" : "cd9abe76cb06d639bdf59bc3d17f01cec6cf346ac50246ec6e8b79eb3b00a9ef",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/adaptyteam/AdaptySDK-iOS.git",
       "state" : {
-        "revision" : "26f5a8abdd0e51987b8c943d77077c65603db65c",
-        "version" : "3.8.0"
+        "revision" : "57ff833da7ff65e9b800c5d0ab746b95a41e8071",
+        "version" : "3.11.0"
       }
     },
     {
@@ -213,8 +213,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/RevenueCat/purchases-ios.git",
       "state" : {
-        "revision" : "a9763ca482d52ea3d59aa2dfd2fc23427b02dada",
-        "version" : "4.40.1"
+        "revision" : "d9302bb5fe60e791eae06ab6504355e921784425",
+        "version" : "4.43.8"
       }
     },
     {

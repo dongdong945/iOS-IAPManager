@@ -19,15 +19,15 @@ let package = Package(
         ),
         .package(
             url: "https://github.com/RevenueCat/purchases-ios.git",
-            .upToNextMinor(from: "4.40.0")
+            .upToNextMajor(from: "4.40.0")
         ),
         .package(
             url: "https://github.com/adaptyteam/AdaptySDK-iOS.git",
-            .upToNextMinor(from: "3.8.0")
+            .upToNextMajor(from: "3.8.0")
         ),
         .package(
             url: "https://github.com/superwall/Superwall-iOS.git",
-            from: "3.6.6"
+            .upToNextMajor(from: "3.6.6")
         ),
         .package(
             url: "https://github.com/Alamofire/Alamofire.git",

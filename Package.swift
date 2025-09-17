@@ -5,7 +5,7 @@ import PackageDescription
 
 let package = Package(
     name: "IAPManager",
-    platforms: [.macOS(.v10_15), .iOS(.v14), .tvOS(.v14), .watchOS(.v6), .macCatalyst(.v14)],
+    platforms: [.macOS(.v10_15), .iOS(.v15), .tvOS(.v14), .watchOS(.v6), .macCatalyst(.v14)],
     products: [
         .library(name: "IAPManagerCore", targets: ["IAPManagerCore"]),
         .library(name: "IAPManagerRC", targets: ["IAPManagerRC"]),
@@ -15,7 +15,7 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/retro-labs/iOS-FIREvents.git",
-            .upToNextMajor(from: "6.3.0")
+            .upToNextMajor(from: "7.0.1")
         ),
         .package(
             url: "https://github.com/RevenueCat/purchases-ios.git",

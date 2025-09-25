@@ -819,7 +819,7 @@ extension IAPManager {
     }
     
     /// 获取对应的product是否还有优惠资格
-    func checkEligibility(
+    public func checkEligibility(
         for product: IAPProduct,
         completion: ((Bool) -> Void)?
     ) {

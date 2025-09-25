@@ -64,6 +64,12 @@ public protocol IAPManagerInterface {
     
     /// 返回对应订阅级别是否激活
     func isActive(for accessLevel: String) -> Bool
+    
+    /// 获取对应的product是否还有优惠资格
+    func checkEligibility(
+        for product: IAPProduct,
+        completion: ((Bool) -> Void)?
+    )
 }
 
 

@@ -817,6 +817,17 @@ extension IAPManager {
             purchaseWrapper.isActive(for: accessLevel)
         #endif
     }
+    
+    /// 获取对应的product是否还有优惠资格
+    func checkEligibility(
+        for product: IAPProduct,
+        completion: ((Bool) -> Void)?
+    ) {
+        purchaseWrapper.checkEligibility(
+            for: product,
+            completion: completion
+        )
+    }
 }
 
 extension IAPManager {

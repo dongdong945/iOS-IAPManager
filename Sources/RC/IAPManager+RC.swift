@@ -229,4 +229,24 @@ extension RCManager: IAPManagerInterface {
     func isActive(for accessLevel: String) -> Bool {
         Purchases.shared.cachedCustomerInfo?.entitlements[accessLevel]?.isActive ?? false
     }
+    
+    public func checkEligibility(
+        for product: IAPProduct,
+        completion: ((Bool) -> Void)?
+    ) {
+        guard let p = product as? Package else {
+            DispatchQueue.main.async {
+                completion?(false)
+            }
+            return
+        }
+        Purchases.shared
+            .checkTrialOrIntroDiscountEligibility(
+                product: p.storeProduct
+            ) { status in
+                DispatchQueue.main.async {
+                    completion?(status == .eligible)
+                }
+            }
+    }
 }

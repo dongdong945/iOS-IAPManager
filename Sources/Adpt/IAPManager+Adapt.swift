@@ -230,4 +230,19 @@ extension AdaptyManager: IAPManagerInterface {
         UserDefaults.standard.set(result.isActive, forKey: userDefaultsKey)
         return result.isActive
     }
+    
+    public func checkEligibility(
+        for product: any IAPProduct,
+        completion: ((Bool) -> Void)?
+    ) {
+        let hasIntro: Bool
+        if product.introDiscountPrice == nil {
+            hasIntro = false
+        } else {
+            hasIntro = true
+        }
+        DispatchQueue.main.async {
+            completion?(hasIntro)
+        }
+    }
 }

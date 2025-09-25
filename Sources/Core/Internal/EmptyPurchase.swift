@@ -72,4 +72,11 @@ final class EmptyPurchase: IAPManagerInterface {
     func isActive(for accessLevel: String) -> Bool {
         false
     }
+    
+    func checkEligibility(
+        for product: any IAPProduct,
+        completion: ((Bool) -> Void)?
+    ) {
+        
+    }
 }

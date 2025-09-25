@@ -111,6 +111,45 @@ extension Package: IAPProduct {
         return introDiscount.subscriptionPeriod.value
     }
     
+    public var introDiscountUnit: IAPUnit? {
+        guard let introDiscount = storeProduct.introductoryDiscount,
+              introDiscount.type == .introductory else {
+            return nil
+        }
+
+        let period = introDiscount.subscriptionPeriod
+        
+        switch period.unit {
+            case .day: return .day
+            case .week: return .week
+            case .month: return .month
+            case .year: return .year
+        }
+    }
+
+    public var numberOfIntroDiscountUnits: Int? {
+        guard let introDiscount = storeProduct.introductoryDiscount,
+              introDiscount.type == .introductory else {
+            return nil
+        }
+        return introDiscount.subscriptionPeriod.value
+    }
+
+    public var introDiscountPrice: Decimal? {
+        guard let introDiscount = storeProduct.introductoryDiscount,
+              introDiscount.type == .introductory else {
+            return nil
+        }
+        return introDiscount.price
+    }
+    
+    public var introDiscountPriceString: String? {
+        guard let introDiscount = storeProduct.introductoryDiscount,
+              introDiscount.type == .introductory else {
+            return nil
+        }
+        return introDiscount.localizedPriceString
+    }
 }
 
 extension RCManager: IAPManagerInterface {

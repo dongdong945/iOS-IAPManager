@@ -45,6 +45,11 @@ public protocol IAPProduct {
     var freePrice: Decimal { get }
     var numberOfFreeUnits: Int { get }
     
+    var introDiscountUnit: IAPUnit? { get }
+    var numberOfIntroDiscountUnits: Int? { get }
+    var introDiscountPrice: Decimal? { get }
+    var introDiscountPriceString: String? { get }
+    
     var priceFormat: NumberFormatter? { get }
 }
 

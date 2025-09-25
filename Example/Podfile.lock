@@ -89,18 +89,18 @@ PODS:
   - GoogleUtilities/UserDefaults (8.1.0):
     - GoogleUtilities/Logger
     - GoogleUtilities/Privacy
-  - IAPManager/Adpt (11.6.0):
+  - IAPManager/Adpt (11.6.2):
     - Adapty (~> 3.8.0)
     - Alamofire (~> 5.0)
     - IAPManager/Core
-  - IAPManager/Core (11.6.0):
+  - IAPManager/Core (11.6.2):
     - Alamofire (~> 5.0)
     - FIREvents (~> 6.3.5)
-  - IAPManager/RC (11.6.0):
+  - IAPManager/RC (11.6.2):
     - Alamofire (~> 5.0)
     - IAPManager/Core
     - RevenueCat (~> 4.40.0)
-  - IAPManager/Superwall (11.6.0):
+  - IAPManager/Superwall (11.6.2):
     - Alamofire (~> 5.0)
     - SuperwallKit (< 4.0.0)
   - nanopb (3.30910.0):
@@ -155,7 +155,7 @@ SPEC CHECKSUMS:
   GoogleAdsOnDeviceConversion: 9090c435cde08903e8dd1ba2c77fbec9e46d9afe
   GoogleAppMeasurement: 09f341dfa8527d1612a09cbfe809a242c0b737af
   GoogleUtilities: 00c88b9a86066ef77f0da2fab05f65d7768ed8e1
-  IAPManager: 307c61e9f40ea7bb09bc4dc76152df1c11c06848
+  IAPManager: d876429fd0511601394aaeadbb0e767d90d4005d
   nanopb: fad817b59e0457d11a5dfbde799381cd727c1275
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RevenueCat: 9f6b84da3f00953b2eeaaa6fc4710c1d280a5710

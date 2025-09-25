@@ -24,6 +24,12 @@ extension Adpt.PurchasedResult: IAPPurchaseResult {
 }
 
 struct AdaptyPaywallProductImpl: IAPProduct {
+    
+    var introDiscountUnit: IAPUnit?
+    var numberOfIntroDiscountUnits: Int?
+    var introDiscountPrice: Decimal?
+    var introDiscountPriceString: String?
+    
     var productId: String
     
     var price: Decimal
@@ -70,6 +76,14 @@ struct AdaptyPaywallProductImpl: IAPProduct {
             freeUnit = .unknown
             freePrice = 0
             numberOfFreeUnits = 0
+        }
+        
+        if let introOffer = product.subscriptionOffer,
+           introOffer.offerType == .introductory {
+            introDiscountUnit = introOffer.subscriptionPeriod.unit.iapUnit
+            introDiscountPrice = introOffer.price
+            introDiscountPriceString = introOffer.localizedPrice
+            numberOfFreeUnits = introOffer.numberOfPeriods
         }
         
         let formatter = NumberFormatter()

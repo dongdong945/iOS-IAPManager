@@ -245,7 +245,7 @@ extension RCManager: IAPManagerInterface {
                 product: p.storeProduct
             ) { status in
                 DispatchQueue.main.async {
-                    completion?(status == .eligible)
+                    completion?(status != .ineligible)
                 }
             }
     }

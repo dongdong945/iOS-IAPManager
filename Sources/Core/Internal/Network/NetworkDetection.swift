@@ -6,7 +6,7 @@
 //
 
 import Foundation
-import Alamofire
+import Network
 
 class NetworkDetection {
     static let shared = NetworkDetection()
@@ -14,18 +14,24 @@ class NetworkDetection {
     typealias Callback = (_ hasNetwork: Bool) -> Void
     typealias ListenerIdentifier = String
     
-    private let netwotk = NetworkReachabilityManager()
+    private let monitor = NWPathMonitor()
+    private let queue = DispatchQueue(label: "com.iapmanager.network-detection")
+    private var isReachable = false
     
     private var dict: [ListenerIdentifier: Callback] = [:]
     
     var hasNetwork: Bool {
-        return netwotk?.isReachable ?? false
+        return isReachable
     }
     
     private init() {
-        netwotk?.startListening { [weak self] _ in
-            self?.notifyListeners()
+        monitor.pathUpdateHandler = { [weak self] path in
+            DispatchQueue.main.async {
+                self?.isReachable = path.status == .satisfied
+                self?.notifyListeners()
+            }
         }
+        monitor.start(queue: queue)
     }
     
     private func notifyListeners() {

@@ -18,18 +18,13 @@ let package = Package(
         .package(
             url: "https://github.com/RevenueCat/purchases-ios.git",
             .upToNextMajor(from: "4.40.0")
-        ),
-        .package(
-            url: "https://github.com/Alamofire/Alamofire.git",
-            .upToNextMajor(from: "5.0.0")
         )
     ],
     targets: [
         .target(
             name: "IAPManagerCore",
             dependencies: [
-                .product(name: "FIREvents", package: "iOS-FIREvents"),
-                "Alamofire"
+                .product(name: "FIREvents", package: "iOS-FIREvents")
             ],
             path: "Sources/Core"
         ),

@@ -30,28 +30,6 @@ IAPManager.config(sdk: .rc) { iapConfig in
     iapConfig.iapIdentify = ""
     //通上边一样的配置，但是是针对Web端的配置
     iapConfig.iapWebIdentify = nil
-    
-    //如果使用的Superwall就需要下边的配置
-    /***********************************************/        
-    //工程里边使用到的Superwall的publickKey
-    iapConfig.iapPaywallPublicKey = ""
-    //是否启用Superwall的数据收集功能，开发阶段关闭，发布阶段打开
-    #if DEBUG
-    iapConfig.iapPaywallDataCollectionEnable = false
-    #else
-    iapConfig.iapPaywallDataCollectionEnable = true
-    #endif
-    //指定Superwall的语言环境，可选的，可以不用设置
-    //iapConfig.iapPaywallLocaleIdentifier = nil
-    //在Superwall中点击购买,处理交易过程防止误触添加的遮罩蒙层颜色,默认黑色60%透明度
-    //iapConfig.iapPaywallBGColor
-    //在Superwall中点击购买,处理交易过程的loading加载的风火轮颜色,默认白色
-    //iapConfig.iapPaywallLoadingColor
-    //Superwall的初始化属性
-    //iapConfig.iapPaywallProperty = [
-    //            "noti": true
-    //   ]
-    /***********************************************/
 }
 ```
 

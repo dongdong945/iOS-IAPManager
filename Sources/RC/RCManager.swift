@@ -133,7 +133,7 @@ extension RCManager {
     }
 }
 
-//MARK: - SuperWall + Offering
+//MARK: - Offering
 extension RCManager {
 
     /// 优先级最高的基础配置，初始化时必须优先调用

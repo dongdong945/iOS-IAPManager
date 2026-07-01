@@ -19,19 +19,5 @@ extension IAPManager {
         var iapWebIdentify: String?
         
         var iapUserID: String?
-        
-        // paywall
-        
-        var iapPaywallPublicKey: String = ""
-        
-        var iapPaywallDataCollectionEnable: Bool = true
-        
-        var iapPaywallLocaleIdentifier: String?
-        
-        var iapPaywallBGColor: UIColor?
-        
-        var iapPaywallLoadingColor: UIColor?
-        
-        var iapPaywallProperty: [String: Any]?
     }
 }

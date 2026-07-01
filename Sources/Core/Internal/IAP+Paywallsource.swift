@@ -8,7 +8,7 @@
 import Foundation
 
 extension IAPManager {
-    /// 弹出Superwall的页面来源
+    /// paywall 的页面来源
     public enum PaywallSource: Equatable {
         case onboarding
         case settings

@@ -8,26 +8,7 @@
 import Foundation
 import UIKit
 
-#if canImport(SuperwallKit)
-public typealias IAPConfigInit = IAPConfiguration & IAPPaywallConfiguration
-
-public protocol IAPPaywallConfiguration {
-    ///集成的paywall的 API key
-    var iapPaywallPublicKey: String { set get }
-    ///是否收集数据
-    var iapPaywallDataCollectionEnable: Bool { set get }
-    /// paywall本地化语言环境 比如`en_GB`...
-    var iapPaywallLocaleIdentifier: String? { set get }
-    ///点击购买时防止误触添加在Windown上的蒙层颜色
-    var iapPaywallBGColor: UIColor? { set get }
-    ///点击购买时处理交易过程的loading风火轮颜色
-    var iapPaywallLoadingColor: UIColor? { set get }
-    ///paywall初始化的时候需要的属性
-    var iapPaywallProperty: [String: Any]? { set get }
-}
-#else
 public typealias IAPConfigInit = IAPConfiguration
-#endif
 
 /// IAPManager 初始化需要的配置
 public protocol IAPConfiguration {

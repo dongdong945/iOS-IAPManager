@@ -18,11 +18,6 @@ final class EmptyPurchase: IAPManagerInterface {
         
     }
 
-    
-    func updateProfile(_ name: IAPProfileCategory, value: String?) {
-        
-    }
-    
     func setAttribution(_ name: IAPAttribution, value: String?) {
     }
     

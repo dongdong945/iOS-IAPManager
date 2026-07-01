@@ -112,7 +112,7 @@ public final class IAPManager {
         
         assert(iap.iapSDKParams.iapPlacements.count > 0, "iapPlacements为空")
         assert(iap.iapSDKParams.iapPublicKey.count > 0, "apiPublicKey没有配置")
-        assert(iap.iapSDKParams.iapIdentify.count > 0, "Entitlement或者Access level没有配置")
+        assert(iap.iapSDKParams.iapIdentify.count > 0, "Entitlement没有配置")
         iap.purchaseWrapper.iapInitialize(configParams: iap.iapSDKParams) { err in
             completion?(err)
             iap.prepareCache()
@@ -250,13 +250,9 @@ extension IAPManager {
         purchaseWrapper.setAttribution(name, value: value)
     }
     
-    public func updateProfile(_ name: IAPProfileCategory, value: String?) {
-        purchaseWrapper.updateProfile(name, value: value)
-    }
-    
     /// 以前订阅级别是通过``IAPConfiguration.iapIdentify``传入的，
     /// ``var isActive: Bool { get }`` 方法只会返回传入的``iapIdentify``是否订阅。
-    /// 订阅级别在RC上被叫做Entitlement，在Adapty上被叫做Access level
+    /// 订阅级别在 RC 上被叫做 Entitlement
     /// Debug环境下与``isActive``一样，使用``debugCloseIap``标记激活，
     /// 但是标记是全局的，不能针对某一个订阅级别
     /// - Parameter accessLevel: 订阅级别
@@ -424,37 +420,5 @@ extension IAPManager: SubscriptionViewEventsProtocol {
     
     public func setAttribution(customAttribution value: String?, key: String) {
         purchaseWrapper.setAttribution(.custom(key: key), value: value)
-    }
-    
-    public func updateProfile(customProperty value: String?, key: String) {
-        purchaseWrapper.updateProfile(.custom(key: key), value: value)
-    }
-}
-
-//MARK: - 弃用的方法
-public extension IAPManager {
-    
-    @available(*, deprecated, message: "使用getOfferingOrPaywall(),然后使用paywall.getProductList()")
-    func getPaywallProducts(placementId: String) async -> [IAPProduct] {
-        guard let paywall = await getOfferingOrPaywall(placementID: placementId) else {
-            return []
-        }
-        return await paywall.getProductList()
-    }
-    
-    @available(*, deprecated, message: "使用getOfferingOrPaywall(),然后使用paywall.paywallDesigns")
-    func getPaywallDesigns(placementId: String) async -> [PaywallDesigns]? {
-        guard let paywall = await getOfferingOrPaywall(placementID: placementId) else {
-            return nil
-        }
-        return paywall.paywallDesigns
-    }
-    
-    @available(*, deprecated, message: "使用getOfferingOrPaywall(),然后使用paywall.logShow()方法")
-    func logShow(placementId: String) async {
-        guard let paywall = await getOfferingOrPaywall(placementID: placementId) else {
-            return
-        }
-        paywall.logShow()
     }
 }

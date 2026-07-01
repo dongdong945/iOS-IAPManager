@@ -16,7 +16,7 @@ https://github.com/retro-labs/iOS-IAPManager.git
 ### 1. 初始化
 
 ```swift
-//sdk 各自工程使用的内购平台[rc, adapty]
+//sdk 使用 RevenueCat
 IAPManager.config(sdk: .rc) { iapConfig in
 	//各个工程里边用到的placement, 例如["onboarding", "standard", "banner", "default"]
     iapConfig.iapPlacements = []
@@ -24,9 +24,7 @@ IAPManager.config(sdk: .rc) { iapConfig in
     //各个工程里边使用的内购平台的 apiKey
     iapConfig.iapPublicKey = ""
 
-	//各个工程里边使用的内购平台的后台配置.
-	//如果使用Adapty,就是控制台配置的Access level
-	//如果使用RC,就是控制台配置的Entitlement
+	//各个工程里边使用的 RevenueCat Entitlement
     iapConfig.iapIdentify = ""
     //通上边一样的配置，但是是针对Web端的配置
     iapConfig.iapWebIdentify = nil
@@ -49,11 +47,6 @@ paywall.getProductList()
 IAPManager.shared.getProducts(placementID: "placementid")
 ```
 
-#### 3. Adapty平台独有的paywall功能
-```swift
-paywall.logShow()
-```
-
 ### 3. 购买方法,支持 IAPProduct 和 productID两种。
 
 ```swift
@@ -71,25 +64,20 @@ IAPManager.shared.restore()
 IAPManager.shared.setAttribution()
 ```
 
-### 6. 第三方SDK集成，主要针对Adapty平台
-
-```swift
-IAPManager.shared.updateProfile()
-```
-### 7. 获取用户的订阅ID
+### 6. 获取用户的订阅ID
 
 ```swift
 IAPManager.shared.iapSubID
 ```
-### 8. 订阅通知，外部想要监听的iap通知。可以使用下边的方法，不要直接使用字符串，防止库里边修改导致外部不能接收到通知
+### 7. 订阅通知，外部想要监听的iap通知。可以使用下边的方法，不要直接使用字符串，防止库里边修改导致外部不能接收到通知
 
 ```swift
 IAPManager.notificationCenter.addObserver()
 ```
 
-### 9. 查询对应Entitlement/AccessLevel是否激活
+### 8. 查询对应 Entitlement 是否激活
 
-因新业务需要，一个APP里不再只有一种订阅。现在一个订阅可能只包含部分功能，所以需要根据`Entitlement/AccessLevel`查询对应订阅是否激活。
+因新业务需要，一个APP里不再只有一种订阅。现在一个订阅可能只包含部分功能，所以需要根据`Entitlement`查询对应订阅是否激活。
 
 方法参数`accessLevel`与IAPManager初始化中的iapIdentify是同一种东西。只是原来只支持一种会员订阅时，iapIdentify代表的订阅等于全局会员。
 

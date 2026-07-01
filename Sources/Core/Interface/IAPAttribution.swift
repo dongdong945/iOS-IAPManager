@@ -21,10 +21,3 @@ public enum IAPAttribution {
     
     case custom(key: String)
 }
-
-public enum IAPProfileCategory {
-    case amplitudeDeviceId
-    case mixpanelUserId
-    case oneSignalSubscriptionId
-    case custom(key: String)
-}

@@ -19,12 +19,10 @@ public protocol IAPConfiguration {
     /// 各个平台配置的apiKey
     var iapPublicKey: String { set get }
     
-    /// 各个平台获取移动端订阅信息的配置
-    /// 比如RC后台配置的Entitlement，或者 Adapty的Access level
+    /// RC 后台配置的 Entitlement
     var iapIdentify: String { set get }
     
-    /// 各个平台获取Web订阅信息的配置
-    /// 比如[RC/Adapty]集成Stripe以后针对web端配置的产品列表的[Entitlement/Access level]
+    /// RC 集成 Stripe 后针对 Web 端配置的 Entitlement
     var iapWebIdentify: String? { set get }
     
     /// 指定IAP的用户id

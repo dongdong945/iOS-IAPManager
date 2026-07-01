@@ -221,11 +221,6 @@ extension RCManager: IAPManagerInterface {
                 }
         }
     }
-    
-    public func updateProfile(_ name: IAPProfileCategory, value: String?) {
-        
-    }
-    
     func isActive(for accessLevel: String) -> Bool {
         Purchases.shared.cachedCustomerInfo?.entitlements[accessLevel]?.isActive ?? false
     }

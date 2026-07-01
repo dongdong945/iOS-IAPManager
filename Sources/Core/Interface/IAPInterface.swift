@@ -58,10 +58,7 @@ public protocol IAPManagerInterface {
     
     /// 属性归因设置
     func setAttribution(_ name: IAPAttribution, value: String?)
-    
-    /// 个人信息数据收集
-    func updateProfile(_ name: IAPProfileCategory, value: String?)
-    
+
     /// 返回对应订阅级别是否激活
     func isActive(for accessLevel: String) -> Bool
     
@@ -71,5 +68,4 @@ public protocol IAPManagerInterface {
         completion: ((Bool) -> Void)?
     )
 }
-
 

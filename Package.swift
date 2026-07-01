@@ -8,8 +8,7 @@ let package = Package(
     platforms: [.macOS(.v10_15), .iOS(.v15), .tvOS(.v14), .watchOS(.v6), .macCatalyst(.v14)],
     products: [
         .library(name: "IAPManagerCore", targets: ["IAPManagerCore"]),
-        .library(name: "IAPManagerRC", targets: ["IAPManagerRC"]),
-        .library(name: "IAPManagerAdpt", targets: ["IAPManagerAdpt"])
+        .library(name: "IAPManagerRC", targets: ["IAPManagerRC"])
     ],
     dependencies: [
         .package(
@@ -19,10 +18,6 @@ let package = Package(
         .package(
             url: "https://github.com/RevenueCat/purchases-ios.git",
             .upToNextMajor(from: "4.40.0")
-        ),
-        .package(
-            url: "https://github.com/adaptyteam/AdaptySDK-iOS.git",
-            .upToNextMajor(from: "3.8.0")
         ),
         .package(
             url: "https://github.com/Alamofire/Alamofire.git",
@@ -45,14 +40,6 @@ let package = Package(
                 .product(name: "RevenueCat", package: "purchases-ios")
             ],
             path: "Sources/RC"
-        ),
-        .target(
-            name: "IAPManagerAdpt",
-            dependencies: [
-                "IAPManagerCore",
-                .product(name: "Adapty", package: "AdaptySDK-iOS")
-            ],
-            path: "Sources/Adpt"
         )
     ]
 )

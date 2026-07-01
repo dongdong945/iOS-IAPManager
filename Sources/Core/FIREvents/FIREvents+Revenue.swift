@@ -30,7 +30,7 @@ extension FIREvents {
     public enum IAPManager_Revenue: String, CaseIterable, FIREventSendable {
         
         public static func eventNameMapping(platform: Platform) -> [FIREvents.IAPManager_Revenue : String]? {
-            if [Platform.mixPanel, Platform.statsig].contains(platform) {
+            if platform == .mixPanel {
                 return [
                     .paywall_viewed: "Paywall Viewed",
                     .trial_started: "Paywall Trialed",
@@ -47,11 +47,9 @@ extension FIREvents {
         public var platforms: Set<Platform> {
             switch self {
                 case .paywall_closed:
-                    // paywall_closed只给Firebase发
-                    return IAPManager.shared.eventsPlatforms.intersection([.firebase])
+                    return []
                 case .ob_paywall_trialed, .ob_paywall_viewed, .ob_paywall_continued, .ob_paywall_purchased:
-                    // ob开头的只给 MixPanel 和 Statsig 发
-                    return IAPManager.shared.eventsPlatforms.intersection([.mixPanel, .statsig])
+                    return IAPManager.shared.eventsPlatforms.intersection([.mixPanel])
                 default:
                     return IAPManager.shared.eventsPlatforms
             }
@@ -97,18 +95,20 @@ extension FIREvents {
             case transaction_id = "transaction_id"
             case sub_id         = "sub_id"
             
-            public static let properties: [Self] = Self.allCases
+            public static var properties: [Self] { Self.allCases }
             
-            public static let propertiesTypes: [Self: Any.Type] = [
-                .paywall_source: String.self,
-                .design_id: String.self,
-                .paywall_type: String.self,
-                .product_id: [String].self,
-                .activated_time: String.self,
-                .expired_time: String.self,
-                .transaction_id: String.self,
-                .sub_id: String.self
-            ]
+            public static var propertiesTypes: [Self: Any.Type] {
+                [
+                    .paywall_source: String.self,
+                    .design_id: String.self,
+                    .paywall_type: String.self,
+                    .product_id: [String].self,
+                    .activated_time: String.self,
+                    .expired_time: String.self,
+                    .transaction_id: String.self,
+                    .sub_id: String.self
+                ]
+            }
         }
     }
 }

@@ -1,11 +1,11 @@
-// swift-tools-version: 5.10
+// swift-tools-version: 6.0
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
 
 let package = Package(
     name: "IAPManager",
-    platforms: [.macOS(.v10_15), .iOS(.v15), .tvOS(.v14), .watchOS(.v6), .macCatalyst(.v14)],
+    platforms: [.iOS(.v18)],
     products: [
         .library(name: "IAPManagerCore", targets: ["IAPManagerCore"]),
         .library(name: "IAPManagerRC", targets: ["IAPManagerRC"])
@@ -13,11 +13,11 @@ let package = Package(
     dependencies: [
         .package(
             url: "https://github.com/dongdong945/iOS-FIREvents.git",
-            .upToNextMajor(from: "7.0.1")
+            .upToNextMajor(from: "8.0.0")
         ),
         .package(
             url: "https://github.com/RevenueCat/purchases-ios.git",
-            .upToNextMajor(from: "4.40.0")
+            .upToNextMajor(from: "5.80.0")
         )
     ],
     targets: [
@@ -26,7 +26,10 @@ let package = Package(
             dependencies: [
                 .product(name: "FIREvents", package: "iOS-FIREvents")
             ],
-            path: "Sources/Core"
+            path: "Sources/Core",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
         ),
         .target(
             name: "IAPManagerRC",
@@ -34,7 +37,10 @@ let package = Package(
                 "IAPManagerCore",
                 .product(name: "RevenueCat", package: "purchases-ios")
             ],
-            path: "Sources/RC"
+            path: "Sources/RC",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
         )
     ]
 )

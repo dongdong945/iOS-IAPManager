@@ -94,7 +94,7 @@ public final class IAPManager {
     ///   - completion: 配置完成的回调
     public static func config(
         sdk: IAPPurchaseSDK,
-        platforms: Set<Platform> = [.firebase],
+        platforms: Set<Platform> = [.mixPanel],
         param: (_ iapConfig: inout IAPConfigInit) -> Void,
         completion: ((Error?) -> Void)? = nil,
         lastSubscribeState: Bool = false

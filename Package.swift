@@ -12,7 +12,7 @@ let package = Package(
     ],
     dependencies: [
         .package(
-            url: "https://github.com/retro-labs/iOS-FIREvents.git",
+            url: "https://github.com/dongdong945/iOS-FIREvents.git",
             .upToNextMajor(from: "7.0.1")
         ),
         .package(

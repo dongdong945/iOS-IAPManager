@@ -139,7 +139,7 @@
     {
       "identity" : "ios-firevents",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/retro-labs/iOS-FIREvents.git",
+      "location" : "https://github.com/dongdong945/iOS-FIREvents.git",
       "state" : {
         "revision" : "8f66083bcaa085d19957ae13a2d6afea813951a9",
         "version" : "7.0.1"

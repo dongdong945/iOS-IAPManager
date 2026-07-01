@@ -335,7 +335,7 @@ extension RCManager {
                 var result = PurchaseResult(isBuySucess: true, isActive: true, error: nil, userCancel: false, firstDate: purchaserInfo?.firstSeen)
                 result.transactionIdentifier = transaction?.transactionIdentifier
                 result.transaction = transaction
-                NotificationCenter.send(.purchaseCompleted, transaction?.sk1Transaction)
+                NotificationCenter.send(.purchaseCompleted, transaction)
                 completion?(result)
                 return
             }

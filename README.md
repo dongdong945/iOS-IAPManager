@@ -1,19 +1,10 @@
 # IAPManager
 
 [![CI Status](https://img.shields.io/travis/maningx/IAPManager.svg?style=flat)](https://travis-ci.org/maningx/IAPManager)
-[![Version](https://img.shields.io/cocoapods/v/IAPManager.svg?style=flat)](https://cocoapods.org/pods/IAPManager)
-[![License](https://img.shields.io/cocoapods/l/IAPManager.svg?style=flat)](https://cocoapods.org/pods/IAPManager)
-[![Platform](https://img.shields.io/cocoapods/p/IAPManager.svg?style=flat)](https://cocoapods.org/pods/IAPManager)
 
 ## Installation
 
-IAPManager is available through CocoaPods and SPM
-
-#### Cocoapods
-
-```
-pod 'IAPManager', '~> 11.4.0', :subspecs => ["Superwall", "RC", "Adpt"]
-```
+IAPManager is available through Swift Package Manager.
 
 #### Swift Package Manager
 
